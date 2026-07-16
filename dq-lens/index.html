@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DQ Lens — Data Quality Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root{
+  --navy:#0F1923; --navy-2:#1A2836; --navy-3:#243447;
+  --paper:#F0F4F8; --surface:#FFFFFF; --surface-2:#F7F9FC;
+  --border:#E2E8F0; --border-2:#CBD5E1;
+  --text:#0F172A; --text-soft:#475569; --text-faint:#94A3B8;
+  --teal:#14B8A6; --teal-dark:#0D9488; --teal-dim:#CCFBF1;
+  --amber:#F59E0B; --amber-dim:#FEF3C7; --amber-dark:#92400E;
+  --pass:#10B981; --pass-dim:#D1FAE5; --pass-dark:#065F46;
+  --warn:#F59E0B; --warn-dim:#FEF3C7; --warn-dark:#92400E;
+  --fail:#EF4444; --fail-dim:#FEE2E2; --fail-dark:#991B1B;
+  --font-head:'DM Sans',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --radius:8px; --radius-lg:12px;
+  --sidebar-w:224px; --topbar-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:var(--font-body);background:var(--paper);color:var(--text);-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,select,textarea{font-family:inherit;color:var(--text);}
+::selection{background:var(--teal-dim);}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+/* ── TOPBAR ─────────────────────────────────────── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+  background:var(--navy);display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;z-index:100;
+  border-bottom:1px solid var(--navy-3);
+}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;}
+.brand-icon{width:28px;height:28px;border-radius:6px;background:var(--teal);
+  display:flex;align-items:center;justify-content:center;flex:none;}
+.brand-icon svg{width:16px;height:16px;}
+.brand-name{font-family:var(--font-head);font-weight:700;font-size:15px;letter-spacing:.01em;}
+.brand-sub{font-size:11px;color:#64748B;font-family:var(--font-mono);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.privacy-pill{display:flex;align-items:center;gap:6px;
+  font-size:11.5px;color:#94A3B8;font-family:var(--font-mono);}
+.privacy-dot{width:6px;height:6px;border-radius:50%;background:var(--pass);flex:none;}
+.file-chip{font-family:var(--font-mono);font-size:11px;
+  background:var(--navy-2);color:#94A3B8;padding:4px 10px;border-radius:4px;
+  border:1px solid var(--navy-3);display:none;}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+#sidebar{
+  position:fixed;top:var(--topbar-h);left:0;bottom:0;
+  width:var(--sidebar-w);background:var(--navy-2);
+  border-right:1px solid var(--navy-3);
+  display:flex;flex-direction:column;overflow-y:auto;z-index:50;
+}
+.sidebar-section{padding:20px 16px 8px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:#475569;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  cursor:pointer;border-radius:6px;margin:1px 8px;
+  transition:background .12s;color:#94A3B8;
+  pointer-events:none;opacity:.4;
+}
+.nav-item.enabled{opacity:1;pointer-events:auto;}
+.nav-item.enabled:hover{background:var(--navy-3);color:#CBD5E1;}
+.nav-item.active{background:rgba(20,184,166,.15);color:var(--teal);}
+.nav-item.active .nav-step{border-color:var(--teal);color:var(--teal);}
+.nav-step{
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  border:1px solid #334155;border-radius:4px;padding:2px 5px;
+  min-width:22px;text-align:center;color:#475569;flex:none;
+}
+.nav-label{font-size:13px;font-weight:500;font-family:var(--font-head);}
+.nav-hint{font-size:11px;color:#475569;font-family:var(--font-mono);}
+
+.sidebar-foot{
+  margin-top:auto;padding:14px 16px;
+  border-top:1px solid var(--navy-3);
+  font-size:11px;color:#475569;font-family:var(--font-mono);line-height:1.5;
+}
+
+/* ── MAIN ─────────────────────────────────────── */
+#main{
+  margin-left:var(--sidebar-w);margin-top:var(--topbar-h);
+  min-height:calc(100vh - var(--topbar-h));
+  padding:32px 36px 80px;
+}
+.screen{display:none;}
+.screen.active{display:block;animation:screenIn .18s ease;}
+@keyframes screenIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+.page-eyebrow{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--teal-dark);margin-bottom:6px;
+}
+.page-title{
+  font-family:var(--font-head);font-size:24px;font-weight:700;
+  color:var(--text);margin-bottom:5px;line-height:1.2;
+}
+.page-desc{font-size:13.5px;color:var(--text-soft);line-height:1.6;max-width:620px;margin-bottom:28px;}
+
+/* ── CARDS ─────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;margin-bottom:16px;}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.card-title{font-family:var(--font-head);font-weight:600;font-size:14.5px;color:var(--text);}
+.card-desc{font-size:12.5px;color:var(--text-soft);margin-bottom:16px;line-height:1.5;}
+.card-divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  cursor:pointer;transition:all .12s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--border-2);background:var(--surface-2);}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff;}
+.btn-primary:hover{background:var(--teal-dark);border-color:var(--teal-dark);}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--text-soft);}
+.btn-ghost:hover{background:var(--surface-2);border-color:var(--border);color:var(--text);}
+.btn-danger{color:var(--fail-dark);}
+.btn-danger:hover{border-color:var(--fail);background:var(--fail-dim);}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px;}
+.btn:disabled{opacity:.4;pointer-events:none;}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ── BADGES ─────────────────────────────────────── */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--font-mono);font-size:10.5px;font-weight:600;
+  padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em;
+}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex:none;}
+.badge-pass{background:var(--pass-dim);color:var(--pass-dark);}
+.badge-pass::before{background:var(--pass);}
+.badge-warn{background:var(--warn-dim);color:var(--warn-dark);}
+.badge-warn::before{background:var(--warn);}
+.badge-fail{background:var(--fail-dim);color:var(--fail-dark);}
+.badge-fail::before{background:var(--fail);}
+.badge-info{background:var(--teal-dim);color:var(--teal-dark);}
+
+/* ── NOTICES ─────────────────────────────────────── */
+.notice{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
+  border-radius:var(--radius);font-size:12.5px;line-height:1.5;margin:10px 0;
+}
+.notice-warn{background:var(--warn-dim);color:var(--warn-dark);}
+.notice-fail{background:var(--fail-dim);color:var(--fail-dark);}
+.notice-info{background:var(--teal-dim);color:var(--teal-dark);}
+.notice-pass{background:var(--pass-dim);color:var(--pass-dark);}
+.notice-icon{font-size:14px;flex:none;margin-top:1px;}
+.sample-banner{
+  display:flex;align-items:center;gap:8px;padding:9px 14px;
+  background:var(--amber-dim);color:var(--amber-dark);
+  border-radius:var(--radius);font-size:12.5px;font-weight:500;
+  margin-bottom:18px;border:1px solid #FDE68A;
+}
+
+/* ── PROGRESS ─────────────────────────────────────── */
+.progress-wrap{margin:14px 0;}
+.progress-track{height:4px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--teal);border-radius:99px;
+  width:0%;transition:width .2s ease;}
+.progress-label{font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);margin-top:6px;}
+
+/* ── TAGS ─────────────────────────────────────── */
+.tag{
+  display:inline-block;font-family:var(--font-mono);font-size:11px;
+  padding:2px 7px;border-radius:4px;background:var(--surface-2);
+  color:var(--text-soft);border:1px solid var(--border);
+}
+
+/* ── TABLES ─────────────────────────────────────── */
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.data-table th{
+  text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-faint);font-weight:600;padding:8px 10px;
+  border-bottom:1px solid var(--border);background:var(--surface-2);
+}
+.data-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tbody tr:hover{background:var(--surface-2);}
+.scroll-x{overflow-x:auto;}
+
+/* ── FORM ELEMENTS ─────────────────────────────────────── */
+.field-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.inp{
+  padding:7px 10px;border:1px solid var(--border);border-radius:6px;
+  font-size:12.5px;background:var(--surface);outline:none;width:100%;
+}
+.inp:focus{border-color:var(--teal);}
+.inp-sm{padding:5px 8px;font-size:12px;width:auto;}
+.inp-mono{font-family:var(--font-mono);}
+.sel{
+  padding:7px 10px;border:1px solid var(--border);border-radius:6px;
+  font-size:12.5px;background:var(--surface);outline:none;cursor:pointer;
+}
+.sel:focus{border-color:var(--teal);}
+.chk-row{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;}
+.chk-row input[type=checkbox]{accent-color:var(--teal);width:14px;height:14px;}
+textarea.inp{resize:vertical;min-height:52px;font-family:var(--font-mono);font-size:12px;}
+
+/* ── NULL BAR ─────────────────────────────────────── */
+.null-bar-track{display:inline-block;vertical-align:middle;
+  width:80px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-right:5px;}
+.null-bar-fill{height:100%;background:var(--fail);}
+
+/* ── UPLOAD SCREEN ─────────────────────────────────────── */
+.dropzone{
+  border:2px dashed var(--border-2);border-radius:var(--radius-lg);
+  padding:52px 28px;text-align:center;background:var(--surface);
+  transition:border-color .15s,background .15s;cursor:pointer;
+}
+.dropzone.dragover{border-color:var(--teal);background:var(--teal-dim);}
+.dz-icon{
+  width:52px;height:52px;border-radius:var(--radius-lg);
+  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;color:var(--text-soft);font-family:var(--font-mono);font-weight:600;font-size:13px;
+}
+.dz-title{font-weight:600;font-size:15px;margin-bottom:6px;}
+.dz-sub{font-size:12.5px;color:var(--text-soft);margin-bottom:18px;}
+.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;}
+.sample-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:18px;text-align:left;transition:border-color .12s;
+}
+.sample-card:hover{border-color:var(--teal);}
+.sample-card-badge{margin-bottom:10px;}
+.sample-card-title{font-weight:600;font-size:13.5px;margin-bottom:5px;}
+.sample-card-desc{font-size:12px;color:var(--text-soft);line-height:1.5;margin-bottom:12px;}
+
+/* ── PROFILE SCREEN ─────────────────────────────────────── */
+.profile-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.profile-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.profile-stat-val{font-family:var(--font-mono);font-size:22px;font-weight:600;color:var(--text);}
+.profile-stat-lbl{font-size:12px;color:var(--text-soft);margin-top:3px;}
+
+/* ── RULES SCREEN ─────────────────────────────────────── */
+.rule-section-title{
+  font-family:var(--font-head);font-size:13px;font-weight:600;
+  color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em;
+  padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:12px;
+}
+.col-rule-row{
+  display:grid;grid-template-columns:200px 90px 1fr auto;
+  gap:16px;align-items:start;padding:11px 0;
+  border-bottom:1px solid var(--border);
+}
+.col-rule-row:last-child{border-bottom:none;}
+.col-name{font-family:var(--font-mono);font-size:12.5px;font-weight:500;color:var(--text);}
+.col-meta{font-size:11px;color:var(--text-faint);margin-top:2px;}
+.builder-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.builder-row:last-child{border-bottom:none;}
+.builder-label{font-size:12px;color:var(--text-soft);flex:none;}
+.config-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:6px;font-size:12.5px;
+}
+.config-item-name{font-weight:500;}
+.config-item-meta{font-size:11px;color:var(--text-faint);font-family:var(--font-mono);}
+
+/* ── RESULTS SCREEN ─────────────────────────────────────── */
+.score-panel{display:flex;gap:32px;align-items:center;flex-wrap:wrap;}
+.gauge-wrap{position:relative;flex:none;}
+.score-overlay{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  text-align:center;
+}
+.score-number{
+  font-family:var(--font-mono);font-size:38px;font-weight:600;
+  line-height:1;display:block;
+}
+.score-label{font-size:10.5px;color:var(--text-faint);font-family:var(--font-mono);
+  text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+.score-meta{flex:1;min-width:200px;}
+.score-meta-title{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:6px;}
+.score-meta-desc{font-size:13px;color:var(--text-soft);line-height:1.6;}
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px;}
+.cat-tile{
+  border:1px solid var(--border);border-radius:var(--radius);padding:14px;
+  background:var(--surface);cursor:pointer;transition:all .12s;
+}
+.cat-tile:hover{border-color:var(--teal);transform:translateY(-1px);}
+.cat-tile.active{border-color:var(--teal);background:var(--teal-dim);}
+.cat-tile-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-faint);font-weight:600;margin-bottom:6px;}
+.cat-tile-score{font-family:var(--font-mono);font-size:24px;font-weight:600;line-height:1;margin-bottom:8px;}
+.cat-tally{display:flex;gap:8px;font-size:11px;color:var(--text-soft);}
+.tally-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;}
+
+.check-list{margin-top:2px;}
+.check-item{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:7px;overflow:hidden;}
+.check-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 14px;cursor:pointer;background:var(--surface);
+  transition:background .1s;
+}
+.check-head:hover{background:var(--surface-2);}
+.check-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.check-desc{font-size:11.5px;color:var(--text-soft);}
+.check-right{display:flex;align-items:center;gap:10px;flex:none;}
+.check-viol{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);}
+.check-body{display:none;border-top:1px solid var(--border);padding:14px;background:var(--surface-2);}
+.check-body.open{display:block;}
+
+.detail-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.detail-table th{padding:6px 8px;background:var(--surface);border-bottom:1px solid var(--border);
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);font-weight:600;text-align:left;}
+.detail-table td{padding:6px 8px;border-bottom:1px solid var(--border);font-family:var(--font-mono);color:var(--text-soft);}
+.detail-table tr:last-child td{border-bottom:none;}
+
+.null-chart-row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12px;}
+.null-chart-label{width:170px;flex:none;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);}
+.null-chart-track{flex:1;height:7px;background:var(--border);border-radius:99px;overflow:hidden;}
+.null-chart-fill{height:100%;border-radius:99px;transition:width .4s ease;}
+.null-chart-val{width:44px;text-align:right;font-family:var(--font-mono);font-size:11.5px;color:var(--text-soft);}
+
+/* ── HISTORY SCREEN ─────────────────────────────────────── */
+.history-table{width:100%;border-collapse:collapse;font-size:13px;}
+.history-table th{text-align:left;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--text-faint);padding:8px 10px;border-bottom:1px solid var(--border);}
+.history-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.history-table tr:last-child td{border-bottom:none;}
+.compare-panel{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:14px;}
+
+/* ── TOAST ─────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:22px;right:22px;
+  background:var(--navy);color:#F1F5F9;
+  padding:11px 16px;border-radius:var(--radius);
+  font-size:13px;z-index:999;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .2s,transform .2s;pointer-events:none;
+  max-width:320px;line-height:1.4;
+}
+#toast.show{opacity:1;transform:none;}
+
+/* ── EMPTY STATE ─────────────────────────────────────── */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-faint);}
+.empty-icon{font-size:28px;margin-bottom:10px;}
+.empty-text{font-size:13.5px;}
+
+/* ── FILTER TABS ─────────────────────────────────────── */
+.filter-tabs{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:3px;width:fit-content;margin-bottom:14px;}
+.filter-tab{
+  padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:500;
+  cursor:pointer;color:var(--text-soft);transition:all .1s;
+}
+.filter-tab.active{background:var(--surface);color:var(--text);
+  box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+@media (max-width:900px){
+  #sidebar{display:none;}
+  #main{margin-left:0;padding:20px;}
+  .cat-grid{grid-template-columns:repeat(3,1fr);}
+  .profile-stat-row{grid-template-columns:1fr 1fr;}
+  .col-rule-row{grid-template-columns:1fr;}
+  .sample-grid{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 16 16" fill="none">
+        <rect x="1" y="10" width="3" height="5" rx="1" fill="white" opacity=".5"/>
+        <rect x="6" y="6" width="3" height="9" rx="1" fill="white" opacity=".75"/>
+        <rect x="11" y="2" width="3" height="13" rx="1" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">DQ Lens</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="file-chip" id="fileChip">no file loaded</span>
+    <div class="privacy-pill">
+      <span class="privacy-dot"></span>
+      All processing runs in your browser — no data leaves this tab
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-section">Workflow</div>
+  <div class="nav-item enabled active" data-step="upload" onclick="goStep('upload')">
+    <div class="nav-step">01</div>
+    <div>
+      <div class="nav-label">Upload</div>
+      <div class="nav-hint">load a CSV</div>
+    </div>
+  </div>
+  <div class="nav-item" data-step="profile" onclick="goStep('profile')">
+    <div class="nav-step">02</div>
+    <div>
+      <div class="nav-label">Profile</div>
+      <div class="nav-hint">auto-detect shape</div>
+    </div>
+  </div>
+  <div class="nav-item" data-step="rules" onclick="goStep('rules')">
+    <div class="nav-step">03</div>
+    <div>
+      <div class="nav-label">Rules</div>
+      <div class="nav-hint">edit checks</div>
+    </div>
+  </div>
+  <div class="nav-item" data-step="results" onclick="goStep('results')">
+    <div class="nav-step">04</div>
+    <div>
+      <div class="nav-label">Results</div>
+      <div class="nav-hint">scorecard</div>
+    </div>
+  </div>
+  <div class="nav-item" data-step="history" onclick="goStep('history')">
+    <div class="nav-step">05</div>
+    <div>
+      <div class="nav-label">History</div>
+      <div class="nav-hint">compare runs</div>
+    </div>
+  </div>
+  <div class="sidebar-foot" id="sidebarFoot">No file loaded</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- ══ SCREEN 1: UPLOAD ══ -->
+  <div class="screen active" id="screen-upload">
+    <div class="page-eyebrow">Step 01 — Upload</div>
+    <h1 class="page-title">Load a dataset</h1>
+    <p class="page-desc">Drop any CSV file to begin. Parsing streams in a background thread — large files stay responsive. Nothing is uploaded anywhere.</p>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="dz-icon">CSV</div>
+      <div class="dz-title">Drag a .csv file here</div>
+      <div class="dz-sub">or click to browse — up to ~250 MB / 500k rows supported</div>
+      <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Choose file</button>
+      <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="onFileChosen(event)">
+      <div id="uploadProgress" style="display:none">
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="uploadProgressFill"></div></div>
+          <div class="progress-label" id="uploadProgressLabel">Parsing…</div>
+        </div>
+      </div>
+    </div>
+    <div id="uploadNotice"></div>
+
+    <div style="margin-top:22px;">
+      <div class="page-eyebrow" style="margin-bottom:12px;">Try with sample data</div>
+      <div class="sample-grid">
+        <div class="sample-card">
+          <div class="sample-card-badge"><span class="badge badge-pass">Mostly clean</span></div>
+          <div class="sample-card-title">Clean Orders Dataset</div>
+          <div class="sample-card-desc">70 rows of realistic order/shipment data. A couple of seeded issues (one duplicate, one missing region) for a mostly-green result — good for exploring the tool.</div>
+          <button class="btn btn-sm" onclick="loadSample('clean')">Load sample →</button>
+        </div>
+        <div class="sample-card">
+          <div class="sample-card-badge"><span class="badge badge-fail">Multiple issues</span></div>
+          <div class="sample-card-title">Messy Orders Dataset</div>
+          <div class="sample-card-desc">42 rows with at least one deliberate violation per category: missing values, an exact duplicate, an outlier, a date logic break, an invalid enum, and stale dates.</div>
+          <button class="btn btn-sm" onclick="loadSample('messy')">Load sample →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2: PROFILE ══ -->
+  <div class="screen" id="screen-profile">
+    <div class="page-eyebrow">Step 02 — Profile</div>
+    <h1 class="page-title">Auto-profile</h1>
+    <p class="page-desc">Column types, roles, and quality signals inferred automatically. This feeds the default rules on the next screen — nothing is fixed yet.</p>
+    <div id="sampleBannerProfile"></div>
+
+    <div class="profile-stat-row" id="profileStats"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Column inventory</div>
+          <div class="card-desc">Inferred type, role suggestion, null rate, cardinality, and value samples.</div>
+        </div>
+      </div>
+      <div class="scroll-x">
+        <table class="data-table" id="profileTable"></table>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="goStep('rules')">Continue to rules →</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3: RULES ══ -->
+  <div class="screen" id="screen-rules">
+    <div class="page-eyebrow">Step 03 — Rules</div>
+    <h1 class="page-title">Review rules</h1>
+    <p class="page-desc">Auto-suggested from your data. Adjust anything before running — the tests execute exactly what you see here.</p>
+
+    <!-- Per-column -->
+    <div class="card">
+      <div class="card-title">Per-column checks</div>
+      <div class="card-desc">Required (completeness) · valid range (validity) · allowed values (validity) · custom format pattern (validity)</div>
+      <div id="colRuleList"></div>
+    </div>
+
+    <!-- Keys -->
+    <div class="card">
+      <div class="card-title">Key uniqueness</div>
+      <div class="card-desc">Primary key: any duplicate fails. Composite key: duplicate combinations warn.</div>
+      <div id="keyRuleSection"></div>
+    </div>
+
+    <!-- Cross-column -->
+    <div class="card">
+      <div class="card-title">Cross-column rules</div>
+      <div class="card-desc">Define relationships between columns — e.g. ShipDate must be ≥ OrderDate.</div>
+      <div id="crossRuleList"></div>
+      <button class="btn btn-sm btn-ghost" style="margin-top:10px" onclick="addCrossRule()">+ Add rule</button>
+    </div>
+
+    <!-- Functional dependency -->
+    <div class="card">
+      <div class="card-title">Functional dependencies</div>
+      <div class="card-desc">Column A must always map to exactly one value of Column B — e.g. CustomerID → CustomerName.</div>
+      <div id="fdRuleList"></div>
+      <button class="btn btn-sm btn-ghost" style="margin-top:10px" onclick="addFdRule()">+ Add rule</button>
+    </div>
+
+    <!-- Timeliness -->
+    <div class="card">
+      <div class="card-title">Timeliness</div>
+      <div class="card-desc">Date columns and freshness windows. The most recent value in each column is checked against the window.</div>
+      <div id="freshnessSection"></div>
+    </div>
+
+    <!-- Config save/load -->
+    <div class="card">
+      <div class="card-title">Rule configurations</div>
+      <div class="card-desc" id="configStorageNote"></div>
+      <div class="btn-group" style="margin-bottom:14px">
+        <button class="btn btn-sm" onclick="promptSaveConfig()">Save as…</button>
+        <button class="btn btn-sm" onclick="exportConfigJSON()">Export (.json)</button>
+        <button class="btn btn-sm" onclick="document.getElementById('importCfgInput').click()">Import (.json)</button>
+        <input type="file" id="importCfgInput" accept=".json" style="display:none" onchange="onImportConfig(event)">
+      </div>
+      <div id="configList"></div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" id="runBtn" onclick="runAllTests()">Run tests →</button>
+    </div>
+    <div id="testProgress" style="display:none">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="testProgressFill"></div></div>
+        <div class="progress-label" id="testProgressLabel">Initialising…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 4: RESULTS ══ -->
+  <div class="screen" id="screen-results">
+    <div class="page-eyebrow">Step 04 — Results</div>
+    <h1 class="page-title">Results</h1>
+    <p class="page-desc" id="resultsMeta"></p>
+    <div id="sampleBannerResults"></div>
+
+    <!-- Score -->
+    <div class="card">
+      <div class="score-panel">
+        <div class="gauge-wrap">
+          <svg id="gaugeSvg" width="190" height="120" viewBox="0 0 190 120"></svg>
+          <div class="score-overlay">
+            <span class="score-number" id="scoreNum">—</span>
+            <span class="score-label">/ 100</span>
+          </div>
+        </div>
+        <div class="score-meta">
+          <div class="score-meta-title" id="scoreVerdict">—</div>
+          <div class="score-meta-desc" id="scoreBreakdown"></div>
+        </div>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <!-- Check list -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:12px">
+        <div class="card-title" id="checkListHeading">All checks</div>
+        <div class="btn-group">
+          <button class="btn btn-sm" onclick="exportResultsJSON()">Export JSON</button>
+          <button class="btn btn-sm" onclick="exportResultsCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="filter-tabs" id="filterTabs"></div>
+      <div class="check-list" id="checkList"></div>
+    </div>
+
+    <!-- Null chart -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Null rate by column</div>
+      <div id="nullChart"></div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 5: HISTORY ══ -->
+  <div class="screen" id="screen-history">
+    <div class="page-eyebrow">Step 05 — History</div>
+    <h1 class="page-title">Run history</h1>
+    <p class="page-desc">The last 10 runs are auto-saved. Select two to compare score changes and which checks flipped status.</p>
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom:14px">
+        <div class="card-title">Recent runs</div>
+        <div class="btn-group">
+          <button class="btn btn-sm btn-primary" onclick="compareSelected()">Compare selected</button>
+          <button class="btn btn-sm btn-danger" onclick="clearHistory()">Clear history</button>
+        </div>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+
+    <div id="comparePanel"></div>
+  </div>
+
+</div><!-- /main -->
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+const S = {
+  rows: [], cols: [], profile: {}, rules: blankRules(),
+  results: null, fileMeta: null, isSample: false,
+  activeFilter: 'all', history: []
+};
+
+function blankRules() {
+  return {
+    required: {}, pk: null, compositeKey: [],
+    ranges: {}, enums: {}, patterns: {},
+    crossRules: [], fdRules: [],
+    dateColumns: [], freshness: {}
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STORAGE ABSTRACTION
+═══════════════════════════════════════════════════════════════ */
+const _mem = {};
+const KV = {
+  async get(k) {
+    if (window.storage) {
+      try { const r = await window.storage.get(k); return r ? JSON.parse(r.value) : null; }
+      catch { return null; }
+    }
+    return k in _mem ? _mem[k] : null;
+  },
+  async set(k, v) {
+    if (window.storage) {
+      try { await window.storage.set(k, JSON.stringify(v)); return true; }
+      catch { return false; }
+    }
+    _mem[k] = v; return true;
+  },
+  async del(k) {
+    if (window.storage) { try { await window.storage.delete(k); } catch {} }
+    delete _mem[k];
+  },
+  async list(prefix) {
+    if (window.storage) {
+      try { const r = await window.storage.list(prefix, false); return r ? r.keys : []; }
+      catch { return []; }
+    }
+    return Object.keys(_mem).filter(k => k.startsWith(prefix));
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════════════ */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null ? '—' : Number(n).toLocaleString();
+const fmtPct = n => n == null ? '—' : n.toFixed(1) + '%';
+const fmtBytes = b => b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(1)+' MB';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const pad = n => n < 10 ? '0'+n : ''+n;
+const fmtDate = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function el(tag, attrs, html) {
+  const e = document.createElement(tag);
+  if (attrs) Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+let _toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function downloadFile(name, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime || 'text/plain'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+function goStep(step) {
+  const nav = document.querySelector(`.nav-item[data-step="${step}"]`);
+  if (nav && !nav.classList.contains('enabled')) return;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + step).classList.add('active');
+  if (nav) nav.classList.add('active');
+}
+
+function enableStep(step) {
+  document.querySelector(`.nav-item[data-step="${step}"]`).classList.add('enabled');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILE UPLOAD
+═══════════════════════════════════════════════════════════════ */
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+
+function onFileChosen(e) { if (e.target.files[0]) handleFile(e.target.files[0]); }
+
+function setUploadNotice(kind, html) {
+  document.getElementById('uploadNotice').innerHTML = html
+    ? `<div class="notice notice-${kind}"><span class="notice-icon">${kind==='fail'?'✕':kind==='warn'?'⚠':'ℹ'}</span>${html}</div>`
+    : '';
+}
+
+function handleFile(file) {
+  setUploadNotice('', '');
+  if (!file.name.toLowerCase().endsWith('.csv')) {
+    setUploadNotice('fail', 'Please choose a .csv file.'); return;
+  }
+  if (file.size > 260 * 1024 * 1024) {
+    setUploadNotice('fail', `${fmtBytes(file.size)} exceeds the 250 MB in-browser limit. Split the file and try again.`); return;
+  }
+  if (file.size > 30 * 1024 * 1024) {
+    setUploadNotice('warn', `${fmtBytes(file.size)} is large — streaming parse in progress, keep this tab active.`);
+  }
+
+  document.getElementById('uploadProgress').style.display = 'block';
+  const rows = []; let cols = null; let count = 0; let aborted = false;
+
+  Papa.parse(file, {
+    header: true, skipEmptyLines: true, worker: true, dynamicTyping: false,
+    step(res, parser) {
+      if (aborted) return;
+      if (!cols) cols = res.meta.fields || Object.keys(res.data);
+      rows.push(res.data); count++;
+      if (count % 5000 === 0) {
+        const pct = res.meta.cursor ? Math.min(98, Math.round(100 * res.meta.cursor / file.size)) : 0;
+        document.getElementById('uploadProgressFill').style.width = pct + '%';
+        document.getElementById('uploadProgressLabel').textContent = fmt(count) + ' rows parsed';
+      }
+      if (count > 500000) {
+        aborted = true; parser.abort();
+        document.getElementById('uploadProgress').style.display = 'none';
+        setUploadNotice('fail', 'Stopped at 500,000 rows. Reduce the file size and retry.');
+      }
+    },
+    complete() {
+      if (aborted) return;
+      document.getElementById('uploadProgressFill').style.width = '100%';
+      setTimeout(() => { document.getElementById('uploadProgress').style.display = 'none'; }, 500);
+      ingest(rows, cols, file.name, false, file.size);
+    },
+    error(err) {
+      document.getElementById('uploadProgress').style.display = 'none';
+      setUploadNotice('fail', 'Parse error: ' + esc(err.message));
+    }
+  });
+}
+
+function ingest(rows, cols, filename, isSample, sizeBytes) {
+  if (!rows.length) { setUploadNotice('fail', 'No data rows found in that file.'); return; }
+  S.rows = rows;
+  S.cols = cols || Object.keys(rows[0]);
+  S.fileMeta = { name: filename, rows: rows.length, cols: S.cols.length, bytes: sizeBytes };
+  S.isSample = !!isSample;
+  S.results = null;
+  S.activeFilter = 'all';
+  autoProfile();
+  buildDefaultRules();
+  renderProfile();
+  renderRules();
+  ['profile','rules','results'].forEach(enableStep);
+  const chip = document.getElementById('fileChip');
+  chip.style.display = 'block';
+  chip.textContent = filename + ' · ' + fmt(rows.length) + ' rows';
+  document.getElementById('sidebarFoot').textContent = filename + '\n' + fmt(rows.length) + ' rows · ' + S.cols.length + ' cols';
+  toast('Loaded ' + fmt(rows.length) + ' rows · ' + S.cols.length + ' columns');
+  goStep('profile');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SAMPLE DATA
+═══════════════════════════════════════════════════════════════ */
+function loadSample(kind) {
+  const data = kind === 'clean' ? cleanSample() : messySample();
+  ingest(data, Object.keys(data[0]), kind === 'clean' ? 'sample-clean-orders.csv' : 'sample-messy-orders.csv', true, null);
+}
+
+function cleanSample() {
+  const regions = ['East','West','Central','South'];
+  const cats = ['Technology','Furniture','Office Supplies'];
+  const pris = ['Low','Medium','High','Critical'];
+  const ships = ['Standard Class','Second Class','First Class','Same Day'];
+  const names = ['Ava Chen','Priya Nair','Diego Ruiz','Sam Okafor','Lena Petrov','Marcus Webb','Hana Suzuki','Iris Novak','Tom Becker','Nadia Farouk'];
+  const segs = ['Consumer','Corporate','Home Office'];
+  const today = new Date();
+  const rows = [];
+  for (let i = 1; i <= 69; i++) {
+    const od = new Date(today); od.setDate(od.getDate() - Math.floor(Math.random()*28) - 1);
+    const sd = new Date(od); sd.setDate(sd.getDate() + 1 + Math.floor(Math.random()*5));
+    const qty = 1 + Math.floor(Math.random()*14);
+    const price = +(8 + Math.random()*490).toFixed(2);
+    const disc = +(Math.random()*0.3).toFixed(2);
+    const profit = +((price * qty * (1 - disc)) * (0.08 + Math.random()*0.22)).toFixed(2);
+    rows.push({
+      OrderID: 'ORD-' + String(2026000 + i).padStart(7,'0'),
+      OrderDate: fmtDate(od),
+      ShipDate: fmtDate(sd),
+      ShipMode: ships[i % ships.length],
+      CustomerID: 'CUST-' + String(100 + (i % 20)).padStart(4,'0'),
+      CustomerName: names[i % names.length],
+      Segment: segs[i % segs.length],
+      Region: (i === 11) ? '' : regions[i % regions.length], // seeded missing
+      Category: cats[i % cats.length],
+      Quantity: String(qty),
+      UnitPrice: String(price),
+      Discount: String(disc),
+      Profit: String(profit),
+      Priority: pris[i % pris.length]
+    });
+  }
+  // seed one exact duplicate
+  rows.push(Object.assign({}, rows[4]));
+  return rows;
+}
+
+function messySample() {
+  const regions = ['East','West','Central','South'];
+  const cats = ['Technology','Furniture','Office Supplies'];
+  const ships = ['Standard Class','Second Class','First Class','Same Day'];
+  const names = ['Wes Carter','Mona Ibrahim','Theo Larsson','Grace Adeyemi','Owen Park'];
+  const segs = ['Consumer','Corporate','Home Office'];
+  const base = new Date('2019-03-01');
+  const rows = [];
+  for (let i = 1; i <= 40; i++) {
+    const od = new Date(base); od.setDate(od.getDate() + i * 4);
+    const sd = new Date(od); sd.setDate(sd.getDate() + 2);
+    const qty = (i === 17) ? 650 : (1 + Math.floor(Math.random()*14)); // outlier
+    const price = +(12 + Math.random()*380).toFixed(2);
+    const disc = +(Math.random()*0.25).toFixed(2);
+    const profit = +((price * qty * (1 - disc)) * 0.14).toFixed(2);
+    rows.push({
+      OrderID: 'ORD-2019' + String(1000 + i).padStart(4,'0'),
+      OrderDate: fmtDate(od),
+      ShipDate: fmtDate(sd),
+      ShipMode: ships[i % ships.length],
+      CustomerID: 'CUST-' + String(200 + (i % 8)).padStart(4,'0'),
+      CustomerName: (i === 7) ? '' : names[i % names.length], // seeded missing (completeness)
+      Segment: segs[i % segs.length],
+      Region: regions[i % regions.length],
+      Category: cats[i % cats.length],
+      Quantity: String(qty),
+      UnitPrice: String(price),
+      Discount: String(disc),
+      Profit: String(profit),
+      Priority: (i === 22) ? 'URGENT' : ['Low','Medium','High','Critical'][i % 4] // invalid enum
+    });
+  }
+  // seeded exact duplicate (uniqueness)
+  rows.push(Object.assign({}, rows[2]));
+  // seeded ship before order (consistency)
+  const bad = Object.assign({}, rows[14]);
+  const badOd = new Date(bad.OrderDate);
+  const badSd = new Date(badOd); badSd.setDate(badSd.getDate() - 3);
+  bad.ShipDate = fmtDate(badSd);
+  rows.push(bad);
+  // dates in 2019 → timeliness fails automatically
+  return rows;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AUTO-PROFILING
+═══════════════════════════════════════════════════════════════ */
+function profileCol(col) {
+  const vals = S.rows.map(r => r[col]);
+  const total = vals.length;
+  let nulls = 0;
+  const nums = [], dates = [], distinct = new Set(), sample = [];
+
+  vals.forEach(v => {
+    if (v === undefined || v === null || String(v).trim() === '') { nulls++; return; }
+    distinct.add(v);
+    if (sample.length < 5) sample.push(v);
+    const n = Number(v);
+    if (!isNaN(n) && v !== '') nums.push(n);
+    if (/^\d{4}-\d{1,2}-\d{1,2}/.test(v) || /^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}/.test(v)) {
+      const d = Date.parse(v); if (!isNaN(d)) dates.push(v);
+    }
+  });
+
+  const nonNull = total - nulls;
+  let type = 'string';
+  if (nonNull > 0 && nums.length >= nonNull * 0.95) type = 'number';
+  else if (nonNull > 0 && dates.length >= nonNull * 0.90) type = 'date';
+
+  let role = 'free text';
+  if (nonNull === total && distinct.size === total && total > 0) role = 'primary key candidate';
+  else if (type === 'date') role = 'date / timestamp';
+  else if (type === 'number') role = 'numeric measure';
+  else if (type === 'string' && distinct.size <= Math.min(50, nonNull * 0.4) && nonNull > 0) role = 'categorical';
+
+  let stats = null;
+  if (type === 'number' && nums.length) {
+    const sorted = [...nums].sort((a,b) => a-b);
+    const q = p => sorted[Math.max(0, Math.min(sorted.length-1, Math.floor(p*(sorted.length-1))))];
+    const q1 = q(0.25), q3 = q(0.75), iqr = q3 - q1;
+    stats = { min: sorted[0], max: sorted[sorted.length-1], q1, q3,
+      iqrLow: +(q1 - 1.5*iqr).toFixed(4), iqrHigh: +(q3 + 1.5*iqr).toFixed(4) };
+  }
+  if (type === 'date' && dates.length) {
+    const dts = dates.map(v => new Date(v)).sort((a,b) => a-b);
+    stats = { minDate: dts[0], maxDate: dts[dts.length-1] };
+  }
+
+  return {
+    col, type, role, nulls, nullPct: total ? +(nulls/total*100).toFixed(2) : 0,
+    distinct: distinct.size, nonNull, total, sample,
+    enumVals: role === 'categorical' ? [...distinct].slice(0,60) : null,
+    stats
+  };
+}
+
+function autoProfile() {
+  S.profile = {};
+  S.cols.forEach(c => { S.profile[c] = profileCol(c); });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUILD DEFAULT RULES
+═══════════════════════════════════════════════════════════════ */
+function buildDefaultRules() {
+  const r = blankRules();
+  let pkFound = false;
+  S.cols.forEach(col => {
+    const p = S.profile[col];
+    r.required[col] = true;
+    if (p.role === 'primary key candidate' && !pkFound) { r.pk = col; pkFound = true; }
+    if (p.type === 'number' && p.stats) {
+      r.ranges[col] = { min: p.stats.iqrLow, max: p.stats.iqrHigh };
+    }
+    if (p.role === 'categorical' && p.enumVals) {
+      r.enums[col] = [...p.enumVals];
+    }
+    if (p.type === 'date') {
+      r.dateColumns.push(col);
+      r.freshness[col] = { windowDays: 30, mode: 'today', fixedDate: '' };
+    }
+  });
+  // auto-detect date cross-rule (ship >= order)
+  const dateCols = S.cols.filter(c => S.profile[c].type === 'date');
+  if (dateCols.length >= 2) {
+    r.crossRules.push({
+      id: uid(), colA: dateCols[1], op: '>=', colB: dateCols[0],
+      isConst: false, constant: '', auto: true
+    });
+  }
+  S.rules = r;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: PROFILE SCREEN
+═══════════════════════════════════════════════════════════════ */
+function renderProfile() {
+  document.getElementById('sampleBannerProfile').innerHTML = S.isSample ? sampleBannerHtml() : '';
+
+  // stats row
+  const fm = S.fileMeta;
+  const totalNulls = S.cols.reduce((s,c) => s + S.profile[c].nulls, 0);
+  const totalCells = fm.rows * fm.cols;
+  const statsData = [
+    { val: fmt(fm.rows), lbl: 'rows' },
+    { val: String(fm.cols), lbl: 'columns' },
+    { val: fmtPct(totalCells ? totalNulls/totalCells*100 : 0), lbl: 'null rate (overall)' },
+    { val: fmtBytes(fm.bytes || 0), lbl: 'file size' }
+  ];
+  document.getElementById('profileStats').innerHTML = statsData.map(s =>
+    `<div class="profile-stat"><div class="profile-stat-val">${esc(s.val)}</div><div class="profile-stat-lbl">${esc(s.lbl)}</div></div>`
+  ).join('');
+
+  // table
+  let html = `<thead><tr>
+    <th>Column</th><th>Type</th><th>Role</th><th>Null %</th><th>Distinct</th><th>Stats / Range</th><th>Sample values</th>
+  </tr></thead><tbody>`;
+  S.cols.forEach(col => {
+    const p = S.profile[col];
+    let statsCell = '—';
+    if (p.type === 'number' && p.stats) {
+      statsCell = `<span style="font-family:var(--font-mono);font-size:11px">${p.stats.min} – ${p.stats.max}</span>`;
+    } else if (p.type === 'date' && p.stats) {
+      statsCell = `<span style="font-family:var(--font-mono);font-size:11px">${fmtDate(p.stats.minDate)} → ${fmtDate(p.stats.maxDate)}</span>`;
+    } else if (p.enumVals) {
+      statsCell = `<span style="font-size:11px;color:var(--text-faint)">${p.enumVals.slice(0,4).map(esc).join(', ')}${p.enumVals.length > 4 ? '…' : ''}</span>`;
+    }
+    html += `<tr>
+      <td class="col-name">${esc(col)}</td>
+      <td><span class="tag">${p.type}</span></td>
+      <td><span style="font-size:12px;color:var(--text-soft)">${esc(p.role)}</span></td>
+      <td>
+        <span class="null-bar-track"><span class="null-bar-fill" style="width:${Math.min(100,p.nullPct)}%"></span></span>
+        <span style="font-family:var(--font-mono);font-size:12px">${p.nullPct}%</span>
+      </td>
+      <td style="font-family:var(--font-mono);font-size:12px">${fmt(p.distinct)}</td>
+      <td>${statsCell}</td>
+      <td style="font-size:11.5px;color:var(--text-faint)">${p.sample.slice(0,3).map(esc).join(' · ')}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('profileTable').innerHTML = html;
+}
+
+function sampleBannerHtml() {
+  return `<div class="sample-banner">⚠ Sample data — <strong>${esc(S.fileMeta.name)}</strong>. This is demo data, not a real upload.</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: RULES SCREEN
+═══════════════════════════════════════════════════════════════ */
+function makeColSel(selectedVal, cls) {
+  const s = el('select', {class: 'sel ' + (cls||'')});
+  S.cols.forEach(c => s.appendChild(el('option', {value:c}, esc(c))));
+  s.value = selectedVal || S.cols[0];
+  return s;
+}
+
+function renderRules() {
+  renderColRules();
+  renderKeyRules();
+  renderCrossRules();
+  renderFdRules();
+  renderFreshness();
+  document.getElementById('configStorageNote').textContent = window.storage
+    ? 'Configurations persist in this browser across sessions.'
+    : 'In-memory only — export to .json to keep configs across reloads.';
+  refreshConfigList();
+}
+
+function renderColRules() {
+  const wrap = document.getElementById('colRuleList');
+  wrap.innerHTML = '';
+  S.cols.forEach(col => {
+    const p = S.profile[col];
+    const r = S.rules;
+    const row = el('div', {class: 'col-rule-row'});
+
+    // col name
+    const nameCell = el('div', {});
+    nameCell.innerHTML = `<div class="col-name">${esc(col)}</div><div class="col-meta">${esc(p.type)} · ${esc(p.role)}</div>`;
+    row.appendChild(nameCell);
+
+    // required toggle
+    const reqCell = el('div', {});
+    const reqLab = el('label', {class: 'chk-row'});
+    const reqChk = el('input', {type:'checkbox'});
+    reqChk.checked = !!r.required[col];
+    reqChk.addEventListener('change', e => { r.required[col] = e.target.checked; });
+    reqLab.appendChild(reqChk);
+    reqLab.appendChild(document.createTextNode(' Required'));
+    reqCell.appendChild(reqLab);
+    row.appendChild(reqCell);
+
+    // rule input
+    const ruleCell = el('div', {});
+    if (p.type === 'number') {
+      const rng = r.ranges[col] || {min:'', max:''};
+      ruleCell.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--text-soft)">Valid range:</span>
+        <input type="number" class="inp inp-sm inp-mono" data-rmin value="${rng.min===''?'':rng.min}" placeholder="min" style="width:90px">
+        <span style="color:var(--text-faint)">–</span>
+        <input type="number" class="inp inp-sm inp-mono" data-rmax value="${rng.max===''?'':rng.max}" placeholder="max" style="width:90px">
+        <span style="font-size:11px;color:var(--text-faint)">(observed ${p.stats?p.stats.min+' – '+p.stats.max:'—'})</span>
+      </div>`;
+      ruleCell.querySelector('[data-rmin]').addEventListener('input', e => {
+        if (!r.ranges[col]) r.ranges[col] = {};
+        r.ranges[col].min = e.target.value === '' ? '' : Number(e.target.value);
+      });
+      ruleCell.querySelector('[data-rmax]').addEventListener('input', e => {
+        if (!r.ranges[col]) r.ranges[col] = {};
+        r.ranges[col].max = e.target.value === '' ? '' : Number(e.target.value);
+      });
+    } else if (p.role === 'categorical') {
+      const enumVal = (r.enums[col] || []).join(', ');
+      ruleCell.innerHTML = `<div style="font-size:12px;color:var(--text-soft);margin-bottom:4px">Allowed values (comma-separated):</div>`;
+      const ta = el('textarea', {class:'inp', style:'min-height:44px'});
+      ta.textContent = enumVal;
+      ta.addEventListener('input', e => { r.enums[col] = e.target.value.split(',').map(s=>s.trim()).filter(Boolean); });
+      ruleCell.appendChild(ta);
+    } else {
+      ruleCell.innerHTML = `<div style="font-size:12px;color:var(--text-soft);margin-bottom:4px">Format pattern (regex, optional):</div>
+        <input type="text" class="inp inp-mono" data-pattern value="${esc(r.patterns[col]||'')}" placeholder="e.g. ^[A-Z]{2}-\\d+$">`;
+      ruleCell.querySelector('[data-pattern]').addEventListener('input', e => { r.patterns[col] = e.target.value; });
+    }
+    row.appendChild(ruleCell);
+
+    // null % indicator
+    const nullCell = el('div', {style:'text-align:right'});
+    nullCell.innerHTML = `<div class="null-bar-track" style="width:52px;display:block;margin:0 0 3px auto"><div class="null-bar-fill" style="width:${Math.min(100,p.nullPct)}%"></div></div><div style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint)">${p.nullPct}% null</div>`;
+    row.appendChild(nullCell);
+
+    wrap.appendChild(row);
+  });
+}
+
+function renderKeyRules() {
+  const wrap = document.getElementById('keyRuleSection');
+  wrap.innerHTML = '';
+
+  // Primary key
+  const pkRow = el('div', {class:'field-row', style:'margin-bottom:14px'});
+  pkRow.innerHTML = '<span style="font-size:13px;font-weight:500;min-width:110px">Primary key:</span>';
+  const pkSel = el('select', {class:'sel'});
+  pkSel.appendChild(el('option', {value:''}, '— none —'));
+  S.cols.forEach(c => pkSel.appendChild(el('option', {value:c}, esc(c))));
+  pkSel.value = S.rules.pk || '';
+  pkSel.addEventListener('change', e => { S.rules.pk = e.target.value || null; });
+  pkRow.appendChild(pkSel);
+  wrap.appendChild(pkRow);
+
+  // Composite key
+  const ckLabel = el('div', {style:'font-size:13px;font-weight:500;margin-bottom:10px'}, 'Composite key (check all columns that together must be unique):');
+  wrap.appendChild(ckLabel);
+  const ckGrid = el('div', {style:'display:flex;flex-wrap:wrap;gap:10px'});
+  S.cols.forEach(c => {
+    const lab = el('label', {class:'chk-row'});
+    const chk = el('input', {type:'checkbox'});
+    chk.checked = S.rules.compositeKey.includes(c);
+    chk.addEventListener('change', e => {
+      if (e.target.checked) { if (!S.rules.compositeKey.includes(c)) S.rules.compositeKey.push(c); }
+      else { S.rules.compositeKey = S.rules.compositeKey.filter(x => x !== c); }
+    });
+    lab.appendChild(chk);
+    lab.appendChild(document.createTextNode(' ' + c));
+    ckGrid.appendChild(lab);
+  });
+  wrap.appendChild(ckGrid);
+}
+
+function renderCrossRules() {
+  const wrap = document.getElementById('crossRuleList');
+  wrap.innerHTML = '';
+  if (!S.rules.crossRules.length) {
+    wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint);padding:8px 0">No cross-column rules defined.</div>';
+    return;
+  }
+  S.rules.crossRules.forEach(rule => {
+    const row = el('div', {class:'builder-row'});
+    const colASel = makeColSel(rule.colA);
+    const opSel = el('select', {class:'sel'});
+    ['>=', '>', '<=', '<', '=', '!='].forEach(op => opSel.appendChild(el('option', {value:op}, op)));
+    opSel.value = rule.op;
+    const constChk = el('input', {type:'checkbox'});
+    constChk.checked = rule.isConst;
+    const constLab = el('label', {class:'chk-row'});
+    constLab.appendChild(constChk);
+    constLab.appendChild(document.createTextNode(' constant'));
+    const colBSel = makeColSel(rule.colB);
+    colBSel.style.display = rule.isConst ? 'none' : '';
+    const constInp = el('input', {type:'text', class:'inp inp-sm inp-mono', placeholder:'value', value:rule.constant||'', style:'width:110px'});
+    constInp.style.display = rule.isConst ? '' : 'none';
+    const delBtn = el('button', {class:'btn btn-sm btn-danger'}, 'Remove');
+
+    if (rule.auto) row.appendChild(el('span', {class:'badge badge-info', style:'flex:none'}, 'auto-suggested'));
+    row.appendChild(colASel);
+    row.appendChild(opSel);
+    row.appendChild(constLab);
+    row.appendChild(colBSel);
+    row.appendChild(constInp);
+    row.appendChild(delBtn);
+    wrap.appendChild(row);
+
+    colASel.addEventListener('change', e => { rule.colA = e.target.value; });
+    opSel.addEventListener('change', e => { rule.op = e.target.value; });
+    constChk.addEventListener('change', e => {
+      rule.isConst = e.target.checked;
+      colBSel.style.display = rule.isConst ? 'none' : '';
+      constInp.style.display = rule.isConst ? '' : 'none';
+    });
+    colBSel.addEventListener('change', e => { rule.colB = e.target.value; });
+    constInp.addEventListener('input', e => { rule.constant = e.target.value; });
+    delBtn.addEventListener('click', () => {
+      S.rules.crossRules = S.rules.crossRules.filter(r => r.id !== rule.id);
+      renderCrossRules();
+    });
+  });
+}
+
+function addCrossRule() {
+  S.rules.crossRules.push({ id: uid(), colA: S.cols[0], op: '>=', colB: S.cols[Math.min(1, S.cols.length-1)], isConst: false, constant: '' });
+  renderCrossRules();
+}
+
+function renderFdRules() {
+  const wrap = document.getElementById('fdRuleList');
+  wrap.innerHTML = '';
+  if (!S.rules.fdRules.length) {
+    wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint);padding:8px 0">No functional-dependency rules defined.</div>';
+    return;
+  }
+  S.rules.fdRules.forEach(rule => {
+    const row = el('div', {class:'builder-row'});
+    const colASel = makeColSel(rule.colA);
+    row.appendChild(el('span', {class:'builder-label'}, 'Column'));
+    row.appendChild(colASel);
+    row.appendChild(el('span', {style:'font-family:var(--font-mono);font-size:16px;color:var(--teal)'}, '→'));
+    const colBSel = makeColSel(rule.colB);
+    row.appendChild(el('span', {class:'builder-label'}, 'always maps to one'));
+    row.appendChild(colBSel);
+    const delBtn = el('button', {class:'btn btn-sm btn-danger'}, 'Remove');
+    row.appendChild(delBtn);
+    wrap.appendChild(row);
+
+    colASel.addEventListener('change', e => { rule.colA = e.target.value; });
+    colBSel.addEventListener('change', e => { rule.colB = e.target.value; });
+    delBtn.addEventListener('click', () => {
+      S.rules.fdRules = S.rules.fdRules.filter(r => r.id !== rule.id);
+      renderFdRules();
+    });
+  });
+}
+
+function addFdRule() {
+  S.rules.fdRules.push({ id: uid(), colA: S.cols[0], colB: S.cols[Math.min(1, S.cols.length-1)] });
+  renderFdRules();
+}
+
+function renderFreshness() {
+  const wrap = document.getElementById('freshnessSection');
+  wrap.innerHTML = '';
+  const dateCols = S.cols.filter(c => S.profile[c].type === 'date' || S.rules.dateColumns.includes(c));
+  if (!dateCols.length) {
+    wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint)">No date columns detected in this dataset.</div>';
+    return;
+  }
+  dateCols.forEach(col => {
+    if (!S.rules.freshness[col]) S.rules.freshness[col] = { windowDays: 30, mode: 'today', fixedDate: '' };
+    const fr = S.rules.freshness[col];
+    const row = el('div', {class:'builder-row'});
+
+    const chk = el('input', {type:'checkbox'});
+    chk.checked = S.rules.dateColumns.includes(col);
+    const lab = el('label', {class:'chk-row', style:'min-width:150px'});
+    lab.appendChild(chk);
+    lab.appendChild(document.createTextNode(' ' + col));
+
+    const winInp = el('input', {type:'number', class:'inp inp-sm inp-mono', value:fr.windowDays, style:'width:70px'});
+    const modeSel = el('select', {class:'sel'});
+    modeSel.appendChild(el('option', {value:'today'}, 'days before today'));
+    modeSel.appendChild(el('option', {value:'fixed'}, 'days before fixed date'));
+    modeSel.value = fr.mode;
+    const fixInp = el('input', {type:'date', class:'inp inp-sm', value:fr.fixedDate||''});
+    fixInp.style.display = fr.mode === 'fixed' ? '' : 'none';
+
+    row.appendChild(lab);
+    row.appendChild(el('span', {class:'builder-label'}, 'Max age:'));
+    row.appendChild(winInp);
+    row.appendChild(modeSel);
+    row.appendChild(fixInp);
+    wrap.appendChild(row);
+
+    chk.addEventListener('change', e => {
+      if (e.target.checked) { if (!S.rules.dateColumns.includes(col)) S.rules.dateColumns.push(col); }
+      else { S.rules.dateColumns = S.rules.dateColumns.filter(c2 => c2 !== col); }
+    });
+    winInp.addEventListener('input', e => { fr.windowDays = Number(e.target.value); });
+    modeSel.addEventListener('change', e => { fr.mode = e.target.value; fixInp.style.display = fr.mode==='fixed'?'':'none'; });
+    fixInp.addEventListener('change', e => { fr.fixedDate = e.target.value; });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONFIG SAVE / LOAD / EXPORT / IMPORT
+═══════════════════════════════════════════════════════════════ */
+async function promptSaveConfig() {
+  const name = prompt('Name for this rule configuration:', S.fileMeta ? S.fileMeta.name.replace('.csv','') : 'config');
+  if (!name) return;
+  await KV.set('cfg:' + name, { name, rules: S.rules, cols: S.cols, savedAt: Date.now() });
+  toast('Saved "' + name + '"');
+  refreshConfigList();
+}
+
+async function refreshConfigList() {
+  const keys = await KV.list('cfg:');
+  const cfgs = (await Promise.all(keys.map(k => KV.get(k)))).filter(Boolean);
+  const wrap = document.getElementById('configList');
+  wrap.innerHTML = '';
+  if (!cfgs.length) {
+    wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-faint)">No saved configurations yet.</div>';
+    return;
+  }
+  cfgs.forEach(cfg => {
+    const item = el('div', {class:'config-item'});
+    item.innerHTML = `<div><div class="config-item-name">${esc(cfg.name)}</div><div class="config-item-meta">${new Date(cfg.savedAt).toLocaleString()}</div></div>`;
+    const btns = el('div', {class:'btn-group'});
+    const loadBtn = el('button', {class:'btn btn-sm'}, 'Load');
+    const delBtn = el('button', {class:'btn btn-sm btn-danger'}, 'Delete');
+    loadBtn.addEventListener('click', () => applyConfig(cfg));
+    delBtn.addEventListener('click', async () => { await KV.del('cfg:' + cfg.name); refreshConfigList(); });
+    btns.appendChild(loadBtn); btns.appendChild(delBtn);
+    item.appendChild(btns);
+    wrap.appendChild(item);
+  });
+}
+
+function applyConfig(cfg) {
+  const missing = (cfg.cols || []).filter(c => !S.cols.includes(c));
+  S.rules = cfg.rules;
+  renderRules();
+  if (missing.length) toast(`Applied "${cfg.name}" — ${missing.length} column(s) not found in current file`);
+  else toast(`Applied "${cfg.name}"`);
+}
+
+function exportConfigJSON() {
+  const name = S.fileMeta ? S.fileMeta.name.replace('.csv','') : 'config';
+  downloadFile(name + '-rules.json', JSON.stringify({ rules: S.rules, cols: S.cols }, null, 2), 'application/json');
+}
+
+function onImportConfig(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      const missing = (data.cols || []).filter(c => !S.cols.includes(c));
+      S.rules = data.rules;
+      renderRules();
+      toast('Imported rules' + (missing.length ? ` — ${missing.length} columns not in current file` : ''));
+    } catch { toast('Could not read that file as a rule export.'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TEST ENGINE
+═══════════════════════════════════════════════════════════════ */
+function makeCheck(cat, id, name, desc, status, violations, total, indices, meta) {
+  return {
+    cat, id, name, desc, status,
+    violations, total,
+    pct: total ? +(violations / total * 100).toFixed(2) : 0,
+    indices: (indices || []).slice(0, 1000),
+    meta: meta || null
+  };
+}
+
+function runCompleteness() {
+  const checks = [];
+  S.cols.forEach(col => {
+    if (!S.rules.required[col]) return;
+    const idx = S.rows.reduce((a, r, i) => {
+      const v = r[col];
+      if (v === undefined || v === null || String(v).trim() === '') a.push(i);
+      return a;
+    }, []);
+    checks.push(makeCheck('completeness', 'comp:' + col, col, 'No null or blank values allowed (required column).', idx.length ? 'fail' : 'pass', idx.length, S.rows.length, idx));
+  });
+  return checks;
+}
+
+function runUniqueness() {
+  const checks = [];
+  const total = S.rows.length;
+
+  // Full-row duplicates
+  const fullMap = new Map(); const fullIdx = new Set();
+  S.rows.forEach((r, i) => {
+    const key = S.cols.map(c => String(r[c] ?? '')).join('\x01');
+    if (fullMap.has(key)) { fullIdx.add(i); fullIdx.add(fullMap.get(key)); }
+    else fullMap.set(key, i);
+  });
+  checks.push(makeCheck('uniqueness', 'uniq:fullrow', 'Full-row duplicates', 'No two rows should be identical across all columns.', fullIdx.size ? 'fail' : 'pass', fullIdx.size, total, [...fullIdx]));
+
+  // PK uniqueness
+  if (S.rules.pk) {
+    const col = S.rules.pk; const pkMap = new Map(); const pkIdx = new Set();
+    S.rows.forEach((r, i) => {
+      const v = r[col];
+      if (v === undefined || v === null || String(v).trim() === '') return;
+      if (pkMap.has(v)) { pkIdx.add(i); pkIdx.add(pkMap.get(v)); }
+      else pkMap.set(v, i);
+    });
+    checks.push(makeCheck('uniqueness', 'uniq:pk', 'Primary key — ' + col, 'Primary key must be unique and non-null.', pkIdx.size ? 'fail' : 'pass', pkIdx.size, total, [...pkIdx]));
+  }
+
+  // Composite key
+  if (S.rules.compositeKey.length) {
+    const cols = S.rules.compositeKey; const ckMap = new Map(); const ckIdx = new Set();
+    S.rows.forEach((r, i) => {
+      const key = cols.map(c => String(r[c] ?? '')).join('\x01');
+      if (ckMap.has(key)) { ckIdx.add(i); ckIdx.add(ckMap.get(key)); }
+      else ckMap.set(key, i);
+    });
+    checks.push(makeCheck('uniqueness', 'uniq:ck', 'Composite key — ' + cols.join(', '), 'Column combination must be unique per row.', ckIdx.size ? 'warn' : 'pass', ckIdx.size, total, [...ckIdx]));
+  }
+
+  return checks;
+}
+
+function runValidity() {
+  const checks = [];
+  S.cols.forEach(col => {
+    const total = S.rows.length;
+
+    // Numeric range
+    const rng = S.rules.ranges[col];
+    if (rng && (rng.min !== '' && rng.min != null || rng.max !== '' && rng.max != null)) {
+      const idx = [];
+      S.rows.forEach((r, i) => {
+        const v = r[col]; if (v === undefined || v === null || String(v).trim() === '') return;
+        const n = Number(v); if (isNaN(n)) return;
+        if (rng.min !== '' && rng.min != null && n < Number(rng.min)) idx.push(i);
+        else if (rng.max !== '' && rng.max != null && n > Number(rng.max)) idx.push(i);
+      });
+      checks.push(makeCheck('validity', 'val:range:' + col, 'Range — ' + col, `Values must fall within [${rng.min}, ${rng.max}].`, idx.length ? 'fail' : 'pass', idx.length, total, idx));
+    }
+
+    // Enum
+    const enums = S.rules.enums[col];
+    if (enums && enums.length) {
+      const allowed = new Set(enums); const idx = [];
+      S.rows.forEach((r, i) => {
+        const v = r[col]; if (v === undefined || v === null || String(v).trim() === '') return;
+        if (!allowed.has(String(v))) idx.push(i);
+      });
+      checks.push(makeCheck('validity', 'val:enum:' + col, 'Allowed values — ' + col, 'Values must belong to the defined set.', idx.length ? 'fail' : 'pass', idx.length, total, idx));
+    }
+
+    // Pattern
+    const pat = S.rules.patterns[col];
+    if (pat) {
+      let re; try { re = new RegExp(pat); } catch { re = null; }
+      if (re) {
+        const idx = [];
+        S.rows.forEach((r, i) => {
+          const v = r[col]; if (v === undefined || v === null || String(v).trim() === '') return;
+          if (!re.test(String(v))) idx.push(i);
+        });
+        checks.push(makeCheck('validity', 'val:pat:' + col, 'Format — ' + col, 'Values must match pattern: ' + pat, idx.length ? 'fail' : 'pass', idx.length, total, idx));
+      }
+    }
+  });
+
+  if (!checks.length) {
+    checks.push(makeCheck('validity', 'val:none', 'No validity rules active', 'Add ranges, allowed values, or format patterns per column to activate this check.', 'pass', 0, 0, []));
+  }
+  return checks;
+}
+
+function runConsistency() {
+  const checks = [];
+
+  S.rules.crossRules.forEach(rule => {
+    const idx = [];
+    S.rows.forEach((r, i) => {
+      const a = r[rule.colA]; const bRaw = rule.isConst ? rule.constant : r[rule.colB];
+      if (a == null || a === '' || bRaw == null || bRaw === '') return;
+      const na = Number(a), nb = Number(bRaw);
+      let av = a, bv = bRaw;
+      if (!isNaN(na) && !isNaN(nb)) { av = na; bv = nb; }
+      else { const da = Date.parse(a), db = Date.parse(bRaw); if (!isNaN(da) && !isNaN(db)) { av = da; bv = db; } }
+      let ok = true;
+      if (rule.op === '>=') ok = av >= bv; else if (rule.op === '>') ok = av > bv;
+      else if (rule.op === '<=') ok = av <= bv; else if (rule.op === '<') ok = av < bv;
+      else if (rule.op === '=') ok = String(av) === String(bv); else if (rule.op === '!=') ok = String(av) !== String(bv);
+      if (!ok) idx.push(i);
+    });
+    const label = `${rule.colA} ${rule.op} ${rule.isConst ? rule.constant : rule.colB}`;
+    checks.push(makeCheck('consistency', 'cons:' + rule.id, label, 'Cross-column rule: ' + label + ' must hold for every row.', idx.length ? 'fail' : 'pass', idx.length, S.rows.length, idx));
+  });
+
+  S.rules.fdRules.forEach(rule => {
+    const map = new Map(); const idx = new Set();
+    S.rows.forEach((r, i) => {
+      const a = r[rule.colA], b = r[rule.colB];
+      if (a == null || a === '') return;
+      if (!map.has(a)) map.set(a, { val: b, rows: [i] });
+      else {
+        const e = map.get(a); e.rows.push(i);
+        if (e.val !== b) e.rows.forEach(ri => idx.add(ri));
+      }
+    });
+    checks.push(makeCheck('consistency', 'fd:' + rule.id, `${rule.colA} → ${rule.colB}`, `Each ${rule.colA} must always map to exactly one ${rule.colB}.`, idx.size ? 'fail' : 'pass', idx.size, S.rows.length, [...idx]));
+  });
+
+  if (!checks.length) {
+    checks.push(makeCheck('consistency', 'cons:none', 'No consistency rules defined', 'Add cross-column or functional-dependency rules above.', 'pass', 0, 0, []));
+  }
+  return checks;
+}
+
+function runTimeliness() {
+  const checks = [];
+  if (!S.rules.dateColumns.length) {
+    checks.push(makeCheck('timeliness', 'time:none', 'No date columns selected', 'Select date columns and set freshness windows in the Rules screen.', 'pass', 0, 0, []));
+    return checks;
+  }
+  S.rules.dateColumns.forEach(col => {
+    const fr = S.rules.freshness[col] || { windowDays: 30, mode: 'today', fixedDate: '' };
+    let maxDate = null;
+    S.rows.forEach(r => {
+      const v = r[col]; if (!v) return;
+      const d = new Date(v); if (!isNaN(d)) { if (!maxDate || d > maxDate) maxDate = d; }
+    });
+    if (!maxDate) {
+      checks.push(makeCheck('timeliness', 'time:' + col, 'Freshness — ' + col, 'No parseable dates found.', 'fail', 1, 1, [], null));
+      return;
+    }
+    const ref = (fr.mode === 'fixed' && fr.fixedDate) ? new Date(fr.fixedDate) : new Date();
+    const ageDays = Math.floor((ref - maxDate) / 86400000);
+    const stale = ageDays > Number(fr.windowDays || 30);
+    checks.push(makeCheck('timeliness', 'time:' + col, 'Freshness — ' + col,
+      `Most recent ${col} must be within ${fr.windowDays} days of the reference date.`,
+      stale ? 'fail' : 'pass', stale ? 1 : 0, 1, [],
+      { maxDate: fmtDate(maxDate), ageDays, window: fr.windowDays }));
+  });
+  return checks;
+}
+
+function scoreCategory(checks) {
+  const real = checks.filter(c => !c.id.endsWith(':none'));
+  if (!real.length) return null;
+  return Math.round(real.reduce((s, c) => s + (c.status === 'pass' ? 100 : c.status === 'warn' ? 50 : 0), 0) / real.length);
+}
+
+async function runAllTests() {
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('testProgress').style.display = 'block';
+
+  const steps = [
+    ['Completeness', runCompleteness, 'completeness'],
+    ['Uniqueness', runUniqueness, 'uniqueness'],
+    ['Validity', runValidity, 'validity'],
+    ['Consistency', runConsistency, 'consistency'],
+    ['Timeliness', runTimeliness, 'timeliness']
+  ];
+
+  const res = { ts: Date.now(), fileMeta: { ...S.fileMeta }, isSample: S.isSample, cats: {} };
+
+  for (let i = 0; i < steps.length; i++) {
+    const [label, fn, key] = steps[i];
+    document.getElementById('testProgressLabel').textContent = `Running ${label}…`;
+    document.getElementById('testProgressFill').style.width = Math.round(i / steps.length * 95) + '%';
+    await tick();
+    res.cats[key] = fn();
+    await tick();
+  }
+
+  document.getElementById('testProgressFill').style.width = '100%';
+
+  // Compute scores
+  res.catScores = {};
+  Object.entries(res.cats).forEach(([k, checks]) => { res.catScores[k] = scoreCategory(checks); });
+  const validScores = Object.values(res.catScores).filter(v => v !== null);
+  res.score = validScores.length ? Math.round(validScores.reduce((a, b) => a + b, 0) / validScores.length) : null;
+
+  S.results = res;
+
+  setTimeout(() => {
+    document.getElementById('testProgress').style.display = 'none';
+    document.getElementById('runBtn').disabled = false;
+  }, 400);
+
+  S.activeFilter = 'all';
+  renderResults();
+  await saveHistory(res);
+  enableStep('history');
+  goStep('results');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: RESULTS SCREEN
+═══════════════════════════════════════════════════════════════ */
+const CAT_LABELS = { completeness:'Completeness', uniqueness:'Uniqueness', validity:'Validity', consistency:'Consistency', timeliness:'Timeliness' };
+
+function scoreColor(s) {
+  if (s === null) return 'var(--text-faint)';
+  if (s >= 90) return 'var(--pass)'; if (s >= 70) return 'var(--warn)'; return 'var(--fail)';
+}
+
+function scoreVerdict(s) {
+  if (s === null) return 'No data';
+  if (s >= 95) return 'Excellent data quality';
+  if (s >= 85) return 'Good data quality';
+  if (s >= 70) return 'Acceptable — some issues to address';
+  if (s >= 50) return 'Needs attention before use';
+  return 'Critical issues detected';
+}
+
+function drawGauge(score) {
+  const svg = document.getElementById('gaugeSvg');
+  const cx = 95, cy = 105, r = 80;
+
+  const arc = (from, to, color, strokeW) => {
+    const a1 = (-180 + from * 180) * Math.PI / 180;
+    const a2 = (-180 + to * 180) * Math.PI / 180;
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+    return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${color}" stroke-width="${strokeW||12}" fill="none" stroke-linecap="round"/>`;
+  };
+
+  const pct = score == null ? 0 : score / 100;
+  const needleAngle = (-180 + pct * 180) * Math.PI / 180;
+  const needleLen = r - 16;
+  const nx = cx + needleLen * Math.cos(needleAngle);
+  const ny = cy + needleLen * Math.sin(needleAngle);
+
+  svg.innerHTML =
+    arc(0, 0.7, '#FEE2E2', 14) +
+    arc(0.7, 0.9, '#FEF3C7', 14) +
+    arc(0.9, 1.0, '#D1FAE5', 14) +
+    arc(0, Math.max(0.005, pct), scoreColor(score), 14) +
+    `<circle cx="${cx}" cy="${cy}" r="6" fill="${scoreColor(score)}"/>` +
+    `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+
+function renderResults() {
+  const res = S.results;
+  document.getElementById('sampleBannerResults').innerHTML = S.isSample ? sampleBannerHtml() : '';
+  const ts = new Date(res.ts).toLocaleString();
+  document.getElementById('resultsMeta').textContent = `${res.fileMeta.name} · ${fmt(res.fileMeta.rows)} rows · run at ${ts}`;
+
+  // Score
+  document.getElementById('scoreNum').textContent = res.score == null ? '—' : res.score;
+  document.getElementById('scoreNum').style.color = scoreColor(res.score);
+  document.getElementById('scoreVerdict').textContent = scoreVerdict(res.score);
+  drawGauge(res.score);
+
+  // Summary breakdown
+  const allChecks = Object.values(res.cats).flat();
+  const passes = allChecks.filter(c => c.status === 'pass').length;
+  const warns = allChecks.filter(c => c.status === 'warn').length;
+  const fails = allChecks.filter(c => c.status === 'fail').length;
+  document.getElementById('scoreBreakdown').innerHTML =
+    `<span style="color:var(--pass-dark)">● ${passes} passed</span> &nbsp;` +
+    `<span style="color:var(--warn-dark)">● ${warns} warnings</span> &nbsp;` +
+    `<span style="color:var(--fail-dark)">● ${fails} failed</span> across ${allChecks.length} total checks.`;
+
+  // Category tiles
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  Object.entries(CAT_LABELS).forEach(([cat, label]) => {
+    const checks = res.cats[cat];
+    const real = checks.filter(c => !c.id.endsWith(':none'));
+    const pass = checks.filter(c => c.status === 'pass').length;
+    const warn = checks.filter(c => c.status === 'warn').length;
+    const fail = checks.filter(c => c.status === 'fail').length;
+    const score = res.catScores[cat];
+    const tile = el('div', {class: 'cat-tile' + (S.activeFilter === cat ? ' active' : '')});
+    tile.innerHTML = `
+      <div class="cat-tile-label">${esc(label)}</div>
+      <div class="cat-tile-score" style="color:${scoreColor(score)}">${score == null ? '—' : score}</div>
+      <div class="cat-tally">
+        <span><span class="tally-dot" style="background:var(--pass)"></span>${pass}</span>
+        <span><span class="tally-dot" style="background:var(--warn)"></span>${warn}</span>
+        <span><span class="tally-dot" style="background:var(--fail)"></span>${fail}</span>
+      </div>`;
+    tile.addEventListener('click', () => {
+      S.activeFilter = S.activeFilter === cat ? 'all' : cat;
+      renderResults();
+    });
+    grid.appendChild(tile);
+  });
+
+  // Filter tabs
+  const tabs = document.getElementById('filterTabs');
+  tabs.innerHTML = '';
+  [['all','All'], ...Object.entries(CAT_LABELS)].forEach(([k, v]) => {
+    const tab = el('div', {class: 'filter-tab' + (S.activeFilter === k ? ' active' : '')}, esc(v));
+    tab.addEventListener('click', () => { S.activeFilter = k; renderResults(); });
+    tabs.appendChild(tab);
+  });
+
+  // Check list
+  renderCheckList();
+
+  // Null chart
+  renderNullChart();
+}
+
+function renderCheckList() {
+  const wrap = document.getElementById('checkList');
+  wrap.innerHTML = '';
+  const cats = S.activeFilter === 'all' ? Object.keys(CAT_LABELS) : [S.activeFilter];
+  cats.forEach(cat => {
+    const checks = S.results.cats[cat];
+    if (!checks) return;
+    if (S.activeFilter === 'all') {
+      const sec = el('div', {style:'font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding:12px 0 6px'}, CAT_LABELS[cat]);
+      wrap.appendChild(sec);
+    }
+    checks.forEach(check => {
+      const item = el('div', {class:'check-item'});
+      const head = el('div', {class:'check-head'});
+      const badgeClass = `badge-${check.status}`;
+      const violText = check.total > 0 ? `${fmt(check.violations)} / ${fmt(check.total)} (${check.pct}%)` : '';
+      head.innerHTML = `
+        <div>
+          <div class="check-name">${esc(check.name)}</div>
+          <div class="check-desc">${esc(check.desc)}</div>
+        </div>
+        <div class="check-right">
+          <span class="check-viol">${esc(violText)}</span>
+          <span class="badge ${badgeClass}">${check.status}</span>
+          <span style="color:var(--text-faint);font-size:18px;line-height:1">›</span>
+        </div>`;
+      const body = el('div', {class:'check-body', id:'body-' + check.id.replace(/[^a-z0-9]/gi,'_')});
+      head.addEventListener('click', () => {
+        const isOpen = body.classList.contains('open');
+        body.classList.toggle('open');
+        head.querySelector('span:last-child').style.transform = isOpen ? '' : 'rotate(90deg)';
+        if (!body.dataset.built) { populateCheckBody(body, check); body.dataset.built = '1'; }
+      });
+      item.appendChild(head); item.appendChild(body);
+      wrap.appendChild(item);
+    });
+  });
+}
+
+function populateCheckBody(body, check) {
+  let html = '';
+  if (check.meta) {
+    html += `<div style="font-size:12.5px;color:var(--text-soft);margin-bottom:10px">
+      Most recent date: <strong style="font-family:var(--font-mono)">${esc(check.meta.maxDate)}</strong> — 
+      <strong style="font-family:var(--font-mono)">${check.meta.ageDays}</strong> days old 
+      (threshold: ${check.meta.window} days)
+    </div>`;
+  }
+  if (check.violations === 0) {
+    html += `<div class="notice notice-pass"><span class="notice-icon">✓</span>No violations found — this check passes.</div>`;
+  } else if (check.indices.length) {
+    const shown = Math.min(25, check.indices.length);
+    const exportId = 'exp-' + check.id.replace(/[^a-z0-9]/gi,'_');
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--text-soft)">Showing ${shown} of ${fmt(check.violations)} flagged rows</span>
+      <button class="btn btn-sm" id="${exportId}">Export violations (.csv)</button>
+    </div>
+    <div class="scroll-x"><table class="detail-table"><thead><tr><th>#</th>${S.cols.map(c=>'<th>'+esc(c)+'</th>').join('')}</tr></thead><tbody>`;
+    check.indices.slice(0, 25).forEach(i => {
+      const row = S.rows[i];
+      html += `<tr><td>${i+1}</td>${S.cols.map(c => `<td>${esc(row ? row[c] : '')}</td>`).join('')}</tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+  body.innerHTML = html;
+  const expBtn = document.getElementById('exp-' + check.id.replace(/[^a-z0-9]/gi,'_'));
+  if (expBtn) expBtn.addEventListener('click', () => {
+    const rows = check.indices.map(i => S.rows[i]);
+    downloadFile(check.id.replace(/[^a-z0-9]/gi,'_') + '-violations.csv', Papa.unparse(rows));
+  });
+}
+
+function renderNullChart() {
+  const wrap = document.getElementById('nullChart');
+  wrap.innerHTML = '';
+  const sorted = S.cols.map(c => ({ col: c, pct: S.profile[c].nullPct })).sort((a,b) => b.pct - a.pct);
+  sorted.forEach(({ col, pct }) => {
+    const fillColor = pct === 0 ? 'var(--pass)' : pct < 5 ? 'var(--warn)' : 'var(--fail)';
+    const row = el('div', {class:'null-chart-row'});
+    row.innerHTML = `
+      <div class="null-chart-label" title="${esc(col)}">${esc(col)}</div>
+      <div class="null-chart-track"><div class="null-chart-fill" style="width:${Math.min(100,pct)}%;background:${fillColor}"></div></div>
+      <div class="null-chart-val">${fmtPct(pct)}</div>`;
+    wrap.appendChild(row);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT
+═══════════════════════════════════════════════════════════════ */
+function exportResultsJSON() {
+  const clean = JSON.parse(JSON.stringify(S.results, (k, v) => k === 'indices' ? undefined : v));
+  const base = S.fileMeta.name.replace('.csv','');
+  downloadFile(base + '-dq-results.json', JSON.stringify(clean, null, 2), 'application/json');
+}
+
+function exportResultsCSV() {
+  const rows = [['category','check','status','violations','total','pct']];
+  Object.values(S.results.cats).forEach(checks =>
+    checks.forEach(c => {
+      if (c.id.endsWith(':none')) return;
+      rows.push([CAT_LABELS[c.cat], c.name, c.status, c.violations, c.total, c.pct]);
+    })
+  );
+  const base = S.fileMeta.name.replace('.csv','');
+  downloadFile(base + '-dq-summary.csv', Papa.unparse(rows));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════════════════════ */
+async function saveHistory(res) {
+  const summary = {
+    ts: res.ts, filename: res.fileMeta.name, rows: res.fileMeta.rows,
+    score: res.score, catScores: res.catScores,
+    statuses: Object.fromEntries(Object.values(res.cats).flat().map(c => [c.id, c.status]))
+  };
+  await KV.set('run:' + res.ts, summary);
+
+  // Trim to 10
+  const keys = await KV.list('run:');
+  if (keys.length > 10) {
+    const sorted = keys.map(k => ({ k, ts: Number(k.split(':')[1]) })).sort((a,b) => a.ts - b.ts);
+    for (const { k } of sorted.slice(0, sorted.length - 10)) await KV.del(k);
+  }
+  await loadHistory();
+}
+
+async function loadHistory() {
+  const keys = await KV.list('run:');
+  const runs = (await Promise.all(keys.map(k => KV.get(k)))).filter(Boolean);
+  runs.sort((a,b) => b.ts - a.ts);
+  S.history = runs;
+  renderHistory();
+}
+
+function renderHistory() {
+  const wrap = document.getElementById('historyContent');
+  if (!S.history.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon">⏱</div><div class="empty-text">No runs saved yet. Results are auto-saved here every time you run tests.</div></div>';
+    return;
+  }
+  let html = `<table class="history-table"><thead><tr>
+    <th></th><th>When</th><th>File</th><th>Rows</th><th>Score</th>
+    ${Object.values(CAT_LABELS).map(l => `<th>${l}</th>`).join('')}
+  </tr></thead><tbody>`;
+  S.history.forEach(run => {
+    html += `<tr>
+      <td><input type="checkbox" class="cmp-chk" value="${run.ts}" style="accent-color:var(--teal)"></td>
+      <td>${new Date(run.ts).toLocaleString()}</td>
+      <td style="font-family:var(--font-mono);font-size:12px">${esc(run.filename)}</td>
+      <td style="font-family:var(--font-mono)">${fmt(run.rows)}</td>
+      <td style="font-family:var(--font-mono);font-weight:600;color:${scoreColor(run.score)}">${run.score == null ? '—' : run.score}</td>
+      ${Object.keys(CAT_LABELS).map(k => {
+        const s = run.catScores ? run.catScores[k] : null;
+        return `<td style="font-family:var(--font-mono);color:${scoreColor(s)}">${s == null ? '—' : s}</td>`;
+      }).join('')}
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function compareSelected() {
+  const checked = [...document.querySelectorAll('.cmp-chk:checked')].map(c => Number(c.value));
+  if (checked.length !== 2) { toast('Select exactly 2 runs to compare.'); return; }
+  const [a, b] = checked.map(ts => S.history.find(r => r.ts === ts));
+  const [newer, older] = a.ts > b.ts ? [a, b] : [b, a];
+  const delta = (newer.score || 0) - (older.score || 0);
+  const sign = delta > 0 ? '+' : '';
+
+  const changed = Object.keys({ ...newer.statuses, ...older.statuses }).filter(id => {
+    return older.statuses[id] && newer.statuses[id] && older.statuses[id] !== newer.statuses[id];
+  });
+
+  let html = `<div class="compare-panel">
+    <div style="font-weight:600;font-size:14px;margin-bottom:10px">Comparison</div>
+    <div style="font-size:13px;margin-bottom:12px">
+      ${new Date(older.ts).toLocaleString()} → ${new Date(newer.ts).toLocaleString()}<br>
+      Score: <span style="font-family:var(--font-mono)">${older.score}</span> → 
+      <span style="font-family:var(--font-mono);color:${delta>=0?'var(--pass)':'var(--fail)'};font-weight:600">${newer.score} (${sign}${delta})</span>
+    </div>`;
+
+  if (changed.length) {
+    html += `<table class="detail-table" style="margin-top:8px"><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead><tbody>`;
+    changed.forEach(id => {
+      const from = older.statuses[id], to = newer.statuses[id];
+      html += `<tr><td style="font-family:var(--font-mono);font-size:11px">${esc(id)}</td>
+        <td><span class="badge badge-${from}">${from}</span></td>
+        <td><span class="badge badge-${to}">${to}</span></td></tr>`;
+    });
+    html += '</tbody></table>';
+  } else {
+    html += `<div style="font-size:12.5px;color:var(--text-soft)">No check status changes between these two runs.</div>`;
+  }
+  html += '</div>';
+  document.getElementById('comparePanel').innerHTML = html;
+}
+
+async function clearHistory() {
+  if (!confirm('Clear all run history?')) return;
+  const keys = await KV.list('run:');
+  for (const k of keys) await KV.del(k);
+  S.history = [];
+  renderHistory();
+  document.getElementById('comparePanel').innerHTML = '';
+  toast('History cleared');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+(async function init() {
+  await loadHistory();
+  if (S.history.length) enableStep('history');
+})();
+</script>
+</body>
+</html>

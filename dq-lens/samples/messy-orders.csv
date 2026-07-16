@@ -1,0 +1,43 @@
+OrderID,OrderDate,ShipDate,ShipMode,CustomerID,CustomerName,Segment,Region,Category,Quantity,UnitPrice,Discount,Profit,Priority
+ORD-20191001,2019-03-05,2019-03-07,Second Class,CUST-0201,Mona Ibrahim,Corporate,West,Furniture,14,304.69,0.06,561.36,Medium
+ORD-20191002,2019-03-09,2019-03-11,First Class,CUST-0202,Theo Larsson,Home Office,Central,Office Supplies,1,254.89,0.1,32.12,High
+ORD-20191003,2019-03-13,2019-03-15,Same Day,CUST-0203,Grace Adeyemi,Consumer,South,Technology,5,330.08,0.24,175.6,Critical
+ORD-20191004,2019-03-17,2019-03-19,Standard Class,CUST-0204,Owen Park,Corporate,East,Furniture,5,141.22,0.13,86.0,Low
+ORD-20191005,2019-03-21,2019-03-23,Second Class,CUST-0205,Wes Carter,Home Office,West,Office Supplies,11,373.06,0.13,499.83,Medium
+ORD-20191006,2019-03-25,2019-03-27,First Class,CUST-0206,Mona Ibrahim,Consumer,Central,Technology,1,54.45,0.24,5.79,High
+ORD-20191007,2019-03-29,2019-03-31,Same Day,CUST-0207,,Corporate,South,Furniture,3,225.66,0.25,71.08,Critical
+ORD-20191008,2019-04-02,2019-04-04,Standard Class,CUST-0200,Grace Adeyemi,Home Office,East,Office Supplies,1,51.89,0.11,6.47,Low
+ORD-20191009,2019-04-06,2019-04-08,Second Class,CUST-0201,Owen Park,Consumer,West,Technology,12,301.41,0.11,450.67,Medium
+ORD-20191010,2019-04-10,2019-04-12,First Class,CUST-0202,Wes Carter,Corporate,Central,Furniture,9,54.56,0.22,53.62,High
+ORD-20191011,2019-04-14,2019-04-16,Same Day,CUST-0203,Mona Ibrahim,Home Office,South,Office Supplies,4,105.74,0.18,48.56,Critical
+ORD-20191012,2019-04-18,2019-04-20,Standard Class,CUST-0204,Theo Larsson,Consumer,East,Technology,1,203.33,0.2,22.77,Low
+ORD-20191013,2019-04-22,2019-04-24,Second Class,CUST-0205,Grace Adeyemi,Corporate,West,Furniture,11,276.75,0.19,345.22,Medium
+ORD-20191014,2019-04-26,2019-04-28,First Class,CUST-0206,Owen Park,Home Office,Central,Office Supplies,11,84.51,0.11,115.83,High
+ORD-20191015,2019-04-30,2019-05-02,Same Day,CUST-0207,Wes Carter,Consumer,South,Technology,11,350.84,0.16,453.85,Critical
+ORD-20191016,2019-05-04,2019-05-06,Standard Class,CUST-0200,Mona Ibrahim,Corporate,East,Furniture,11,324.07,0.18,409.24,Low
+ORD-20191017,2019-05-08,2019-05-10,Second Class,CUST-0201,Theo Larsson,Home Office,West,Office Supplies,650,122.52,0.08,10257.37,Medium
+ORD-20191018,2019-05-12,2019-05-14,First Class,CUST-0202,Grace Adeyemi,Consumer,Central,Technology,7,132.04,0.17,107.4,High
+ORD-20191019,2019-05-16,2019-05-18,Same Day,CUST-0203,Owen Park,Corporate,South,Furniture,9,58.84,0.11,65.98,Critical
+ORD-20191020,2019-05-20,2019-05-22,Standard Class,CUST-0204,Wes Carter,Home Office,East,Office Supplies,7,261.25,0.23,197.14,Low
+ORD-20191021,2019-05-24,2019-05-26,Second Class,CUST-0205,Mona Ibrahim,Consumer,West,Technology,10,221.43,0.1,279.0,Medium
+ORD-20191022,2019-05-28,2019-05-30,First Class,CUST-0206,Theo Larsson,Corporate,Central,Furniture,14,12.15,0.07,22.15,URGENT
+ORD-20191023,2019-06-01,2019-06-03,Same Day,CUST-0207,Grace Adeyemi,Home Office,South,Office Supplies,7,301.16,0.15,250.87,Critical
+ORD-20191024,2019-06-05,2019-06-07,Standard Class,CUST-0200,Owen Park,Consumer,East,Technology,6,183.12,0.11,136.9,Low
+ORD-20191025,2019-06-09,2019-06-11,Second Class,CUST-0201,Wes Carter,Corporate,West,Furniture,4,200.11,0.2,89.65,Medium
+ORD-20191026,2019-06-13,2019-06-15,First Class,CUST-0202,Mona Ibrahim,Home Office,Central,Office Supplies,13,282.83,0.16,432.39,High
+ORD-20191027,2019-06-17,2019-06-19,Same Day,CUST-0203,Theo Larsson,Consumer,South,Technology,5,201.69,0.16,118.59,Critical
+ORD-20191028,2019-06-21,2019-06-23,Standard Class,CUST-0204,Grace Adeyemi,Corporate,East,Furniture,6,46.37,0.24,29.6,Low
+ORD-20191029,2019-06-25,2019-06-27,Second Class,CUST-0205,Owen Park,Home Office,West,Office Supplies,4,259.59,0.06,136.65,Medium
+ORD-20191030,2019-06-29,2019-07-01,First Class,CUST-0206,Wes Carter,Consumer,Central,Technology,4,66.23,0.01,36.72,High
+ORD-20191031,2019-07-03,2019-07-05,Same Day,CUST-0207,Mona Ibrahim,Corporate,South,Furniture,8,236.95,0.19,214.96,Critical
+ORD-20191032,2019-07-07,2019-07-09,Standard Class,CUST-0200,Theo Larsson,Home Office,East,Office Supplies,8,164.51,0.16,154.77,Low
+ORD-20191033,2019-07-11,2019-07-13,Second Class,CUST-0201,Grace Adeyemi,Consumer,West,Technology,4,276.35,0.1,139.28,Medium
+ORD-20191034,2019-07-15,2019-07-17,First Class,CUST-0202,Owen Park,Corporate,Central,Furniture,7,101.79,0.16,83.79,High
+ORD-20191035,2019-07-19,2019-07-21,Same Day,CUST-0203,Wes Carter,Home Office,South,Office Supplies,1,340.5,0.22,37.18,Critical
+ORD-20191036,2019-07-23,2019-07-25,Standard Class,CUST-0204,Mona Ibrahim,Consumer,East,Technology,2,298.46,0.05,79.39,Low
+ORD-20191037,2019-07-27,2019-07-29,Second Class,CUST-0205,Theo Larsson,Corporate,West,Furniture,13,364.53,0.13,577.2,Medium
+ORD-20191038,2019-07-31,2019-08-02,First Class,CUST-0206,Grace Adeyemi,Home Office,Central,Office Supplies,1,217.13,0.23,23.41,High
+ORD-20191039,2019-08-04,2019-08-06,Same Day,CUST-0207,Owen Park,Consumer,South,Technology,2,179.98,0.2,40.32,Critical
+ORD-20191040,2019-08-08,2019-08-10,Standard Class,CUST-0200,Wes Carter,Corporate,East,Furniture,11,207.46,0.14,274.76,Low
+ORD-20191003,2019-03-13,2019-03-15,Same Day,CUST-0203,Grace Adeyemi,Consumer,South,Technology,5,330.08,0.24,175.6,Critical
+ORD-20191015,2019-04-30,2019-04-27,Same Day,CUST-0207,Wes Carter,Consumer,South,Technology,11,350.84,0.16,453.85,Critical

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>⛽ Fuel Price Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh}
+:root{--accent:#0ea5e9;--green:#22c55e;--yellow:#eab308;--orange:#f97316;--red:#ef4444;--gold:#f59e0b;
+  --card:#1e293b;--border:#334155;--muted:#94a3b8;--dim:#475569}
+/* HEADER */
+#header{background:linear-gradient(135deg,#1e3a5f,#0ea5e9);padding:14px 14px 0;position:sticky;top:0;z-index:100}
+#header-inner{max-width:860px;margin:0 auto}
+#title-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+#title-row h1{font-size:18px;font-weight:800}
+.live-badge{background:#ef4444;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+#zip-bar{background:rgba(0,0,0,.28);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+#loc-label{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:8px}
+#zip-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#zip-input{padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;
+  color:#f1f5f9;font-size:14px;width:180px}
+#zip-input::placeholder{color:#475569}
+.hbtn{padding:9px 14px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;color:#fff}
+#btn-lookup{background:#0ea5e9}
+#btn-gps{background:#334155}
+#zip-err{color:#f87171;font-size:12px;display:none}
+/* TABS */
+#tabs{display:flex;gap:2px;overflow-x:auto}
+.tab{padding:8px 13px;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;
+  font-size:12px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.tab.active{background:#0f172a;color:#38bdf8}
+/* CONTENT */
+#content{max-width:860px;margin:0 auto;padding:14px}
+.page{display:none}.page.active{display:flex;flex-direction:column;gap:12px}
+/* CARDS */
+.card{background:#1e293b;border-radius:12px;padding:16px}
+.card-title{font-weight:700;margin-bottom:12px;font-size:15px}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+/* STAT CARDS */
+.stat-card{background:#1e293b;border-radius:12px;padding:14px}
+.stat-val{font-size:26px;font-weight:800;margin:4px 0 2px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px}
+/* PILLS */
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:7px 15px;border-radius:20px;border:none;cursor:pointer;font-weight:600;
+  font-size:13px;background:#2d3f55;color:#94a3b8;transition:all .15s}
+.pill.active{background:#0ea5e9;color:#fff}
+/* INPUTS */
+input[type=text],input[type=number],input[type=date],select{
+  padding:9px 12px;border-radius:8px;border:1px solid #334155;
+  background:#0f172a;color:#f1f5f9;font-size:14px;width:100%}
+input::placeholder{color:#475569}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+/* BUTTONS */
+.btn{padding:9px 16px;border:none;border-radius:8px;font-weight:700;font-size:13px;
+  cursor:pointer;color:#fff;white-space:nowrap}
+.btn-primary{background:#0ea5e9}
+.btn-green{background:#16a34a}
+.btn-danger{background:#ef4444}
+.btn-ghost{background:#334155}
+.btn:disabled{background:#1e293b;color:#475569;cursor:not-allowed}
+/* BADGES */
+.badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+/* STATION CARDS */
+.scard{background:#1e293b;border-radius:12px;padding:14px;border:1px solid transparent;transition:border .2s;margin-bottom:8px}
+.scard.best{border-color:#22c55e44}
+.scard.fav{border-color:#f59e0b}
+.scard-row{display:flex;align-items:center;gap:10px;cursor:pointer}
+.scard-rank{width:26px;height:26px;border-radius:50%;background:#334155;display:flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#64748b;flex-shrink:0}
+.scard-rank.best{background:#22c55e22;color:#22c55e}
+.scard-info{flex:1;min-width:0}
+.scard-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.scard-addr{font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scard-ts{font-size:11px;color:#475569}
+.scard-price{text-align:right;flex-shrink:0}
+.scard-price-val{font-size:22px;font-weight:800}
+.scard-ppm{font-size:11px;color:#60a5fa}
+.scard-delta{font-size:11px}
+.scard-star{background:none;border:none;font-size:20px;cursor:pointer;padding:4px;filter:grayscale(1) opacity(.4)}
+.scard-star.active{filter:none}
+.scard-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #334155}
+.scard-detail.open{display:block}
+.fuel-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.fuel-cell{background:#0f172a;border-radius:8px;padding:10px;text-align:center}
+.fuel-cell.active{outline:2px solid #0ea5e9}
+.fuel-cell-label{font-size:11px;color:var(--muted);margin-bottom:3px}
+.fuel-cell-price{font-size:18px;font-weight:800}
+.fuel-cell-ppm{font-size:10px;color:#60a5fa}
+.amenities{font-size:12px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.report-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.report-form select,.report-form input{width:auto;flex:1;min-width:80px}
+/* BANNER */
+#cheapest-banner{background:#0c2340;border:1px solid #0ea5e9;border-radius:12px;padding:14px;display:none}
+#banner-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#savings-box{background:#16a34a22;border:1px solid #16a34a;border-radius:8px;padding:8px 12px;text-align:right}
+#savings-label{font-size:11px;color:#4ade80}
+#savings-val{font-size:16px;font-weight:800;color:#4ade80}
+#tank-row{display:flex;gap:6px;align-items:center;margin-top:4px;font-size:11px;color:#64748b;justify-content:flex-end}
+#tank-input{width:48px;padding:2px 6px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#f1f5f9;font-size:12px}
+#btn-share{background:#334155;margin-top:6px;font-size:12px;padding:6px 12px}
+/* LOG ENTRIES */
+.log-entry{background:#1e293b;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.log-info{flex:1;min-width:0}
+.log-price{text-align:right;flex-shrink:0}
+.log-price-val{font-size:22px;font-weight:800}
+.log-delta{font-size:11px}
+.log-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:18px;padding:4px}
+/* INSIGHTS */
+.insight{font-size:13px;color:#cbd5e1;padding:7px 0;border-bottom:1px solid #334155}
+.insight:last-child{border-bottom:none}
+/* TREND TABLE */
+.trend-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #334155;font-size:14px}
+.trend-row:last-child{border-bottom:none}
+/* CALC OUTPUTS */
+.calc-out{background:#1e293b;border-radius:12px;padding:14px;text-align:center}
+.calc-out-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.calc-out-val{font-size:24px;font-weight:800}
+/* CHART containers */
+.chart-wrap{position:relative;height:200px;width:100%}
+/* FOOTER NOTE */
+.footnote{font-size:11px;color:#334155;text-align:center;margin-top:4px}
+/* CONTROLS ROW */
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ml-auto{margin-left:auto}
+/* LOG STATS */
+#log-stats{display:none}
+#chart-log-wrap{display:none}
+/* EMPTY */
+.empty{color:#475569;text-align:center;padding:32px 0}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="header-inner">
+    <div id="title-row">
+      <span style="font-size:24px">⛽</span>
+      <h1>Fuel Price Analyzer</h1>
+      <span class="live-badge">LIVE · Jun 2026</span>
+      <span style="margin-left:auto;font-size:11px;opacity:.7">AAA · EIA · OSM</span>
+    </div>
+    <div id="zip-bar">
+      <div id="loc-label">Enter a ZIP or use GPS to find nearby stations &amp; local prices</div>
+      <div id="zip-controls">
+        <input id="zip-input" type="text" maxlength="5" placeholder="ZIP code e.g. 90210"/>
+        <button class="hbtn" id="btn-lookup">🔍 Look Up</button>
+        <button class="hbtn" id="btn-gps">📡 Use My Location</button>
+        <span id="zip-err"></span>
+      </div>
+    </div>
+    <div id="tabs">
+      <button class="tab active" data-tab="nearby">📍 Nearby</button>
+      <button class="tab" data-tab="dashboard">🗺️ Dashboard</button>
+      <button class="tab" data-tab="trends">📊 Trends</button>
+      <button class="tab" data-tab="calculator">🧮 Calculator</button>
+      <button class="tab" data-tab="mylog">📋 My Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- NEARBY -->
+  <div class="page active" id="page-nearby">
+    <div class="card" style="padding:12px">
+      <div class="ctrl-row">
+        <div class="pills" id="nearby-fuel-pills">
+          <button class="pill active" data-fuel="regular">Regular</button>
+          <button class="pill" data-fuel="premium">Premium</button>
+          <button class="pill" data-fuel="diesel">Diesel</button>
+        </div>
+        <div class="ctrl-row ml-auto" style="gap:8px">
+          <select id="nearby-radius" style="width:auto">
+            <option value="2">2 mi</option>
+            <option value="5">5 mi</option>
+            <option value="10" selected>10 mi</option>
+          </select>
+          <select id="nearby-sort" style="width:auto">
+            <option value="price">Price ↑</option>
+            <option value="dist">Distance ↑</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="cheapest-banner">
+      <div id="banner-row">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:2px">🏆 Cheapest nearby</div>
+          <div id="banner-name" style="font-size:18px;font-weight:800;color:var(--green)"></div>
+          <div id="banner-addr" style="font-size:12px;color:#64748b"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div id="savings-box">
+            <div id="savings-label">vs. priciest station</div>
+            <div id="savings-val"></div>
+            <div id="tank-row">
+              Tank: <input id="tank-input" type="number" value="14" min="5" max="50"/> gal
+            </div>
+          </div>
+          <button class="hbtn btn-ghost" id="btn-share" style="font-size:12px;padding:6px 12px">📤 Share Cheapest</button>
+        </div>
+      </div>
+    </div>
+    <div id="stations-list"><div class="empty">Enter a ZIP or use 📡 GPS above to find stations.</div></div>
+    <p class="footnote" id="nearby-foot"></p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <div class="g4" id="dash-cards"></div>
+    <div id="dash-loc-card" style="display:none" class="card" style="background:#0c2340;border:1px solid #0ea5e9;padding:14px">
+      <div id="dash-loc-title" style="font-weight:700;margin-bottom:4px"></div>
+      <div id="dash-loc-sub" style="font-size:13px;color:var(--muted)"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 2026 National Trend</div>
+      <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📰 Key Insights · Jun 11, 2026</div>
+      <div class="insight">⬇️ National avg fell $0.12 this week: $4.28 → $4.17/gal</div>
+      <div class="insight">🌊 Prices driven by Middle East conflict &amp; Strait of Hormuz pressure</div>
+      <div class="insight">🏆 Cheapest state: Indiana $3.39 · Priciest: California $5.81</div>
+      <div class="insight">⛽ Diesel avg $5.31 — up $1.82 vs. a year ago</div>
+      <div class="insight">📈 Gas up ~33% year-over-year in most states</div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div class="page" id="page-trends">
+    <div class="pills" id="trend-fuel-pills">
+      <button class="pill active" data-fuel="regular">Regular</button>
+      <button class="pill" data-fuel="premium">Premium</button>
+      <button class="pill" data-fuel="diesel">Diesel</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Monthly Average</div>
+      <div class="chart-wrap"><canvas id="chart-bar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Month-over-Month Change</div>
+      <div id="mom-table"></div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="page" id="page-calculator">
+    <div class="card">
+      <div class="card-title">Your Vehicle &amp; Usage</div>
+      <div class="g2" style="gap:10px">
+        <div>
+          <label>Fuel Type</label>
+          <select id="calc-fuel">
+            <option value="regular">Regular</option>
+            <option value="premium">Premium</option>
+            <option value="diesel">Diesel</option>
+          </select>
+        </div>
+        <div>
+          <label>MPG</label>
+          <input type="number" id="calc-mpg" value="28" min="5" max="150"/>
+        </div>
+        <div>
+          <label>Miles / Year</label>
+          <input type="number" id="calc-miles" value="12000" min="1000"/>
+        </div>
+        <div>
+          <label>Tank Size (gal)</label>
+          <input type="number" id="calc-tank" value="14" min="5" max="50"/>
+        </div>
+      </div>
+      <div id="calc-loc-note" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+    </div>
+    <div class="g2" id="calc-outputs"></div>
+  </div>
+
+  <!-- MY LOG -->
+  <div class="page" id="page-mylog">
+    <div class="card">
+      <div class="card-title">➕ Log a Fill-Up</div>
+      <div class="g2" style="gap:10px">
+        <div><label>Station Name</label><input type="text" id="log-station" placeholder="e.g. Shell on Main St"/></div>
+        <div><label>Price / Gallon ($)</label><input type="number" id="log-price" step="0.001" placeholder="e.g. 3.899"/></div>
+        <div>
+          <label>Fuel Type</label>
+          <select id="log-type">
+            <option>Regular</option><option>Mid-Grade</option>
+            <option>Premium</option><option>Diesel</option><option>E85</option>
+          </select>
+        </div>
+        <div><label>Date</label><input type="date" id="log-date"/></div>
+        <div style="grid-column:1/-1"><label>Note (optional)</label><input type="text" id="log-note" placeholder="e.g. cheapest in town"/></div>
+        <button class="btn btn-primary" id="btn-add-log" style="grid-column:1/-1">➕ Add Entry</button>
+      </div>
+    </div>
+    <div class="g2" id="log-stats" style="gap:8px"></div>
+    <div class="card" id="chart-log-wrap">
+      <div class="card-title">📈 Your Price History vs National Avg</div>
+      <div class="chart-wrap"><canvas id="chart-log"></canvas></div>
+    </div>
+    <div id="log-list"></div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const NATIONAL = {regular:4.17,midgrade:4.66,premium:5.04,diesel:5.31};
+const STATE_PRICES = {
+  CA:{regular:5.81,premium:6.32,diesel:7.52},HI:{regular:5.58,premium:5.95,diesel:6.10},
+  WA:{regular:5.57,premium:5.94,diesel:6.05},OR:{regular:5.10,premium:5.48,diesel:5.80},
+  NV:{regular:4.90,premium:5.30,diesel:5.65},AZ:{regular:4.70,premium:5.10,diesel:6.04},
+  AK:{regular:4.55,premium:4.95,diesel:5.50},IL:{regular:4.40,premium:4.80,diesel:5.20},
+  NY:{regular:4.35,premium:4.75,diesel:5.15},PA:{regular:4.20,premium:4.62,diesel:5.10},
+  FL:{regular:4.10,premium:4.50,diesel:5.05},MI:{regular:4.05,premium:4.47,diesel:5.00},
+  CO:{regular:3.95,premium:4.35,diesel:4.90},OH:{regular:3.85,premium:4.25,diesel:4.80},
+  GA:{regular:3.75,premium:4.15,diesel:4.75},NC:{regular:3.72,premium:4.12,diesel:4.80},
+  TX:{regular:3.58,premium:4.62,diesel:5.11},OK:{regular:3.62,premium:4.05,diesel:4.60},
+  MO:{regular:3.55,premium:3.95,diesel:4.55},IN:{regular:3.39,premium:3.80,diesel:4.45},
+  MA:{regular:4.18,premium:4.60,diesel:5.12},NJ:{regular:4.05,premium:4.48,diesel:5.02},
+  VA:{regular:3.80,premium:4.22,diesel:4.85},TN:{regular:3.68,premium:4.08,diesel:4.72},
+  MN:{regular:3.88,premium:4.30,diesel:4.82},WI:{regular:3.75,premium:4.17,diesel:4.79},
+};
+const TREND = [
+  {m:"Jan '26",regular:2.81,premium:3.35,diesel:3.70},
+  {m:"Feb '26",regular:2.91,premium:3.45,diesel:3.80},
+  {m:"Mar '26",regular:3.64,premium:4.10,diesel:4.50},
+  {m:"Apr '26",regular:4.10,premium:4.55,diesel:5.00},
+  {m:"May '26",regular:4.46,premium:4.90,diesel:5.40},
+  {m:"Jun '26",regular:4.17,premium:5.04,diesel:5.31},
+];
+const BRANDS=["Shell","Chevron","BP","ExxonMobil","Valero","Sunoco","Marathon","Circle K","QuikTrip","Speedway","Costco","Sam's Club"];
+const STREETS=["Main St","Oak Ave","Broadway","Elm St","Park Blvd","Highway 1","Industrial Dr","Commerce Way","River Rd","State Hwy"];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+const S = {
+  tab:'nearby', location:null,
+  nearbyFuel:'regular', nearbyRadius:10, nearbySort:'price',
+  stations:[], favorites:[], overrides:{}, openCard:null,
+  trendFuel:'regular',
+  log:[], logChart:null,
+  trendChart:null, barChart:null, dashChart:null,
+};
+
+// ════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════
+const fmt = n => '$'+Number(n).toFixed(2);
+const now = () => new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const today = () => new Date().toISOString().split('T')[0];
+const priceColor = p => p>=5?'#ef4444':p>=4.2?'#f97316':p>=3.7?'#eab308':'#22c55e';
+function distMi(la1,lo1,la2,lo2){
+  const R=3958.8,dLat=(la2-la1)*Math.PI/180,dLon=(lo2-lo1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function rand(seed,i,scale){
+  const x=Math.sin(seed*9301+i*49297+233)*233280;
+  return (x-Math.floor(x))*scale;
+}
+function statePrice(ft){ return S.location?(STATE_PRICES[S.location.state]||NATIONAL)[ft]||NATIONAL[ft]:NATIONAL[ft]; }
+
+// ════════════════════════════════════════════
+// STATION GENERATOR
+// ════════════════════════════════════════════
+function buildStations(){
+  if(!S.location) return [];
+  const {lat,lng,state} = S.location;
+  const sp = STATE_PRICES[state]||NATIONAL;
+  const seed = lat*1000+lng;
+  return Array.from({length:12},(_,i)=>{
+    const angle=(i/12)*2*Math.PI+rand(seed,i*3,.5);
+    const d=0.5+rand(seed,i*7+1,9);
+    const dlat=(d/69)*Math.cos(angle);
+    const dlng=(d/69)*Math.sin(angle)/Math.cos(lat*Math.PI/180);
+    const reg=+(sp.regular+(rand(seed,i*11,0.5)-0.2)).toFixed(3);
+    const prem=+(sp.premium+(rand(seed,i*13,0.4)-0.18)).toFixed(3);
+    const die=+(sp.diesel+(rand(seed,i*17,0.44)-0.2)).toFixed(3);
+    return {
+      id:'s'+i, name:BRANDS[i%BRANDS.length],
+      address:`${Math.floor(100+rand(seed,i*19,9900))} ${STREETS[i%STREETS.length]}`,
+      lat:lat+dlat, lng:lng+dlng,
+      dist:+distMi(lat,lng,lat+dlat,lng+dlng).toFixed(1),
+      regular:reg, premium:prem, diesel:die,
+      hasCarWash:rand(seed,i*23,1)>.4,
+      open24h:rand(seed,i*29,1)>.5,
+      updatedAt:now(),
+    };
+  }).sort((a,b)=>a.dist-b.dist);
+}
+
+// ════════════════════════════════════════════
+// CHART HELPERS
+// ════════════════════════════════════════════
+function destroyChart(key){ if(S[key]){S[key].destroy();S[key]=null;} }
+const CHART_DEFAULTS = {
+  color:'#94a3b8',
+  plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}},tooltip:{callbacks:{label:c=>'$'+c.parsed.y.toFixed(2)}}},
+  scales:{x:{ticks:{color:'#94a3b8',font:{size:11}},grid:{color:'#334155'}},
+          y:{ticks:{color:'#94a3b8',font:{size:11},callback:v=>'$'+v},grid:{color:'#334155'}}},
+};
+
+function buildDashChart(){
+  destroyChart('dashChart');
+  const ctx=document.getElementById('chart-trend');
+  if(!ctx) return;
+  S.dashChart=new Chart(ctx,{type:'line',data:{
+    labels:TREND.map(d=>d.m),
+    datasets:[
+      {label:'Regular',data:TREND.map(d=>d.regular),borderColor:'#22c55e',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+      {label:'Premium',data:TREND.map(d=>d.premium),borderColor:'#ef4444',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+      {label:'Diesel', data:TREND.map(d=>d.diesel), borderColor:'#3b82f6',tension:.4,pointRadius:3,borderWidth:2,fill:false},
+    ]},options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false}});
+}
+
+function buildBarChart(){
+  destroyChart('barChart');
+  const ctx=document.getElementById('chart-bar');
+  if(!ctx) return;
+  const ft=S.trendFuel;
+  const colors={'regular':'#22c55e','premium':'#ef4444','diesel':'#3b82f6'};
+  S.barChart=new Chart(ctx,{type:'bar',data:{
+    labels:TREND.map(d=>d.m),
+    datasets:[{label:ft[0].toUpperCase()+ft.slice(1),data:TREND.map(d=>d[ft]),
+      backgroundColor:colors[ft],borderRadius:6}]},
+    options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false,
+      scales:{...CHART_DEFAULTS.scales,y:{...CHART_DEFAULTS.scales.y,min:0,max:7}}}});
+}
+
+function buildLogChart(){
+  destroyChart('logChart');
+  const ctx=document.getElementById('chart-log');
+  if(!ctx||S.log.length<2) return;
+  const data=[...S.log].reverse();
+  S.logChart=new Chart(ctx,{type:'line',data:{
+    labels:data.map((_,i)=>i+1),
+    datasets:[
+      {label:'You Paid',data:data.map(e=>e.price),borderColor:'#0ea5e9',tension:.4,pointRadius:4,borderWidth:2,fill:false},
+      {label:"Nat'l Avg",data:data.map(e=>NATIONAL[e.type.toLowerCase().replace('-','').replace(' ','')||'regular']||NATIONAL.regular),
+        borderColor:'#94a3b8',borderDash:[4,2],tension:.4,pointRadius:0,borderWidth:1,fill:false},
+    ]},options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false}});
+}
+
+// ════════════════════════════════════════════
+// RENDER NEARBY
+// ════════════════════════════════════════════
+function renderNearby(){
+  const ft=S.nearbyFuel, r=S.nearbyRadius, srt=S.nearbySort;
+  const list=document.getElementById('stations-list');
+  const banner=document.getElementById('cheapest-banner');
+  const foot=document.getElementById('nearby-foot');
+
+  if(!S.location){
+    list.innerHTML='<div class="empty">Enter a ZIP or use 📡 GPS above to find stations.</div>';
+    banner.style.display='none'; foot.textContent=''; return;
+  }
+
+  let filtered=S.stations.filter(s=>s.dist<=r);
+  filtered.sort((a,b)=>srt==='price'?a[ft]-b[ft]:a.dist-b.dist);
+
+  const cheapest=filtered[0], priciest=filtered[filtered.length-1];
+  const stP=statePrice(ft);
+  const tank=parseFloat(document.getElementById('tank-input').value)||14;
+
+  // Banner
+  if(cheapest){
+    banner.style.display='block';
+    document.getElementById('banner-name').textContent=`${cheapest.name} — ${fmt(cheapest[ft])}/gal`;
+    document.getElementById('banner-addr').textContent=`${cheapest.address} · ${cheapest.dist} mi`;
+    const sav=((priciest[ft]-cheapest[ft])*tank).toFixed(2);
+    document.getElementById('savings-val').textContent=`Save $${sav}/tank`;
+  } else { banner.style.display='none'; }
+
+  // Station cards
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty">No stations within ${r} miles. Try a wider radius.</div>`;
+    foot.textContent=''; return;
+  }
+
+  list.innerHTML=filtered.map((s,i)=>{
+    const p=s.overridePrice?.[ft]||s[ft];
+    const diff=(p-stP).toFixed(2); const saved=p<stP;
+    const isFav=S.favorites.includes(s.id);
+    const isOpen=S.openCard===s.id;
+    const ppm=(p/28).toFixed(3);
+    const reported=S.overrides[s.id];
+    return `
+    <div class="scard ${i===0?'best':''} ${isFav?'fav':''}" id="sc-${s.id}">
+      <div class="scard-row" onclick="toggleCard('${s.id}')">
+        <div class="scard-rank ${i===0?'best':''}">${i+1}</div>
+        <div class="scard-info">
+          <div class="scard-name">
+            ${s.name}
+            ${i===0?'<span class="badge" style="background:#22c55e33;color:#22c55e">BEST</span>':''}
+            ${isFav?'<span class="badge" style="background:#f59e0b33;color:#f59e0b">⭐ FAV</span>':''}
+            ${s.open24h?'<span class="badge" style="background:#60a5fa33;color:#60a5fa">24h</span>':''}
+            ${reported?'<span class="badge" style="background:#a78bfa33;color:#a78bfa">📝 Reported</span>':''}
+          </div>
+          <div class="scard-addr">📍 ${s.address} · ${s.dist} mi</div>
+          <div class="scard-ts">🕐 Updated ${reported?S.overrides[s.id].at:s.updatedAt}</div>
+        </div>
+        <div class="scard-price">
+          <div class="scard-price-val" style="color:${priceColor(p)}">${fmt(p)}</div>
+          <div class="scard-ppm">${ppm}¢/mile</div>
+          <div class="scard-delta" style="color:${saved?'#4ade80':'#f87171'}">
+            ${saved?'✅ $'+Math.abs(diff)+' below avg':'⚠️ $'+diff+' above avg'}
+          </div>
+        </div>
+        <button class="scard-star ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav('${s.id}')">⭐</button>
+      </div>
+      <div class="scard-detail ${isOpen?'open':''}" id="det-${s.id}">
+        <div class="fuel-grid">
+          ${['regular','premium','diesel'].map(k=>{
+            const kp=S.overrides[s.id]?.[k]||s[k];
+            return `<div class="fuel-cell ${k===ft?'active':''}">
+              <div class="fuel-cell-label">${k[0].toUpperCase()+k.slice(1)}</div>
+              <div class="fuel-cell-price" style="color:${priceColor(kp)}">${fmt(kp)}</div>
+              <div class="fuel-cell-ppm">${(kp/28).toFixed(3)}¢/mi</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="amenities">
+          ${s.hasCarWash?'<span>🚗 Car Wash</span>':''}
+          ${s.open24h?'<span>🕐 Open 24h</span>':''}
+          <span>📏 ${s.dist} miles away</span>
+        </div>
+        <div id="report-area-${s.id}">
+          <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="showReportForm('${s.id}')">📝 Report actual price</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  foot.textContent=`Prices estimated from AAA state averages · Tap "Report actual price" to correct · ${filtered.length} stations within ${r} mi`;
+}
+
+function toggleCard(id){
+  S.openCard = S.openCard===id?null:id;
+  renderNearby();
+}
+function toggleFav(id){
+  S.favorites = S.favorites.includes(id)?S.favorites.filter(x=>x!==id):[...S.favorites,id];
+  updateFavTab();
+  renderNearby();
+}
+function updateFavTab(){
+  const t=document.querySelector('.tab[data-tab="nearby"]');
+  if(t) t.textContent=`📍 Nearby${S.favorites.length?' ('+S.favorites.length+'⭐)':''}`;
+}
+function showReportForm(sid){
+  const area=document.getElementById('report-area-'+sid);
+  if(!area) return;
+  area.innerHTML=`
+    <div class="report-form">
+      <select id="rf-type-${sid}" style="width:auto">
+        <option value="regular">Regular</option>
+        <option value="premium">Premium</option>
+        <option value="diesel">Diesel</option>
+      </select>
+      <input type="number" id="rf-val-${sid}" step="0.001" placeholder="Actual price" style="width:120px"/>
+      <button class="btn btn-green" style="font-size:12px;padding:7px 12px" onclick="submitReport('${sid}')">Submit</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:7px 12px" onclick="cancelReport('${sid}')">Cancel</button>
+    </div>`;
+}
+function cancelReport(sid){
+  const area=document.getElementById('report-area-'+sid);
+  if(area) area.innerHTML=`<button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="showReportForm('${sid}')">📝 Report actual price</button>`;
+}
+function submitReport(sid){
+  const t=document.getElementById('rf-type-'+sid)?.value;
+  const v=parseFloat(document.getElementById('rf-val-'+sid)?.value);
+  if(!t||isNaN(v)||v<1||v>10) return;
+  if(!S.overrides[sid]) S.overrides[sid]={};
+  S.overrides[sid][t]=+v.toFixed(3);
+  S.overrides[sid].at=now();
+  renderNearby();
+}
+
+// ════════════════════════════════════════════
+// RENDER DASHBOARD
+// ════════════════════════════════════════════
+function renderDashboard(){
+  const dc=document.getElementById('dash-cards');
+  const colors={regular:'#22c55e',midgrade:'#eab308',premium:'#ef4444',diesel:'#3b82f6'};
+  const labels={regular:'Regular',midgrade:'Mid-Grade',premium:'Premium',diesel:'Diesel'};
+  dc.innerHTML=Object.keys(NATIONAL).map(k=>{
+    const sp=S.location?(STATE_PRICES[S.location.state]||{})[k]:null;
+    return `<div class="stat-card" style="border-left:4px solid ${colors[k]}">
+      <div class="stat-label">${labels[k]}</div>
+      <div class="stat-val" style="color:${colors[k]}">${fmt(NATIONAL[k])}</div>
+      <div style="font-size:11px;color:var(--dim)">national avg</div>
+      ${sp?`<div class="stat-sub">${S.location.state}: <b style="color:${colors[k]}">${fmt(sp)}</b></div>`:''}
+    </div>`;
+  }).join('');
+
+  const dlc=document.getElementById('dash-loc-card');
+  if(S.location){
+    dlc.style.display='block';
+    dlc.style.background='#0c2340'; dlc.style.border='1px solid #0ea5e9';
+    document.getElementById('dash-loc-title').textContent=`📍 ${S.location.city}, ${S.location.stateFull} ${S.location.zip}`;
+    const sp=STATE_PRICES[S.location.state]||NATIONAL;
+    document.getElementById('dash-loc-sub').textContent=
+      `State avg · Regular ${fmt(sp.regular)} · Premium ${fmt(sp.premium)} · Diesel ${fmt(sp.diesel)}`;
+  } else { dlc.style.display='none'; }
+
+  buildDashChart();
+}
+
+// ════════════════════════════════════════════
+// RENDER TRENDS
+// ════════════════════════════════════════════
+function renderTrends(){
+  buildBarChart();
+  const ft=S.trendFuel;
+  const tbl=document.getElementById('mom-table');
+  tbl.innerHTML=TREND.map((d,i)=>{
+    if(i===0) return '';
+    const prev=TREND[i-1][ft],curr=d[ft];
+    const diff=(curr-prev).toFixed(2),up=curr>prev;
+    return `<div class="trend-row">
+      <span style="color:var(--muted)">${TREND[i-1].m} → ${d.m}</span>
+      <span style="font-weight:700;color:${up?'#f87171':'#4ade80'}">${up?'▲':'▼'} $${Math.abs(diff)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// RENDER CALCULATOR
+// ════════════════════════════════════════════
+function renderCalculator(){
+  const ft=document.getElementById('calc-fuel').value||'regular';
+  const mpg=parseFloat(document.getElementById('calc-mpg').value)||28;
+  const miles=parseFloat(document.getElementById('calc-miles').value)||12000;
+  const tank=parseFloat(document.getElementById('calc-tank').value)||14;
+  const price=statePrice(ft);
+  const annual=((miles/mpg)*price).toFixed(2);
+  const monthly=(annual/12).toFixed(2);
+  const perMile=(price/mpg).toFixed(3);
+  const fillUp=(tank*price).toFixed(2);
+  const gallons=Math.round(miles/mpg).toLocaleString();
+
+  const note=document.getElementById('calc-loc-note');
+  note.textContent=S.location
+    ?`Using ${S.location.state} state average: ${fmt(price)}/gal`
+    :`Using national average: ${fmt(price)}/gal`;
+
+  const outs=[
+    {l:'Price/Gallon',v:fmt(price),c:'#0ea5e9'},
+    {l:'Cost per Mile',v:perMile+'¢',c:'#a78bfa'},
+    {l:'Fill-Up Cost',v:fmt(fillUp),c:'#f59e0b'},
+    {l:'Monthly Cost',v:fmt(monthly),c:'#f97316'},
+    {l:'Annual Cost',v:fmt(annual),c:'#ef4444'},
+    {l:'Gallons/Year',v:gallons,c:'#22c55e'},
+  ];
+  document.getElementById('calc-outputs').innerHTML=outs.map(o=>
+    `<div class="calc-out">
+      <div class="calc-out-label">${o.l}</div>
+      <div class="calc-out-val" style="color:${o.c}">${o.v}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// RENDER MY LOG
+// ════════════════════════════════════════════
+function renderMyLog(){
+  const logList=document.getElementById('log-list');
+  const logStats=document.getElementById('log-stats');
+  const logChartWrap=document.getElementById('chart-log-wrap');
+
+  if(!S.log.length){
+    logList.innerHTML='<div class="empty">No entries yet — log your first fill-up above!</div>';
+    logStats.style.display='none'; logChartWrap.style.display='none';
+    destroyChart('logChart'); return;
+  }
+
+  // Stats
+  const prices=S.log.map(e=>e.price);
+  const avg=(prices.reduce((a,b)=>a+b,0)/prices.length).toFixed(3);
+  const best=Math.min(...prices).toFixed(3);
+  logStats.style.display='grid';
+  logStats.innerHTML=[
+    {l:'Fill-Ups',v:S.log.length,c:'#0ea5e9'},
+    {l:'Avg Paid',v:fmt(avg),c:'#eab308'},
+    {l:'Best Deal',v:fmt(best),c:'#22c55e'},
+  ].map(r=>`<div class="calc-out" style="padding:12px">
+    <div class="calc-out-label">${r.l}</div>
+    <div style="font-size:20px;font-weight:800;color:${r.c}">${r.v}</div>
+  </div>`).join('');
+
+  // Chart
+  if(S.log.length>=2){
+    logChartWrap.style.display='block';
+    setTimeout(buildLogChart,50);
+  } else { logChartWrap.style.display='none'; destroyChart('logChart'); }
+
+  // Entries
+  logList.innerHTML=S.log.map(e=>{
+    const nat=NATIONAL[e.type.toLowerCase().replace('-','').replace(' ','')||'regular']||NATIONAL.regular;
+    const diff=(e.price-nat).toFixed(2); const saved=e.price<nat;
+    return `<div class="log-entry">
+      <div class="log-info">
+        <div style="font-weight:700;font-size:14px">${e.station}</div>
+        <div style="font-size:12px;color:#64748b">${e.type} · ${e.date}${e.note?' · '+e.note:''}</div>
+        <div style="font-size:11px;color:var(--dim)">🕐 Logged ${e.loggedAt}</div>
+      </div>
+      <div class="log-price">
+        <div class="log-price-val" style="color:${priceColor(e.price)}">${fmt(e.price)}</div>
+        <div class="log-delta" style="color:${saved?'#4ade80':'#f87171'}">
+          ${saved?'✅ $'+Math.abs(diff)+' below avg':'⚠️ $'+diff+' above avg'}
+        </div>
+      </div>
+      <button class="log-del" onclick="deleteLog(${e.id})">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteLog(id){
+  S.log=S.log.filter(e=>e.id!==id);
+  destroyChart('logChart');
+  renderMyLog();
+}
+
+// ════════════════════════════════════════════
+// TAB ROUTER
+// ════════════════════════════════════════════
+function showTab(tab){
+  S.tab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+tab));
+  if(tab==='nearby') renderNearby();
+  else if(tab==='dashboard') renderDashboard();
+  else if(tab==='trends') renderTrends();
+  else if(tab==='calculator') renderCalculator();
+  else if(tab==='mylog') renderMyLog();
+}
+
+// ════════════════════════════════════════════
+// ZIP LOOKUP
+// ════════════════════════════════════════════
+function setErr(msg){
+  const el=document.getElementById('zip-err');
+  el.textContent=msg; el.style.display=msg?'inline':'none';
+}
+function setLocLabel(text){ document.getElementById('loc-label').textContent=text; }
+
+async function lookupZip(){
+  const zip=(document.getElementById('zip-input').value||'').trim();
+  if(!/^\d{5}$/.test(zip)){setErr('Enter a valid 5-digit ZIP code');return;}
+  setErr('');
+  document.getElementById('btn-lookup').textContent='🔍 …';
+  try{
+    const r=await fetch(`https://api.zippopotam.us/us/${zip}`);
+    if(!r.ok) throw new Error('ZIP not found');
+    const d=await r.json();
+    const pl=d.places[0];
+    setLocation({zip,city:pl['place name'],state:pl['state abbreviation'],
+      stateFull:pl['state'],lat:+pl.latitude,lng:+pl.longitude});
+  }catch(e){setErr(e.message||'Lookup failed');}
+  document.getElementById('btn-lookup').textContent='🔍 Look Up';
+}
+
+async function useGPS(){
+  if(!navigator.geolocation){setErr('Geolocation not supported');return;}
+  document.getElementById('btn-gps').textContent='📡 …';
+  setErr('');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {latitude:lat,longitude:lng}=pos.coords;
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+      const d=await r.json();
+      const zip=(d.address?.postcode||'00000').slice(0,5);
+      const city=d.address?.city||d.address?.town||d.address?.village||'Your Area';
+      const state=(d.address?.['ISO3166-2-lvl4']||'').replace('US-','');
+      setLocation({zip,city,state,stateFull:d.address?.state||state,lat,lng,fromGPS:true});
+    }catch{setErr('Could not resolve your location');}
+    document.getElementById('btn-gps').textContent='📡 Use My Location';
+  },()=>{setErr('Location access denied');document.getElementById('btn-gps').textContent='📡 Use My Location';});
+}
+
+function setLocation(loc){
+  S.location=loc;
+  S.stations=buildStations();
+  S.openCard=null; S.overrides={};
+  setLocLabel(`📍 ${loc.city}, ${loc.stateFull} ${loc.zip}${loc.fromGPS?' (GPS)':''}`);
+  showTab('nearby');
+}
+
+// ════════════════════════════════════════════
+// SAVINGS RECALC (tank size change)
+// ════════════════════════════════════════════
+function recalcSavings(){
+  if(!S.location) return;
+  const ft=S.nearbyFuel, r=S.nearbyRadius;
+  const filtered=S.stations.filter(s=>s.dist<=r);
+  if(filtered.length<2) return;
+  const sorted=[...filtered].sort((a,b)=>a[ft]-b[ft]);
+  const cheapest=sorted[0], priciest=sorted[sorted.length-1];
+  const tank=parseFloat(document.getElementById('tank-input').value)||14;
+  const sav=((priciest[ft]-cheapest[ft])*tank).toFixed(2);
+  const sv=document.getElementById('savings-val');
+  if(sv) sv.textContent=`Save $${sav}/tank`;
+}
+
+// ════════════════════════════════════════════
+// SHARE
+// ════════════════════════════════════════════
+function sharePrice(){
+  if(!S.location) return;
+  const ft=S.nearbyFuel, r=S.nearbyRadius;
+  const filtered=[...S.stations].filter(s=>s.dist<=r).sort((a,b)=>a[ft]-b[ft]);
+  if(!filtered.length) return;
+  const c=filtered[0];
+  const txt=`⛽ Cheapest ${ft} near ${S.location.city}: ${fmt(c[ft])}/gal at ${c.name} (${c.dist} mi) — as of ${c.updatedAt}`;
+  navigator.clipboard?.writeText(txt).then(()=>{
+    const btn=document.getElementById('btn-share');
+    btn.textContent='✅ Copied!';
+    setTimeout(()=>btn.textContent='📤 Share Cheapest',2500);
+  });
+}
+
+// ════════════════════════════════════════════
+// ADD LOG ENTRY
+// ════════════════════════════════════════════
+function addLogEntry(){
+  const station=(document.getElementById('log-station').value||'').trim();
+  const price=parseFloat(document.getElementById('log-price').value);
+  const type=document.getElementById('log-type').value;
+  const date=document.getElementById('log-date').value;
+  const note=(document.getElementById('log-note').value||'').trim();
+  if(!station||isNaN(price)||price<=0){
+    alert('Please enter a station name and valid price.');return;
+  }
+  S.log.unshift({id:Date.now(),station,price:+price.toFixed(3),type,date,note,loggedAt:now()});
+  document.getElementById('log-station').value='';
+  document.getElementById('log-price').value='';
+  document.getElementById('log-note').value='';
+  destroyChart('logChart');
+  renderMyLog();
+}
+
+// ════════════════════════════════════════════
+// PILL HELPERS
+// ════════════════════════════════════════════
+function activatePills(containerId, callback){
+  document.getElementById(containerId).querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click',function(){
+      document.getElementById(containerId).querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+      callback(this.dataset.fuel);
+    });
+  });
+}
+
+// ════════════════════════════════════════════
+// BOOT — wire up all events
+// ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  // Set today's date in log form
+  document.getElementById('log-date').value=today();
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>showTab(t.dataset.tab));
+  });
+
+  // ZIP lookup
+  document.getElementById('btn-lookup').addEventListener('click',lookupZip);
+  document.getElementById('zip-input').addEventListener('keydown',e=>{if(e.key==='Enter') lookupZip();});
+
+  // GPS
+  document.getElementById('btn-gps').addEventListener('click',useGPS);
+
+  // Nearby controls
+  activatePills('nearby-fuel-pills', fuel=>{S.nearbyFuel=fuel; renderNearby();});
+  document.getElementById('nearby-radius').addEventListener('change',function(){S.nearbyRadius=+this.value;renderNearby();});
+  document.getElementById('nearby-sort').addEventListener('change',function(){S.nearbySort=this.value;renderNearby();});
+  document.getElementById('tank-input').addEventListener('input',recalcSavings);
+  document.getElementById('btn-share').addEventListener('click',sharePrice);
+
+  // Trends pills
+  activatePills('trend-fuel-pills', fuel=>{S.trendFuel=fuel; renderTrends();});
+
+  // Calculator live update
+  ['calc-fuel','calc-mpg','calc-miles','calc-tank'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',renderCalculator);
+  });
+
+  // My Log add button
+  document.getElementById('btn-add-log').addEventListener('click',addLogEntry);
+
+  // Initial render
+  showTab('nearby');
+  renderDashboard();
+});
+
+// Expose needed globals for inline onclick
+window.toggleCard=toggleCard;
+window.toggleFav=toggleFav;
+window.showReportForm=showReportForm;
+window.cancelReport=cancelReport;
+window.submitReport=submitReport;
+window.deleteLog=deleteLog;
+</script>
+</body>
+</html>
