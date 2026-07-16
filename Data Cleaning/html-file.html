@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Cleaning & Validation Pro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">📊</div>
+                    <div>
+                        <h1 class="title">Data Cleaning & Validation Pro</h1>
+                        <p class="subtitle">Professional-grade data cleaning with built-in validation</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Progress Steps -->
+            <div class="progress-bar">
+                <div class="progress-step active" data-step="upload">
+                    <div class="step-circle">
+                        <span class="step-number">1</span>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Upload</span>
+                </div>
+                <div class="progress-step" data-step="configure">
+                    <div class="step-circle">
+                        <span class="step-number">2</span>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Configure</span>
+                </div>
+                <div class="progress-step" data-step="export">
+                    <div class="step-circle">
+                        <span class="step-number">3</span>
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Export</span>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <!-- Upload Step -->
+                <div id="upload-step" class="step-content active">
+                    <div class="upload-area">
+                        <div class="upload-icon">📁</div>
+                        <h2>Upload Your Data File</h2>
+                        <p>Support for CSV, Excel, TXT, and PDF formats</p>
+                        <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.txt,.pdf" hidden>
+                        <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                            Choose File
+                        </button>
+                        <div class="file-info" id="file-info" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Configure Step -->
+                <div id="configure-step" class="step-content">
+                    <h2>Data Analysis & Configuration</h2>
+                    
+                    <!-- Statistics Dashboard -->
+                    <div class="stats-grid" id="stats-grid"></div>
+
+                    <!-- Data Preview -->
+                    <div class="section">
+                        <button class="section-toggle" onclick="toggleSection('preview')">
+                            <span>📋 Data Preview</span>
+                            <span class="toggle-icon">▼</span>
+                        </button>
+                        <div id="preview-section" class="section-content">
+                            <div class="preview-table" id="preview-table"></div>
+                        </div>
+                    </div>
+
+                    <!-- Column Selection -->
+                    <div class="section">
+                        <button class="section-toggle" onclick="toggleSection('columns')">
+                            <span>☑️ Column Selection & Types</span>
+                            <span class="toggle-icon">▼</span>
+                        </button>
+                        <div id="columns-section" class="section-content">
+                            <div class="section-actions">
+                                <button class="btn btn-secondary" onclick="selectAllColumns()">Select All</button>
+                                <button class="btn btn-secondary" onclick="deselectAllColumns()">Deselect All</button>
+                            </div>
+                            <div class="columns-grid" id="columns-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- Validation Rules -->
+                    <div class="section">
+                        <button class="section-toggle" onclick="toggleSection('validation')">
+                            <span>🛡️ Validation Rules</span>
+                            <span class="toggle-icon">▼</span>
+                        </button>
+                        <div id="validation-section" class="section-content">
+                            <div class="validation-rules" id="validation-rules"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cleaning Options -->
+                    <div class="section">
+                        <button class="section-toggle" onclick="toggleSection('cleaning'">
+                            <span>⚙️ Cleaning Operations</span>
+                            <span class="toggle-icon">▼</span>
+                        </button>
+                        <div id="cleaning-section" class="section-content open">
+                            <div class="options-grid">
+                                <label class="option-card">
+                                    <input type="checkbox" id="removeDuplicates" checked>
+                                    <div>
+                                        <div class="option-title">Remove Duplicates</div>
+                                        <div class="option-desc">Eliminates exact duplicate rows</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="removeEmptyRows" checked>
+                                    <div>
+                                        <div class="option-title">Remove Empty Rows</div>
+                                        <div class="option-desc">Removes rows with no data</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="trimWhitespace" checked>
+                                    <div>
+                                        <div class="option-title">Trim Whitespace</div>
+                                        <div class="option-desc">Removes leading/trailing spaces</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="standardizeCase">
+                                    <div>
+                                        <div class="option-title">Standardize Case</div>
+                                        <div class="option-desc">Converts to lowercase</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="removeSpecialChars">
+                                    <div>
+                                        <div class="option-title">Remove Special Chars</div>
+                                        <div class="option-desc">Keeps alphanumeric only</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="handleInconsistentValues" checked>
+                                    <div>
+                                        <div class="option-title">Fix Inconsistencies</div>
+                                        <div class="option-desc">Standardizes NA, null variations</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="convertDataTypes" checked>
+                                    <div>
+                                        <div class="option-title">Convert Data Types</div>
+                                        <div class="option-desc">Auto-converts to proper types</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="standardizeDates" checked>
+                                    <div>
+                                        <div class="option-title">Standardize Dates</div>
+                                        <div class="option-desc">YYYY-MM-DD format</div>
+                                    </div>
+                                </label>
+                                <label class="option-card">
+                                    <input type="checkbox" id="removeOutliers">
+                                    <div>
+                                        <div class="option-title">Remove Outliers</div>
+                                        <div class="option-desc">IQR method for numbers</div>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div class="missing-values-section">
+                                <label class="option-label">Handle Missing Values:</label>
+                                <select id="handleMissing" class="form-select">
+                                    <option value="keep">Keep as is</option>
+                                    <option value="remove">Remove rows with missing values</option>
+                                    <option value="placeholder">Replace with 'N/A'</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="cleanData()">Clean & Validate Data</button>
+                        <button class="btn btn-secondary" onclick="reset()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Export Step -->
+                <div id="export-step" class="step-content">
+                    <div class="success-icon">✅</div>
+                    <h2>Data Cleaned Successfully!</h2>
+                    
+                    <div class="results-summary" id="results-summary"></div>
+
+                    <div class="processing-steps" id="processing-steps"></div>
+
+                    <div class="validation-errors" id="validation-errors"></div>
+
+                    <div class="export-buttons">
+                        <button class="btn btn-success" onclick="exportFile('csv')">
+                            📄 Download CSV
+                        </button>
+                        <button class="btn btn-success" onclick="exportFile('xlsx')">
+                            📊 Download Excel
+                        </button>
+                        <button class="btn btn-success" onclick="exportFile('json')">
+                            📋 Download JSON
+                        </button>
+                    </div>
+
+                    <!-- NEW: Export Events Feature -->
+                    <div class="export-events-section">
+                        <h3>📅 Export Processing Events</h3>
+                        <p class="section-description">Download a detailed log of all operations performed on your data</p>
+                        <div class="export-events-buttons">
+                            <button class="btn btn-outline" onclick="exportEvents('json')">
+                                📋 Export Events as JSON
+                            </button>
+                            <button class="btn btn-outline" onclick="exportEvents('csv')">
+                                📄 Export Events as CSV
+                            </button>
+                            <button class="btn btn-outline" onclick="exportEvents('txt')">
+                                📝 Export Events as TXT
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="reset()">Clean Another File</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🔒 All processing happens locally in your browser. Your data never leaves your device.</p>
+        </footer>
+    </div>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.9.359/pdf.min.js"></script>
+    
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAISON NOIR - Luxury Fashion Boutique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette - Sophisticated Noir */
+            --color-primary: #0a0a0a;
+            --color-secondary: #1a1a1a;
+            --color-accent: #c9a96e;
+            --color-accent-light: #ddc199;
+            --color-background: #f8f6f3;
+            --color-white: #ffffff;
+            --color-text: #2a2a2a;
+            --color-text-light: #666666;
+            --color-border: #e0ddd8;
+            
+            /* Typography */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Cormorant Garamond', serif;
+            --font-sans: 'Tenor Sans', sans-serif;
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 2rem;
+            --spacing-lg: 4rem;
+            --spacing-xl: 6rem;
+            
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-medium: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Cursor Effect */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="2" fill="%23c9a96e"/></svg>') 10 10, auto;
+        }
+
+        a, button {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="4" fill="%23c9a96e"/></svg>') 12 12, pointer;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(248, 246, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--color-border);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: var(--transition-medium);
+        }
+
+        .logo:hover {
+            color: var(--color-accent);
+            transform: scale(1.02);
+        }
+
+        .nav {
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .nav a {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-text);
+            text-decoration: none;
+            position: relative;
+            transition: var(--transition-fast);
+        }
+
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--color-accent);
+            transition: var(--transition-medium);
+        }
+
+        .nav a:hover {
+            color: var(--color-accent);
+        }
+
+        .nav a:hover::after {
+            width: 100%;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--color-text);
+            transition: var(--transition-fast);
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            color: var(--color-accent);
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--color-accent);
+            color: var(--color-white);
+            font-size: 0.7rem;
+            font-family: var(--font-sans);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            height: 90vh;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+        }
+
+        .hero-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 7rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--color-white);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.5s forwards;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.7s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn {
+            display: inline-block;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 1.2rem 3rem;
+            border: 2px solid var(--color-accent);
+            background: transparent;
+            color: var(--color-white);
+            text-decoration: none;
+            transition: var(--transition-medium);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.9s forwards;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--color-accent);
+            transition: var(--transition-medium);
+            z-index: -1;
+        }
+
+        .btn:hover {
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .hero-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect fill="%231a1a1a" width="1000" height="1000"/><circle cx="200" cy="300" r="150" fill="%23c9a96e" opacity="0.03"/><circle cx="800" cy="700" r="200" fill="%23c9a96e" opacity="0.03"/></svg>') center/cover;
+            opacity: 0.3;
+        }
+
+        /* Featured Categories */
+        .featured-categories {
+            padding: var(--spacing-xl) 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-label {
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-description {
+            font-size: 1.2rem;
+            color: var(--color-text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .category-card {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            background: var(--color-secondary);
+            transition: var(--transition-medium);
+            text-decoration: none;
+            display: block;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 50%);
+            z-index: 1;
+            transition: var(--transition-medium);
+        }
+
+        .category-card:hover::before {
+            background: linear-gradient(to top, rgba(201,169,110,0.4) 0%, rgba(0,0,0,0) 50%);
+        }
+
+        .category-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .category-card:hover .category-image {
+            transform: scale(1.1);
+        }
+
+        .category-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2.5rem;
+            z-index: 2;
+            color: var(--color-white);
+        }
+
+        .category-name {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-count {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* Product Grid */
+        .products-section {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-white);
+        }
+
+        .products-header {
+            max-width: 1400px;
+            margin: 0 auto 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.7rem 1.5rem;
+            border: 1px solid var(--color-border);
+            background: transparent;
+            color: var(--color-text);
+            transition: var(--transition-fast);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--color-primary);
+            color: var(--color-white);
+            border-color: var(--color-primary);
+        }
+
+        .product-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2.5rem;
+        }
+
+        .product-card {
+            text-decoration: none;
+            color: var(--color-text);
+            display: block;
+            transition: var(--transition-medium);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 140%;
+            overflow: hidden;
+            background: var(--color-background);
+            margin-bottom: 1.5rem;
+        }
+
+        .product-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--color-accent);
+            color: var(--color-white);
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.4rem 0.8rem;
+            z-index: 2;
+        }
+
+        .product-wishlist {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: var(--transition-fast);
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .product-card:hover .product-wishlist {
+            opacity: 1;
+        }
+
+        .product-wishlist:hover {
+            background: var(--color-accent);
+            color: var(--color-white);
+        }
+
+        .quick-view {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-primary);
+            color: var(--color-white);
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 1rem;
+            text-align: center;
+            transform: translateY(100%);
+            transition: var(--transition-medium);
+            border: none;
+            width: 100%;
+        }
+
+        .product-card:hover .quick-view {
+            transform: translateY(0);
+        }
+
+        .product-info {
+            text-align: left;
+        }
+
+        .product-brand {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-text-light);
+            margin-bottom: 0.3rem;
+        }
+
+        .product-name {
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--color-primary);
+        }
+
+        .product-price {
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            color: var(--color-text);
+        }
+
+        .product-price-old {
+            text-decoration: line-through;
+            color: var(--color-text-light);
+            margin-right: 0.5rem;
+        }
+
+        .product-colors {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .color-dot:hover {
+            border-color: var(--color-accent);
+            transform: scale(1.15);
+        }
+
+        /* Newsletter */
+        .newsletter {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-primary);
+            color: var(--color-white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .newsletter::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(201,169,110,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .newsletter-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .newsletter-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .newsletter-description {
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 1rem;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .newsletter-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .newsletter-btn {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            background: var(--color-accent);
+            color: var(--color-primary);
+            transition: var(--transition-medium);
+        }
+
+        .newsletter-btn:hover {
+            background: var(--color-accent-light);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-secondary);
+            color: rgba(255, 255, 255, 0.8);
+            padding: var(--spacing-xl) 3rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-brand {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--color-white);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-description {
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--color-white);
+            transition: var(--transition-fast);
+        }
+
+        .social-icon:hover {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+
+        .footer-column h3 {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-white);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--color-accent);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .footer-top {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 4rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .category-grid,
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav {
+                display: none;
+            }
+            
+            .newsletter-form {
+                flex-direction: column;
+            }
+            
+            .footer-top {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo">MAISON NOIR</a>
+            
+            <nav class="nav">
+                <a href="#new">New Arrivals</a>
+                <a href="#women">Women</a>
+                <a href="#men">Men</a>
+                <a href="#accessories">Accessories</a>
+                <a href="#sale">Sale</a>
+            </nav>
+            
+            <div class="header-icons">
+                <button class="icon-btn" aria-label="Search">🔍</button>
+                <button class="icon-btn" aria-label="Account">👤</button>
+                <button class="icon-btn" aria-label="Wishlist">🤍</button>
+                <button class="icon-btn" aria-label="Cart">
+                    🛍️
+                    <span class="cart-count">3</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-image"></div>
+        <div class="hero-content">
+            <div class="hero-subtitle">Spring Collection 2026</div>
+            <h1 class="hero-title">Timeless Elegance</h1>
+            <p class="hero-description">Discover our curated collection of luxury fashion pieces crafted for the modern connoisseur</p>
+            <a href="#products" class="btn">Explore Collection</a>
+        </div>
+    </section>
+
+    <!-- Featured Categories -->
+    <section class="featured-categories">
+        <div class="section-header reveal">
+            <div class="section-label">Shop by Category</div>
+            <h2 class="section-title">Curated Collections</h2>
+            <p class="section-description">Explore our carefully selected categories, each telling its own story of craftsmanship and style</p>
+        </div>
+        
+        <div class="category-grid">
+            <a href="#" class="category-card reveal">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Crect fill='%232a2a2a' width='400' height='600'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23c9a96e' font-size='24' font-family='serif'%3EWOMEN'S%3C/text%3E%3C/svg%3E" alt="Women's Collection" class="category-image">
+                <div class="category-content">
+                    <h3 class="category-name">Women's</h3>
+                    <p class="category-count">240 Items</p>
+                </div>
+            </a>
+            
+            <a href="#" class="category-card reveal">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Crect fill='%231a1a1a' width='400' height='600'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23c9a96e' font-size='24' font-family='serif'%3EMEN'S%3C/text%3E%3C/svg%3E" alt="Men's Collection" class="category-image">
+                <div class="category-content">
+                    <h3 class="category-name">Men's</h3>
+                    <p class="category-count">180 Items</p>
+                </div>
+            </a>
+            
+            <a href="#" class="category-card reveal">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Crect fill='%23c9a96e' width='400' height='600'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23ffffff' font-size='20' font-family='serif'%3EACCESSORIES%3C/text%3E%3C/svg%3E" alt="Accessories" class="category-image">
+                <div class="category-content">
+                    <h3 class="category-name">Accessories</h3>
+                    <p class="category-count">95 Items</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <div class="products-header">
+            <div class="section-header" style="text-align: left; margin: 0;">
+                <div class="section-label">New Arrivals</div>
+                <h2 class="section-title">Latest Pieces</h2>
+            </div>
+            
+            <div class="filter-group">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Dresses</button>
+                <button class="filter-btn">Outerwear</button>
+                <button class="filter-btn">Shoes</button>
+                <button class="filter-btn">Bags</button>
+            </div>
+        </div>
+        
+        <div class="product-grid">
+            <!-- Product 1 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <span class="product-badge">New</span>
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23f0ebe5' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3ESilk Dress%3C/text%3E%3C/svg%3E" alt="Silk Evening Dress" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Silk Evening Dress</h3>
+                    <div class="product-price">$895</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #1a1a1a;"></span>
+                        <span class="color-dot" style="background: #c9a96e;"></span>
+                        <span class="color-dot" style="background: #8b4513;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 2 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23e8e4df' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3ECashmere Coat%3C/text%3E%3C/svg%3E" alt="Cashmere Coat" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Cashmere Overcoat</h3>
+                    <div class="product-price">$1,450</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #2a2a2a;"></span>
+                        <span class="color-dot" style="background: #6b5d4f;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 3 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <span class="product-badge">Sale</span>
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23d4cfc8' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3ELeather Bag%3C/text%3E%3C/svg%3E" alt="Leather Handbag" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Italian Leather Handbag</h3>
+                    <div class="product-price">
+                        <span class="product-price-old">$780</span>
+                        $650
+                    </div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #1a1a1a;"></span>
+                        <span class="color-dot" style="background: #8b4513;"></span>
+                        <span class="color-dot" style="background: #c9a96e;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 4 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <span class="product-badge">New</span>
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23c9a96e' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23ffffff' font-size='16' font-family='serif'%3EWool Blazer%3C/text%3E%3C/svg%3E" alt="Wool Blazer" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Tailored Wool Blazer</h3>
+                    <div class="product-price">$1,125</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #2a2a2a;"></span>
+                        <span class="color-dot" style="background: #1a3a52;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 5 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23f5f2ed' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3ESatin Blouse%3C/text%3E%3C/svg%3E" alt="Satin Blouse" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Satin Blouse</h3>
+                    <div class="product-price">$425</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #ffffff; border: 1px solid #ddd;"></span>
+                        <span class="color-dot" style="background: #1a1a1a;"></span>
+                        <span class="color-dot" style="background: #c9a96e;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 6 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23e0dbd5' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3ESuede Boots%3C/text%3E%3C/svg%3E" alt="Suede Ankle Boots" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Suede Ankle Boots</h3>
+                    <div class="product-price">$695</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #2a2a2a;"></span>
+                        <span class="color-dot" style="background: #6b5d4f;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 7 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <span class="product-badge">New</span>
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%23ccc5bc' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%232a2a2a' font-size='16' font-family='serif'%3EKnit Sweater%3C/text%3E%3C/svg%3E" alt="Merino Wool Sweater" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Merino Wool Sweater</h3>
+                    <div class="product-price">$385</div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #1a1a1a;"></span>
+                        <span class="color-dot" style="background: #8b4513;"></span>
+                        <span class="color-dot" style="background: #4a5759;"></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product 8 -->
+            <a href="#" class="product-card reveal">
+                <div class="product-image-container">
+                    <span class="product-badge">Sale</span>
+                    <button class="product-wishlist">🤍</button>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'%3E%3Crect fill='%232a2a2a' width='300' height='420'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23c9a96e' font-size='16' font-family='serif'%3ETrench Coat%3C/text%3E%3C/svg%3E" alt="Classic Trench Coat" class="product-image">
+                    <button class="quick-view">Quick View</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">Maison Noir</div>
+                    <h3 class="product-name">Classic Trench Coat</h3>
+                    <div class="product-price">
+                        <span class="product-price-old">$1,200</span>
+                        $960
+                    </div>
+                    <div class="product-colors">
+                        <span class="color-dot" style="background: #6b5d4f;"></span>
+                        <span class="color-dot" style="background: #1a1a1a;"></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter">
+        <div class="newsletter-container">
+            <h2 class="newsletter-title">Join Our Circle</h2>
+            <p class="newsletter-description">Be the first to discover new collections, exclusive offers, and style inspiration</p>
+            <form class="newsletter-form">
+                <input type="email" class="newsletter-input" placeholder="Your email address" required>
+                <button type="submit" class="newsletter-btn">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-about">
+                    <div class="footer-brand">MAISON NOIR</div>
+                    <p class="footer-description">Crafting timeless elegance through exceptional quality and sophisticated design. Every piece tells a story of luxury and refinement.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">📷</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📌</a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Shop</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Women's</a></li>
+                        <li><a href="#">Men's</a></li>
+                        <li><a href="#">Accessories</a></li>
+                        <li><a href="#">Sale</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Help</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Customer Service</a></li>
+                        <li><a href="#">Size Guide</a></li>
+                        <li><a href="#">Shipping</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>About</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div>&copy; 2026 Maison Noir. All rights reserved.</div>
+                <div class="payment-methods">
+                    <span>We Accept:</span>
+                    <span>💳</span>
+                    <span>🏦</span>
+                    <span>📱</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', reveal);
+        reveal(); // Initial check
+
+        // Filter buttons
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Newsletter form
+        document.querySelector('.newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for subscribing to Maison Noir!');
+        });
+
+        // Wishlist buttons
+        document.querySelectorAll('.product-wishlist').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                btn.textContent = btn.textContent === '🤍' ? '❤️' : '🤍';
+            });
+        });
+    </script>
+</body>
+</html>

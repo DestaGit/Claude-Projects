@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Harvest Table - Farm-to-Table Restaurant & Café</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Merriweather:wght@300;400;700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette - Warm Organic */
+            --color-cream: #faf8f3;
+            --color-sand: #e8dcc4;
+            --color-terracotta: #d47456;
+            --color-rust: #a04827;
+            --color-sage: #7a956b;
+            --color-olive: #5a6f4d;
+            --color-charcoal: #2d2d2d;
+            --color-warm-white: #fffef9;
+            --color-accent-gold: #d9a464;
+            
+            /* Typography */
+            --font-display: 'Abril Fatface', serif;
+            --font-serif: 'Merriweather', serif;
+            --font-sans: 'Poppins', sans-serif;
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 2rem;
+            --spacing-lg: 4rem;
+            --spacing-xl: 6rem;
+            
+            /* Transitions */
+            --transition: 0.3s ease;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-cream);
+            color: var(--color-charcoal);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Grain Texture Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4"/></filter><rect width="300" height="300" filter="url(%23noise)" opacity="0.03"/></svg>');
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--color-warm-white);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .header-top {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.8rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--color-sand);
+        }
+
+        .header-info {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.85rem;
+            color: var(--color-charcoal);
+        }
+
+        .header-info span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--color-rust);
+            letter-spacing: -0.02em;
+            line-height: 1;
+            transition: var(--transition);
+        }
+
+        .logo:hover .logo-text {
+            color: var(--color-terracotta);
+            transform: scale(1.05);
+        }
+
+        .logo-tagline {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-sage);
+            margin-top: 0.3rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav a {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--color-charcoal);
+            text-decoration: none;
+            position: relative;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+        }
+
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--color-terracotta);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .nav a:hover {
+            color: var(--color-rust);
+        }
+
+        .nav a:hover::after {
+            width: 100%;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--color-rust);
+            color: var(--color-warm-white);
+            border: 2px solid var(--color-rust);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-terracotta);
+            border-color: var(--color-terracotta);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(164, 72, 39, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-rust);
+            border: 2px solid var(--color-rust);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-rust);
+            color: var(--color-warm-white);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 85vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--color-sand) 0%, var(--color-cream) 100%);
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 55%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="%23d4745680" width="800" height="600"/><circle cx="600" cy="300" r="250" fill="%23a04827" opacity="0.3"/><circle cx="700" cy="150" r="150" fill="%235a6f4d" opacity="0.2"/></svg>') center/cover;
+            clip-path: polygon(15% 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-text {
+            opacity: 0;
+            animation: fadeInLeft 1s ease 0.3s forwards;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--color-sage);
+            color: var(--color-warm-white);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            line-height: 1.1;
+            color: var(--color-rust);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: var(--color-charcoal);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .hero-features {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .hero-feature-icon {
+            font-size: 2rem;
+        }
+
+        .hero-feature-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-charcoal);
+        }
+
+        .hero-image-container {
+            position: relative;
+            opacity: 0;
+            animation: fadeInRight 1s ease 0.5s forwards;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            background: var(--color-terracotta);
+        }
+
+        .hero-image-badge {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            background: var(--color-warm-white);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        .hero-image-badge-number {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--color-rust);
+            line-height: 1;
+        }
+
+        .hero-image-badge-text {
+            font-size: 0.85rem;
+            color: var(--color-charcoal);
+            margin-top: 0.5rem;
+        }
+
+        /* About Section */
+        .about {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-warm-white);
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .about-images {
+            position: relative;
+        }
+
+        .about-image-main {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            background: var(--color-sand);
+        }
+
+        .about-image-small {
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 8px solid var(--color-warm-white);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: var(--color-sage);
+        }
+
+        .about-content h2 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            color: var(--color-rust);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            color: var(--color-charcoal);
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--color-cream);
+            border-radius: 15px;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--color-rust);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--color-charcoal);
+        }
+
+        /* Menu Section */
+        .menu {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-cream);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-sage);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            color: var(--color-rust);
+            margin-bottom: 1rem;
+        }
+
+        .section-description {
+            font-size: 1.1rem;
+            color: var(--color-charcoal);
+            line-height: 1.7;
+        }
+
+        .menu-categories {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .menu-category-btn {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            background: var(--color-warm-white);
+            color: var(--color-charcoal);
+            border: 2px solid var(--color-sand);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .menu-category-btn:hover,
+        .menu-category-btn.active {
+            background: var(--color-rust);
+            color: var(--color-warm-white);
+            border-color: var(--color-rust);
+            transform: translateY(-2px);
+        }
+
+        .menu-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+        }
+
+        .menu-item {
+            background: var(--color-warm-white);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            gap: 2rem;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .menu-item:hover {
+            border-color: var(--color-terracotta);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            background: var(--color-sand);
+            flex-shrink: 0;
+        }
+
+        .menu-item-content {
+            flex: 1;
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.8rem;
+        }
+
+        .menu-item-name {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--color-charcoal);
+        }
+
+        .menu-item-price {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--color-rust);
+        }
+
+        .menu-item-description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--color-charcoal);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .menu-item-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .menu-tag {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            background: var(--color-sand);
+            color: var(--color-charcoal);
+            border-radius: 50px;
+        }
+
+        .menu-tag.vegan {
+            background: var(--color-sage);
+            color: var(--color-warm-white);
+        }
+
+        .menu-tag.spicy {
+            background: var(--color-terracotta);
+            color: var(--color-warm-white);
+        }
+
+        /* Reservation Section */
+        .reservation {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-rust);
+            color: var(--color-warm-white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reservation::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .reservation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .reservation h2 {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .reservation p {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.95;
+        }
+
+        .reservation-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 1rem 1.2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-warm-white);
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--color-warm-white);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .reservation-submit {
+            grid-column: 1 / -1;
+            padding: 1.2rem 3rem;
+            background: var(--color-warm-white);
+            color: var(--color-rust);
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .reservation-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: var(--spacing-xl) 3rem;
+            background: var(--color-warm-white);
+        }
+
+        .testimonials-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .testimonial {
+            background: var(--color-cream);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border-left: 5px solid var(--color-terracotta);
+            transition: var(--transition);
+        }
+
+        .testimonial:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .testimonial-stars {
+            color: var(--color-accent-gold);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-text {
+            font-family: var(--font-serif);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--color-sage);
+        }
+
+        .testimonial-author-info h4 {
+            font-weight: 600;
+            color: var(--color-charcoal);
+        }
+
+        .testimonial-author-info p {
+            font-size: 0.85rem;
+            color: var(--color-charcoal);
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-charcoal);
+            color: rgba(255, 255, 255, 0.8);
+            padding: var(--spacing-lg) 3rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-brand h3 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--color-terracotta);
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--color-warm-white);
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--color-terracotta);
+            transform: translateY(-3px);
+        }
+
+        .footer-column h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--color-warm-white);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--color-terracotta);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-background {
+                width: 100%;
+                clip-path: none;
+                opacity: 0.3;
+            }
+            
+            .about-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .nav {
+                display: none;
+            }
+            
+            .reservation-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-top {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="header-info">
+                <span>📍 123 Farm Road, Green Valley, CA 94025</span>
+                <span>📞 (555) 123-4567</span>
+                <span>🕐 Mon-Sun: 8AM - 10PM</span>
+            </div>
+        </div>
+        <div class="header-main">
+            <a href="#" class="logo">
+                <span class="logo-text">The Harvest Table</span>
+                <span class="logo-tagline">Farm to Table Dining</span>
+            </a>
+            
+            <nav class="nav">
+                <a href="#home">Home</a>
+                <a href="#menu">Menu</a>
+                <a href="#about">About</a>
+                <a href="#events">Events</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            
+            <div class="cta-buttons">
+                <a href="#reservation" class="btn btn-primary">Reserve Table</a>
+                <a href="#order" class="btn btn-secondary">Order Online</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <span class="hero-badge">🌱 Fresh • Local • Sustainable</span>
+                <h1 class="hero-title">Where Every Meal Tells a Story</h1>
+                <p class="hero-subtitle">Experience the finest farm-to-table cuisine crafted with locally sourced, seasonal ingredients and served with love</p>
+                
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">🥬</span>
+                        <span class="hero-feature-text">100% Organic</span>
+                    </div>
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">👨‍🍳</span>
+                        <span class="hero-feature-text">Award-Winning Chef</span>
+                    </div>
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">🌾</span>
+                        <span class="hero-feature-text">Local Farmers</span>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                    <a href="#menu" class="btn btn-primary">View Menu</a>
+                    <a href="#reservation" class="btn btn-secondary">Book a Table</a>
+                </div>
+            </div>
+            
+            <div class="hero-image-container">
+                <div class="hero-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🍽️</div>
+                <div class="hero-image-badge">
+                    <div class="hero-image-badge-number">4.9</div>
+                    <div class="hero-image-badge-text">★★★★★<br>1,200+ Reviews</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="about-container">
+            <div class="about-images">
+                <div class="about-image-main" style="display: flex; align-items: center; justify-content: center; font-size: 4rem;">🌿</div>
+                <div class="about-image-small" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">👨‍🍳</div>
+            </div>
+            
+            <div class="about-content reveal">
+                <h2>Rooted in Tradition, Grown with Love</h2>
+                <p>At The Harvest Table, we believe in the power of simple, wholesome ingredients. Our journey began in 2015 with a simple mission: to bring the freshest farm produce directly to your table.</p>
+                <p>Every dish is carefully crafted by our award-winning chef using ingredients sourced from local farms within 50 miles of our restaurant. We work directly with farmers, ensuring sustainable practices and the highest quality ingredients.</p>
+                <p>From our artisanal breads baked fresh daily to our seasonal menus that change with the harvest, we celebrate the bounty of our region in every bite.</p>
+                
+                <div class="about-stats">
+                    <div class="stat">
+                        <div class="stat-number">15+</div>
+                        <div class="stat-label">Local Farms</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">Awards Won</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Organic</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section class="menu" id="menu">
+        <div class="section-header">
+            <div class="section-label">Our Menu</div>
+            <h2 class="section-title">Seasonal Delights</h2>
+            <p class="section-description">Discover our carefully curated selection of dishes, made with the freshest seasonal ingredients from our partner farms</p>
+        </div>
+        
+        <div class="menu-categories">
+            <button class="menu-category-btn active">All Dishes</button>
+            <button class="menu-category-btn">Breakfast</button>
+            <button class="menu-category-btn">Lunch</button>
+            <button class="menu-category-btn">Dinner</button>
+            <button class="menu-category-btn">Desserts</button>
+        </div>
+        
+        <div class="menu-grid">
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🥗</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Harvest Bowl</h3>
+                        <span class="menu-item-price">$18</span>
+                    </div>
+                    <p class="menu-item-description">Roasted seasonal vegetables, quinoa, tahini dressing, fresh herbs, and toasted seeds</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag vegan">Vegan</span>
+                        <span class="menu-tag">Gluten-Free</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🍝</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Handmade Pasta Primavera</h3>
+                        <span class="menu-item-price">$24</span>
+                    </div>
+                    <p class="menu-item-description">Fresh egg pasta, garden vegetables, parmesan, basil, extra virgin olive oil</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag">Vegetarian</span>
+                        <span class="menu-tag">Chef's Special</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🥩</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Grass-Fed Ribeye</h3>
+                        <span class="menu-item-price">$42</span>
+                    </div>
+                    <p class="menu-item-description">12oz grass-fed ribeye, roasted fingerlings, seasonal greens, herb butter</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag">Premium</span>
+                        <span class="menu-tag">Locally Raised</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🍰</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Honey Lavender Cake</h3>
+                        <span class="menu-item-price">$12</span>
+                    </div>
+                    <p class="menu-item-description">Local honey cake, lavender cream, fresh berries, edible flowers</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag">Dessert</span>
+                        <span class="menu-tag">House Made</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🐟</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Wild Salmon</h3>
+                        <span class="menu-item-price">$32</span>
+                    </div>
+                    <p class="menu-item-description">Pan-seared wild salmon, lemon risotto, asparagus, microgreens</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag">Sustainable</span>
+                        <span class="menu-tag">Omega-3 Rich</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item reveal">
+                <div class="menu-item-image" style="display: flex; align-items: center; justify-content: center; font-size: 3rem;">🍳</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-header">
+                        <h3 class="menu-item-name">Farm Fresh Breakfast</h3>
+                        <span class="menu-item-price">$16</span>
+                    </div>
+                    <p class="menu-item-description">Free-range eggs, sourdough toast, seasonal fruit, artisan bacon</p>
+                    <div class="menu-item-tags">
+                        <span class="menu-tag">Breakfast</span>
+                        <span class="menu-tag">Farm Eggs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Section -->
+    <section class="reservation" id="reservation">
+        <div class="reservation-container">
+            <h2>Reserve Your Table</h2>
+            <p>Join us for an unforgettable dining experience. Book your table today!</p>
+            
+            <form class="reservation-form">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">Time</label>
+                    <select id="time" required>
+                        <option value="">Select time</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="12:30">12:30 PM</option>
+                        <option value="13:00">1:00 PM</option>
+                        <option value="18:00">6:00 PM</option>
+                        <option value="18:30">6:30 PM</option>
+                        <option value="19:00">7:00 PM</option>
+                        <option value="19:30">7:30 PM</option>
+                        <option value="20:00">8:00 PM</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="guests">Guests</label>
+                    <select id="guests" required>
+                        <option value="">Select guests</option>
+                        <option value="1">1 Person</option>
+                        <option value="2">2 People</option>
+                        <option value="3">3 People</option>
+                        <option value="4">4 People</option>
+                        <option value="5">5 People</option>
+                        <option value="6">6+ People</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" placeholder="(555) 123-4567" required>
+                </div>
+                
+                <button type="submit" class="reservation-submit">Confirm Reservation</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="section-header">
+            <div class="section-label">Testimonials</div>
+            <h2 class="section-title">What Our Guests Say</h2>
+            <p class="section-description">Hear from our happy diners about their experiences</p>
+        </div>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial reveal">
+                <div class="testimonial-stars">★★★★★</div>
+                <p class="testimonial-text">"Absolutely incredible! The freshness of ingredients shines through in every dish. The Harvest Bowl is my go-to, and I've never had anything like it."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👩</div>
+                    <div class="testimonial-author-info">
+                        <h4>Sarah Mitchell</h4>
+                        <p>Food Blogger</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial reveal">
+                <div class="testimonial-stars">★★★★★</div>
+                <p class="testimonial-text">"This is what dining should be. Farm-fresh, sustainable, and absolutely delicious. The chef's passion for local ingredients is evident in every bite."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👨</div>
+                    <div class="testimonial-author-info">
+                        <h4>James Rodriguez</h4>
+                        <p>Local Resident</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial reveal">
+                <div class="testimonial-stars">★★★★★</div>
+                <p class="testimonial-text">"A gem in our community! The atmosphere is warm, the staff is knowledgeable, and the food... simply exceptional. Can't recommend highly enough."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" style="display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">👩</div>
+                    <div class="testimonial-author-info">
+                        <h4>Emily Chen</h4>
+                        <p>Restaurant Critic</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <h3>The Harvest Table</h3>
+                    <p>Bringing the finest farm-to-table experience to our community since 2015. Every meal is crafted with love, using only the freshest local ingredients.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link">📘</a>
+                        <a href="#" class="social-link">📷</a>
+                        <a href="#" class="social-link">🐦</a>
+                        <a href="#" class="social-link">📌</a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#menu">Menu</a></li>
+                        <li><a href="#reservation">Reservations</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#events">Private Events</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Hours</h4>
+                    <ul class="footer-links">
+                        <li>Monday - Friday</li>
+                        <li>8:00 AM - 10:00 PM</li>
+                        <li style="margin-top: 1rem;">Saturday - Sunday</li>
+                        <li>9:00 AM - 11:00 PM</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li>123 Farm Road</li>
+                        <li>Green Valley, CA 94025</li>
+                        <li style="margin-top: 1rem;">(555) 123-4567</li>
+                        <li>hello@harvesttable.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                © 2026 The Harvest Table. All rights reserved. Crafted with 🌾
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal animation
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 100;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', reveal);
+        reveal();
+
+        // Menu category buttons
+        const categoryBtns = document.querySelectorAll('.menu-category-btn');
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Reservation form
+        document.querySelector('.reservation-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Reservation confirmed! We look forward to serving you at The Harvest Table.');
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
