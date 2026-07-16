@@ -1,0 +1,1240 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SQL Healthcare Analytics — Advanced Query Reference</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D1117;--surface:#161B22;--surface2:#1C2128;--border:#21262D;--teal:#00C9A7;--blue:#58A6FF;--amber:#F0A500;--rose:#FF6B81;--violet:#C084FC;--orange:#FB923C;--green:#3FB950;--muted:#8B949E;--text:#E6EDF3;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);padding:40px 24px 100px}
+.page{max-width:1020px;margin:0 auto}
+.header{border-left:3px solid var(--teal);padding-left:20px;margin-bottom:16px}
+.header .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--teal);text-transform:uppercase;margin-bottom:8px}
+.header h1{font-size:clamp(22px,4vw,36px);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.header h1 span{color:var(--teal)}
+.header .sub{margin-top:8px;font-size:13px;color:var(--muted);font-weight:300}
+.stats-row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:24px 0 40px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px 6px;text-align:center}
+.stat-val{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--teal);line-height:1;margin-bottom:4px}
+.stat-label{font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.schema-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:48px}
+.schema-table{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.schema-table .tbl-head{background:var(--surface2);padding:7px 12px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--teal);border-bottom:1px solid var(--border)}
+.schema-table .tbl-row{padding:4px 12px;font-family:var(--mono);font-size:9.5px;color:var(--muted);border-bottom:1px solid #191e26;display:flex;justify-content:space-between}
+.schema-table .tbl-row:last-child{border-bottom:none}
+.schema-table .tbl-row .type{color:#4A90D9;font-size:9px}
+.schema-table .tbl-row.pk{color:var(--text)}
+.schema-table .tbl-row.pk .type{color:var(--amber)}
+.tbl-section{margin-bottom:56px}
+.tbl-section-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.tbl-section-header .icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:700;flex-shrink:0}
+.tbl-section-header .meta{flex:1}
+.tbl-section-header .tbl-name{font-family:var(--mono);font-size:20px;font-weight:700}
+.tbl-section-header .tbl-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.tbl-section-header .badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600}
+.sub-section-label{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+.sub-section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.query-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.query-grid .span2{grid-column:1/-1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.card-label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px}
+.card h3{font-size:13px;font-weight:600;margin-bottom:10px;line-height:1.3}
+.why-box{border-left:2px solid;border-radius:0 4px 4px 0;padding:8px 12px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.why-box .why-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;font-weight:600}
+.why-box .why-text{font-size:11px;color:var(--muted);line-height:1.55}
+.code{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:11px 13px;font-family:var(--mono);font-size:10px;line-height:1.65;overflow-x:auto;white-space:pre;color:#CDD9E5;margin-bottom:10px}
+.kw{color:var(--blue)}.fn{color:var(--teal)}.cm{color:var(--muted);font-style:italic}.st{color:var(--amber)}.num{color:var(--rose)}.op{color:var(--violet)}
+.interp-box{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:4px;padding:8px 12px}
+.interp-box .interp-label{font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;font-weight:600;color:var(--green)}
+.interp-box .interp-text{font-size:11px;color:var(--muted);line-height:1.55}
+.interp-box .interp-text strong{color:var(--text);font-weight:600}
+.adv-badge{display:inline-block;font-family:var(--mono);font-size:8px;padding:2px 7px;border-radius:3px;font-weight:700;background:rgba(192,132,252,.15);color:var(--violet);border:1px solid rgba(192,132,252,.3);margin-left:6px;vertical-align:middle}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.section-label span{color:var(--teal)}
+.theme-teal .icon{background:rgba(0,201,167,.12);color:var(--teal);border:1px solid rgba(0,201,167,.25)}
+.theme-teal .tbl-name{color:var(--teal)}.theme-teal .badge{background:rgba(0,201,167,.12);color:var(--teal);border:1px solid rgba(0,201,167,.25)}
+.theme-teal .card::before{background:var(--teal)}.theme-teal .card-label{color:var(--teal)}.theme-teal .why-box{border-color:var(--teal)}.theme-teal .why-box .why-label{color:var(--teal)}
+.theme-blue .icon{background:rgba(88,166,255,.12);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
+.theme-blue .tbl-name{color:var(--blue)}.theme-blue .badge{background:rgba(88,166,255,.12);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
+.theme-blue .card::before{background:var(--blue)}.theme-blue .card-label{color:var(--blue)}.theme-blue .why-box{border-color:var(--blue)}.theme-blue .why-box .why-label{color:var(--blue)}
+.theme-amber .icon{background:rgba(240,165,0,.12);color:var(--amber);border:1px solid rgba(240,165,0,.25)}
+.theme-amber .tbl-name{color:var(--amber)}.theme-amber .badge{background:rgba(240,165,0,.12);color:var(--amber);border:1px solid rgba(240,165,0,.25)}
+.theme-amber .card::before{background:var(--amber)}.theme-amber .card-label{color:var(--amber)}.theme-amber .why-box{border-color:var(--amber)}.theme-amber .why-box .why-label{color:var(--amber)}
+.theme-rose .icon{background:rgba(255,107,129,.12);color:var(--rose);border:1px solid rgba(255,107,129,.25)}
+.theme-rose .tbl-name{color:var(--rose)}.theme-rose .badge{background:rgba(255,107,129,.12);color:var(--rose);border:1px solid rgba(255,107,129,.25)}
+.theme-rose .card::before{background:var(--rose)}.theme-rose .card-label{color:var(--rose)}.theme-rose .why-box{border-color:var(--rose)}.theme-rose .why-box .why-label{color:var(--rose)}
+.theme-violet .icon{background:rgba(192,132,252,.12);color:var(--violet);border:1px solid rgba(192,132,252,.25)}
+.theme-violet .tbl-name{color:var(--violet)}.theme-violet .badge{background:rgba(192,132,252,.12);color:var(--violet);border:1px solid rgba(192,132,252,.25)}
+.theme-violet .card::before{background:var(--violet)}.theme-violet .card-label{color:var(--violet)}.theme-violet .why-box{border-color:var(--violet)}.theme-violet .why-box .why-label{color:var(--violet)}
+.theme-orange .icon{background:rgba(251,146,60,.12);color:var(--orange);border:1px solid rgba(251,146,60,.25)}
+.theme-orange .tbl-name{color:var(--orange)}.theme-orange .badge{background:rgba(251,146,60,.12);color:var(--orange);border:1px solid rgba(251,146,60,.25)}
+.theme-orange .card::before{background:var(--orange)}.theme-orange .card-label{color:var(--orange)}.theme-orange .why-box{border-color:var(--orange)}.theme-orange .why-box .why-label{color:var(--orange)}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer .note{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block;margin-right:6px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:660px){.query-grid{grid-template-columns:1fr}.query-grid .span2{grid-column:1}.schema-grid{grid-template-columns:1fr 1fr}.stats-row{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><div class="page">
+<div class="header">
+  <div class="eyebrow">Complete Advanced Query Reference</div>
+  <h1>SQL for <span>Healthcare</span> Data Analytics</h1>
+  <div class="sub">6 tables &middot; 10 queries each (5 core + 5 advanced) &middot; Why It Matters &middot; Interpretation &middot; 60 total patterns</div>
+</div>
+<div class="stats-row">
+  <div class="stat-box"><div class="stat-val">6</div><div class="stat-label">Tables</div></div>
+  <div class="stat-box"><div class="stat-val">60</div><div class="stat-label">Queries</div></div>
+  <div class="stat-box"><div class="stat-val">30</div><div class="stat-label">Advanced</div></div>
+  <div class="stat-box"><div class="stat-val">ICD-10</div><div class="stat-label">Dx Codes</div></div>
+  <div class="stat-box"><div class="stat-val">LOINC</div><div class="stat-label">Lab Codes</div></div>
+  <div class="stat-box"><div class="stat-val">CPT</div><div class="stat-label">Procedures</div></div>
+  <div class="stat-box"><div class="stat-val">NDC</div><div class="stat-label">Drug Codes</div></div>
+  <div class="stat-box"><div class="stat-val">DRG</div><div class="stat-label">Groupings</div></div>
+</div>
+<div class="section-label"><span>00</span> &middot; Core Data Model</div>
+<div class="schema-grid">
+  <div class="schema-table"><div class="tbl-head">patients</div>
+    <div class="tbl-row pk"><span>patient_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>dob</span><span class="type">DATE</span></div>
+    <div class="tbl-row"><span>sex</span><span class="type">CHAR</span></div>
+    <div class="tbl-row"><span>zip_code</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>race / ethnicity</span><span class="type">VARCHAR</span></div></div>
+  <div class="schema-table"><div class="tbl-head">encounters</div>
+    <div class="tbl-row pk"><span>encounter_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>patient_id</span><span class="type">FK &rarr; patients</span></div>
+    <div class="tbl-row"><span>encounter_type</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>admit_date / discharge_date</span><span class="type">DATE</span></div>
+    <div class="tbl-row"><span>drg_code / facility_id</span><span class="type">VARCHAR</span></div></div>
+  <div class="schema-table"><div class="tbl-head">diagnoses</div>
+    <div class="tbl-row pk"><span>diagnosis_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>encounter_id</span><span class="type">FK &rarr; encounters</span></div>
+    <div class="tbl-row"><span>icd10_code</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>dx_type</span><span class="type">primary / 2nd</span></div>
+    <div class="tbl-row"><span>dx_description</span><span class="type">VARCHAR</span></div></div>
+  <div class="schema-table"><div class="tbl-head">lab_results</div>
+    <div class="tbl-row pk"><span>result_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>patient_id</span><span class="type">FK &rarr; patients</span></div>
+    <div class="tbl-row"><span>loinc_code</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>result_value / unit</span><span class="type">NUMERIC</span></div>
+    <div class="tbl-row"><span>reference_low / high</span><span class="type">NUMERIC</span></div>
+    <div class="tbl-row"><span>result_date</span><span class="type">TIMESTAMP</span></div></div>
+  <div class="schema-table"><div class="tbl-head">procedures</div>
+    <div class="tbl-row pk"><span>procedure_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>encounter_id</span><span class="type">FK &rarr; encounters</span></div>
+    <div class="tbl-row"><span>cpt_code</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>procedure_date</span><span class="type">DATE</span></div>
+    <div class="tbl-row"><span>provider_id</span><span class="type">UUID</span></div></div>
+  <div class="schema-table"><div class="tbl-head">medications</div>
+    <div class="tbl-row pk"><span>med_id</span><span class="type">UUID PK</span></div>
+    <div class="tbl-row"><span>patient_id</span><span class="type">FK &rarr; patients</span></div>
+    <div class="tbl-row"><span>ndc_code</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>drug_name</span><span class="type">VARCHAR</span></div>
+    <div class="tbl-row"><span>start_date / end_date</span><span class="type">DATE</span></div>
+    <div class="tbl-row"><span>dose_mg</span><span class="type">NUMERIC</span></div></div>
+</div>
+<div class="tbl-section theme-teal"><div class="tbl-section-header"><div class="icon">P</div><div class="meta"><div class="tbl-name">patients</div><div class="tbl-desc">Demographics, identity, geographic cohorts, risk stratification</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — P1 through P5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">P-1 · Age &amp; Sex Distribution</div><h3>Population Breakdown by Age Bucket &amp; Sex</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Reveals the demographic profile of your patient population — essential for resource planning, care program design, and equity audits.</div></div><div class="code"><span class="kw">SELECT</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob))<<span class="num">18</span> <span class="kw">THEN</span> <span class="st">'&lt;18'</span>
+    <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob))<<span class="num">45</span> <span class="kw">THEN</span> <span class="st">'18-44'</span>
+    <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob))<<span class="num">65</span> <span class="kw">THEN</span> <span class="st">'45-64'</span>
+    <span class="kw">ELSE</span> <span class="st">'65+'</span>
+  <span class="kw">END AS</span> age_group, sex,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> n,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(),<span class="num">1</span>) <span class="kw">AS</span> pct
+<span class="kw">FROM</span> patients
+<span class="kw">GROUP BY</span> age_group, sex
+<span class="kw">ORDER BY</span> age_group, sex;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>65+ &gt;40%</strong> → invest in geriatric pathways. Large <strong>18-44 female</strong> segment → maternal health demand. Imbalanced sex ratios may reflect referral source bias.</div></div></div>
+<div class="card"><div class="card-label">P-2 · Geographic Density</div><h3>Patient Count &amp; Density by ZIP Code</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Identifies geographic clusters driving volume and exposes care deserts — informing site expansion and outreach programs.</div></div><div class="code"><span class="kw">SELECT</span> zip_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patient_count,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(),<span class="num">2</span>) <span class="kw">AS</span> pct,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> <span class="fn">COUNT</span>(*) <span class="kw">DESC</span>) <span class="kw">AS</span> density_rank
+<span class="kw">FROM</span> patients
+<span class="kw">GROUP BY</span> zip_code
+<span class="kw">ORDER BY</span> patient_count <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">25</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text">Top 3 ZIPs &gt;50% of volume = <strong>geographic concentration risk</strong>. ZIPs with &lt;0.1% share but high acuity may warrant a <strong>satellite clinic</strong>.</div></div></div>
+<div class="card"><div class="card-label">P-3 · Race &amp; Ethnicity Equity</div><h3>Demographic Equity — Race/Ethnicity Breakdown</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Baseline for health equity reporting, SDOH analysis, and CMS quality measure stratification. Exposes systemic disparities in access and outcomes.</div></div><div class="code"><span class="kw">SELECT</span> race, ethnicity,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patients,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob))),<span class="num">1</span>) <span class="kw">AS</span> avg_age,
+  <span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>() <span class="kw">AS</span> pct
+<span class="kw">FROM</span> patients
+<span class="kw">GROUP BY</span> race, ethnicity
+<span class="kw">ORDER BY</span> patients <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text">Compare pct to <strong>census demographics</strong>. Under-representation signals access barriers. Higher avg_age in minority groups may indicate <strong>delayed care-seeking</strong>.</div></div></div>
+<div class="card"><div class="card-label">P-4 · New Patient Trend</div><h3>Monthly New Patient Registrations + Cumulative Total</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Tracks organic growth vs. churn. Plateauing new patients with stable total volume means you are retaining — declining totals reveal attrition problems.</div></div><div class="code"><span class="kw">WITH</span> fv <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id,
+    <span class="fn">MIN</span>(encounter_date) <span class="kw">AS</span> first_seen
+  <span class="kw">FROM</span> encounters <span class="kw">GROUP BY</span> patient_id
+)
+<span class="kw">SELECT</span>
+  <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,first_seen) <span class="kw">AS</span> month,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> new_patients,
+  <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+    <span class="kw">ORDER BY</span> <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,first_seen)
+  ) <span class="kw">AS</span> cumulative
+<span class="kw">FROM</span> fv
+<span class="kw">GROUP BY</span> <span class="num">1</span> <span class="kw">ORDER BY</span> month;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text">MoM dip &gt;15% → root-cause analysis. <strong>Cumulative flattening</strong> = panel capacity ceiling approaching.</div></div></div>
+<div class="card span2"><div class="card-label">P-5 · High-Risk Elderly Gap</div><h3>Elderly (&gt;75) with No Visit in 6+ Months</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Elderly patients who disengage from care face dramatically higher hospitalization and mortality risk. This fuels proactive outreach campaigns.</div></div><div class="code"><span class="kw">WITH</span> lv <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id,
+    <span class="fn">MAX</span>(encounter_date) <span class="kw">AS</span> last_enc
+  <span class="kw">FROM</span> encounters <span class="kw">GROUP BY</span> patient_id
+)
+<span class="kw">SELECT</span> p.patient_id, p.dob, p.sex,
+  <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) <span class="kw">AS</span> age,
+  lv.last_enc,
+  <span class="fn">CURRENT_DATE</span><span class="op">-</span>lv.last_enc <span class="kw">AS</span> days_dormant
+<span class="kw">FROM</span> patients p <span class="kw">JOIN</span> lv <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))<span class="op">></span> <span class="num">75</span>
+  <span class="kw">AND</span> lv.last_enc &lt;
+    <span class="fn">CURRENT_DATE</span><span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'6 months'</span>
+<span class="kw">ORDER BY</span> days_dormant <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>days_dormant &gt;365 in age 80+</strong> = near-certain lost-to-follow-up. Prioritise phone outreach sorted by age DESC. Cross-reference with social isolation ZIPs for compounded risk.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — PA1 through PA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">PA-1 · 12-Month Retention Cohort</div><h3>Retention Rate by Acquisition Month — Cohort Analysis</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Most practices count active patients but cannot answer "of patients who first came 12 months ago, how many returned?" This identifies which cohorts churn fastest.</div></div><div class="code"><span class="kw">WITH</span> cohorts <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id,
+    <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,<span class="fn">MIN</span>(encounter_date)) <span class="kw">AS</span> cohort_month
+  <span class="kw">FROM</span> encounters <span class="kw">GROUP BY</span> patient_id
+),
+activity <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> c.patient_id, c.cohort_month,
+    <span class="fn">DATE_PART</span>(<span class="st">'month'</span>,<span class="fn">AGE</span>(
+      <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,e.encounter_date),
+      c.cohort_month)) <span class="kw">AS</span> month_offset
+  <span class="kw">FROM</span> cohorts c
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(patient_id)
+)
+<span class="kw">SELECT</span> cohort_month,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id) <span class="kw">AS</span> cohort_size,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="kw">CASE WHEN</span> month_offset<span class="op">=</span> <span class="num">12</span>
+    <span class="kw">THEN</span> patient_id <span class="kw">END</span>) <span class="kw">AS</span> retained_12m,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="kw">CASE WHEN</span>
+    month_offset<span class="op">=</span> <span class="num">12</span> <span class="kw">THEN</span> patient_id <span class="kw">END</span>)
+    /<span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id),<span class="num">0</span>),<span class="num">1</span>)
+    <span class="kw">AS</span> retention_pct
+<span class="kw">FROM</span> activity
+<span class="kw">GROUP BY</span> cohort_month
+<span class="kw">ORDER BY</span> cohort_month;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Retention &lt;40% at 12 months</strong> = leaky funnel — investigate provider continuity and follow-up scheduling. Cohorts with sudden drops often correlate with <strong>provider departures or insurance changes</strong>. Value-based care target: &gt;70% retention.</div></div></div>
+<div class="card"><div class="card-label">PA-2 · SDOH Risk Composite Score</div><h3>Social Risk Score from Age + ED Visits + Visit Absence</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Social determinants drive up to 80% of health outcomes. This composite score surfaces patients likely to face housing, food, or transport barriers without requiring survey data.</div></div><div class="code"><span class="kw">WITH</span> freq <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total,
+    <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'ED'</span>) <span class="kw">AS</span> ed
+  <span class="kw">FROM</span> encounters
+  <span class="kw">WHERE</span> encounter_date &gt;=
+    <span class="fn">NOW</span>()<span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'1 year'</span>
+  <span class="kw">GROUP BY</span> patient_id
+)
+<span class="kw">SELECT</span> p.patient_id, p.zip_code,
+  <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) <span class="kw">AS</span> age,
+  <span class="fn">COALESCE</span>(f.ed,<span class="num">0</span>) <span class="kw">AS</span> ed_visits,
+  (<span class="kw">CASE WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))<span class="op">></span> <span class="num">70</span> <span class="kw">THEN</span> <span class="num">3</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)
+  <span class="op">+</span> (<span class="kw">CASE WHEN</span> <span class="fn">COALESCE</span>(f.ed,<span class="num">0</span>)<span class="op">></span> <span class="num">2</span> <span class="kw">THEN</span> <span class="num">4</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)
+  <span class="op">+</span> (<span class="kw">CASE WHEN</span> <span class="fn">COALESCE</span>(f.total,<span class="num">0</span>)<span class="op">=</span> <span class="num">0</span> <span class="kw">THEN</span> <span class="num">3</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)
+    <span class="kw">AS</span> sdoh_score
+<span class="kw">FROM</span> patients p
+<span class="kw">LEFT JOIN</span> freq f <span class="kw">USING</span>(patient_id)
+<span class="kw">ORDER BY</span> sdoh_score <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Score &ge;7</strong> = high SDOH risk → assign community health worker. <strong>ED-heavy + zero outpatient</strong> = classic social-barrier pattern — ER used as primary care. Enrich with area deprivation index for stronger signal.</div></div></div>
+<div class="card"><div class="card-label">PA-3 · Duplicate MPI Detection</div><h3>Likely Duplicate Patient Records — Same DOB + Sex</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Duplicate records cause fragmented care histories, billing errors, and dangerous medication blind spots. Even 1% dup rate in 100k patients = 1,000 safety risks.</div></div><div class="code"><span class="kw">SELECT</span>
+  a.patient_id <span class="kw">AS</span> id_a, b.patient_id <span class="kw">AS</span> id_b,
+  a.dob, a.sex,
+  a.zip_code <span class="kw">AS</span> zip_a, b.zip_code <span class="kw">AS</span> zip_b,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> a.dob<span class="op">=</span>b.dob <span class="kw">AND</span> a.sex<span class="op">=</span>b.sex
+      <span class="kw">AND</span> a.zip_code<span class="op">=</span>b.zip_code <span class="kw">THEN</span> <span class="st">'HIGH'</span>
+    <span class="kw">WHEN</span> a.dob<span class="op">=</span>b.dob <span class="kw">AND</span> a.sex<span class="op">=</span>b.sex <span class="kw">THEN</span> <span class="st">'MEDIUM'</span>
+    <span class="kw">ELSE</span> <span class="st">'LOW'</span>
+  <span class="kw">END AS</span> dup_confidence
+<span class="kw">FROM</span> patients a
+<span class="kw">JOIN</span> patients b
+  <span class="kw">ON</span> a.patient_id <span class="op"><</span> b.patient_id
+  <span class="kw">AND</span> a.dob <span class="op">=</span> b.dob
+  <span class="kw">AND</span> a.sex <span class="op">=</span> b.sex
+<span class="kw">ORDER BY</span> dup_confidence, a.dob;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>HIGH + same ZIP</strong> = near-certain duplicate → manual merge queue. MEDIUM = review name spelling. Large HIGH counts signal a broken <strong>patient registration workflow</strong>.</div></div></div>
+<div class="card"><div class="card-label">PA-4 · Panel Complexity Load</div><h3>Provider Panel Adjusted for Patient Age Complexity Weight</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Two providers may each carry 1,500 patients, but one may have disproportionately complex elderly patients. This builds a complexity-adjusted load metric revealing burnout risk.</div></div><div class="code"><span class="kw">WITH</span> cx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id,
+    e.facility_id <span class="kw">AS</span> provider_proxy,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))&gt;=<span class="num">75</span> <span class="kw">THEN</span> <span class="num">3</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))&gt;=<span class="num">65</span> <span class="kw">THEN</span> <span class="num">2</span>
+      <span class="kw">ELSE</span> <span class="num">1</span>
+    <span class="kw">END AS</span> w
+  <span class="kw">FROM</span> encounters e
+  <span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+  <span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'outpatient'</span>
+)
+<span class="kw">SELECT</span> provider_proxy,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id) <span class="kw">AS</span> panel_size,
+  <span class="fn">SUM</span>(w) <span class="kw">AS</span> total_complexity,
+  <span class="fn">ROUND</span>(<span class="fn">SUM</span>(w)::numeric
+    /<span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id),<span class="num">0</span>),<span class="num">2</span>) <span class="kw">AS</span> adj_load
+<span class="kw">FROM</span> cx
+<span class="kw">GROUP BY</span> provider_proxy
+<span class="kw">ORDER BY</span> adj_load <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>adj_load &gt;2.5</strong> = provider carrying primarily high-complexity elderly patients → consider panel capping. Large variance across providers signals inequitable distribution contributing to <strong>burnout and turnover</strong>.</div></div></div>
+<div class="card span2"><div class="card-label">PA-5 · Dropout Profile</div><h3>Multi-Factor Patient Disengagement Segment Analysis</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Reactive recall is expensive. This query builds a dropout profile identifying which demographic and behavioural combinations predict disengagement — enabling proactive intervention.</div></div><div class="code"><span class="kw">WITH</span> pv <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> p.patient_id, p.sex, p.race,
+    <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) <span class="kw">AS</span> age,
+    <span class="fn">COUNT</span>(e.encounter_id) <span class="kw">AS</span> total_visits,
+    <span class="fn">CURRENT_DATE</span><span class="op">-</span><span class="fn">MAX</span>(e.encounter_date) <span class="kw">AS</span> days_dormant
+  <span class="kw">FROM</span> patients p
+  <span class="kw">LEFT JOIN</span> encounters e <span class="kw">USING</span>(patient_id)
+  <span class="kw">GROUP BY</span> p.patient_id,p.sex,p.race,p.dob
+)
+<span class="kw">SELECT</span> sex, race,
+  <span class="kw">CASE</span> <span class="kw">WHEN</span> age&lt;<span class="num">30</span> <span class="kw">THEN</span> <span class="st">'18-29'</span>
+       <span class="kw">WHEN</span> age&lt;<span class="num">50</span> <span class="kw">THEN</span> <span class="st">'30-49'</span>
+       <span class="kw">ELSE</span> <span class="st">'50+'</span> <span class="kw">END AS</span> age_band,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> segment_size,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(days_dormant),<span class="num">0</span>) <span class="kw">AS</span> avg_days_dormant,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> days_dormant<span class="op">></span> <span class="num">365</span>) <span class="kw">AS</span> dormant_count,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> days_dormant<span class="op">></span> <span class="num">365</span>)
+    /<span class="fn">COUNT</span>(*),<span class="num">1</span>) <span class="kw">AS</span> dropout_pct
+<span class="kw">FROM</span> pv
+<span class="kw">GROUP BY</span> sex, race, age_band
+<span class="kw">ORDER BY</span> dropout_pct <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Dropout &gt;60%</strong> in any segment = systemic barrier. Young males 18-29 typically show highest dropout → target with <strong>telehealth and evening hours</strong>. High avg_visits but high dormancy = engaged patients who stopped → investigate care experience quality.</div></div></div>
+</div>
+</div>
+<div class="tbl-section theme-blue"><div class="tbl-section-header"><div class="icon">E</div><div class="meta"><div class="tbl-name">encounters</div><div class="tbl-desc">Visits, admissions, LOS, utilization, throughput, cost drivers</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — E1 through E5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">E-1 · 30-Day Readmissions</div><h3>Readmission Detection Using LEAD()</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">CMS penalises hospitals with high readmission rates. Each preventable readmission costs $15k–$25k. Identifying them drives targeted discharge planning and post-acute care coordination.</div></div><div class="code"><span class="kw">WITH</span> stays <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, encounter_id,
+    discharge_date,
+    <span class="fn">LEAD</span>(admit_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id
+      <span class="kw">ORDER BY</span> admit_date) <span class="kw">AS</span> next_admit
+  <span class="kw">FROM</span> encounters
+  <span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+)
+<span class="kw">SELECT</span> *,
+  next_admit<span class="op">-</span>discharge_date <span class="kw">AS</span> days_to_readmit
+<span class="kw">FROM</span> stays
+<span class="kw">WHERE</span> next_admit<span class="op">-</span>discharge_date <span class="op"><=</span> <span class="num">30</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Days 1–7</strong> = clinical failure (early discharge). <strong>Days 8–30</strong> = care coordination failure (no PCP follow-up). Rate &gt;15% for a DRG triggers CMS penalty threshold review.</div></div></div>
+<div class="card"><div class="card-label">E-2 · Monthly Volume Pivot</div><h3>Monthly Encounters by Type + Average LOS</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Monitors care setting mix and detects capacity anomalies. ED spike + outpatient dip = care access failure — patients defaulting to the ER when appointments are unavailable.</div></div><div class="code"><span class="kw">SELECT</span>
+  <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,encounter_date) <span class="kw">AS</span> month,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>) <span class="kw">AS</span> inpatient,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'ED'</span>) <span class="kw">AS</span> ed,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'outpatient'</span>) <span class="kw">AS</span> outpatient,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(discharge_date<span class="op">-</span>admit_date),<span class="num">1</span>) <span class="kw">AS</span> avg_los
+<span class="kw">FROM</span> encounters
+<span class="kw">GROUP BY</span> <span class="num">1</span> <span class="kw">ORDER BY</span> month;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>ED rising + outpatient flat</strong> = scheduling bottleneck. <strong>Inpatient spike + rising LOS</strong> = acuity surge or bed management issue. Use a 3-month rolling average to filter seasonal noise.</div></div></div>
+<div class="card"><div class="card-label">E-3 · LOS Percentiles</div><h3>Length-of-Stay P25/P50/P75 by Patient Age Group</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Mean LOS hides outlier stays that inflate costs. Median and P75 reveal the true typical experience. Geriatric patients often extend LOS dramatically, misaligning DRG reimbursement.</div></div><div class="code"><span class="kw">SELECT</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> <span class="fn">AGE</span>(admit_date,p.dob)&lt;<span class="st">'18 years'</span> <span class="kw">THEN</span> <span class="st">'pediatric'</span>
+    <span class="kw">WHEN</span> <span class="fn">AGE</span>(admit_date,p.dob)&lt;<span class="st">'65 years'</span> <span class="kw">THEN</span> <span class="st">'adult'</span>
+    <span class="kw">ELSE</span> <span class="st">'geriatric'</span>
+  <span class="kw">END AS</span> age_group,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> encounters,
+  <span class="fn">PERCENTILE_CONT</span>(<span class="num">0.5</span>) <span class="kw">WITHIN GROUP</span>(
+    <span class="kw">ORDER BY</span> discharge_date<span class="op">-</span>admit_date) <span class="kw">AS</span> median_los,
+  <span class="fn">PERCENTILE_CONT</span>(<span class="num">0.75</span>) <span class="kw">WITHIN GROUP</span>(
+    <span class="kw">ORDER BY</span> discharge_date<span class="op">-</span>admit_date) <span class="kw">AS</span> p75_los
+<span class="kw">FROM</span> encounters e
+<span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+<span class="kw">GROUP BY</span> age_group;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>P75 &gt;2&times; median</strong> = heavy right-tail — a few long stays are driving cost. Geriatric median &gt;5 days → <strong>social work + discharge planning review</strong>. Compare to CMS geometric mean LOS for your DRG mix.</div></div></div>
+<div class="card"><div class="card-label">E-4 · High ED Utilizers</div><h3>Patients with 4+ ED Visits in Rolling 12 Months</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Top 5% of ED users account for ~50% of visits. Identifying them enables care management enrolment, connection to primary care, and behavioural health resources.</div></div><div class="code"><span class="kw">SELECT</span> patient_id,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> ed_visits,
+  <span class="fn">MIN</span>(encounter_date) <span class="kw">AS</span> first_visit,
+  <span class="fn">MAX</span>(encounter_date) <span class="kw">AS</span> last_visit,
+  <span class="fn">MAX</span>(encounter_date)<span class="op">-</span><span class="fn">MIN</span>(encounter_date) <span class="kw">AS</span> span_days
+<span class="kw">FROM</span> encounters
+<span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'ED'</span>
+  <span class="kw">AND</span> encounter_date &gt;=
+    <span class="fn">CURRENT_DATE</span><span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'1 year'</span>
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">4</span>
+<span class="kw">ORDER BY</span> ed_visits <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>8+ visits/year</strong> = super-utiliser → intensive care management. Short span_days = <strong>substance use crisis episode</strong>. Long span_days + regular frequency = <strong>no primary care access</strong>.</div></div></div>
+<div class="card span2"><div class="card-label">E-5 · DRG LOS Outlier Flagging</div><h3>Avg LOS vs. Statistical Expected — Outlier DRGs</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">DRGs with avg LOS &gt;2 standard deviations above median lose money under fixed-rate reimbursement. Flagging them drives clinical pathway review and case management intervention.</div></div><div class="code"><span class="kw">WITH</span> s <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> drg_code,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cases,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(discharge_date<span class="op">-</span>admit_date),<span class="num">2</span>) <span class="kw">AS</span> avg_los,
+    <span class="fn">ROUND</span>(<span class="fn">STDDEV</span>(discharge_date<span class="op">-</span>admit_date),<span class="num">2</span>) <span class="kw">AS</span> sd_los,
+    <span class="fn">PERCENTILE_CONT</span>(<span class="num">0.5</span>) <span class="kw">WITHIN GROUP</span>(
+      <span class="kw">ORDER BY</span> discharge_date<span class="op">-</span>admit_date) <span class="kw">AS</span> med_los
+  <span class="kw">FROM</span> encounters
+  <span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span> <span class="kw">AND</span> drg_code <span class="kw">IS NOT NULL</span>
+  <span class="kw">GROUP BY</span> drg_code
+)
+<span class="kw">SELECT</span> *,
+  <span class="kw">CASE WHEN</span> avg_los <span class="op">></span> med_los<span class="op">+</span>(<span class="num">2</span><span class="op">*</span>sd_los)
+    <span class="kw">THEN</span> <span class="st">'outlier-high'</span> <span class="kw">ELSE</span> <span class="st">'normal'</span>
+  <span class="kw">END AS</span> los_flag
+<span class="kw">FROM</span> s <span class="kw">ORDER BY</span> avg_los <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>outlier-high DRGs with &gt;50 cases</strong> = priority for pathway redesign. Low-case-count outliers may reflect <strong>wrong DRG assignment</strong>. Compare to CMS national geometric mean LOS to quantify financial exposure.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — EA1 through EA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">EA-1 · Care Fragmentation Index</div><h3>Patients Seen at Multiple Facilities — Fragmented Care Detection</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Patients receiving care across unconnected facilities risk duplicate testing, drug interactions, and conflicting treatment plans — a leading cause of adverse events and waste.</div></div><div class="code"><span class="kw">SELECT</span> patient_id,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id) <span class="kw">AS</span> distinct_facilities,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_encounters,
+  <span class="fn">STRING_AGG</span>(<span class="kw">DISTINCT</span> facility_id::text,<span class="st">', '</span>) <span class="kw">AS</span> facilities_used,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)&gt;=<span class="num">4</span> <span class="kw">THEN</span> <span class="st">'high'</span>
+    <span class="kw">WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)<span class="op">=</span> <span class="num">2</span> <span class="kw">THEN</span> <span class="st">'moderate'</span>
+    <span class="kw">ELSE</span> <span class="st">'low'</span>
+  <span class="kw">END AS</span> fragmentation_tier
+<span class="kw">FROM</span> encounters
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)<span class="op">></span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> distinct_facilities <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>4+ facilities (high)</strong> → assign a care navigator immediately. Cross-reference with medications to flag <strong>polypharmacy risk</strong> from multiple prescribers — especially dangerous for oncology and cardiac patients.</div></div></div>
+<div class="card"><div class="card-label">EA-2 · Weekend Effect</div><h3>LOS and Readmission Rate — Weekday vs. Weekend Admissions</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">The "weekend effect" is well-documented — reduced staffing leads to worse outcomes. This query surfaces it quantitatively, driving staffing model changes and weekend protocol improvements.</div></div><div class="code"><span class="kw">WITH</span> adm <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> encounter_id, patient_id,
+    admit_date, discharge_date,
+    discharge_date<span class="op">-</span>admit_date <span class="kw">AS</span> los,
+    <span class="kw">CASE WHEN</span> <span class="fn">EXTRACT</span>(<span class="kw">DOW FROM</span> admit_date) <span class="kw">IN</span>(<span class="num">0</span>,<span class="num">6</span>)
+      <span class="kw">THEN</span> <span class="st">'weekend'</span> <span class="kw">ELSE</span> <span class="st">'weekday'</span> <span class="kw">END AS</span> adm_type
+  <span class="kw">FROM</span> encounters <span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+),
+rdm <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> a.encounter_id,
+    <span class="kw">CASE WHEN</span> b.admit_date<span class="op">-</span>a.discharge_date<span class="op"><=</span> <span class="num">30</span>
+      <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END AS</span> readmitted
+  <span class="kw">FROM</span> adm a <span class="kw">LEFT JOIN</span> adm b
+    <span class="kw">ON</span> a.patient_id<span class="op">=</span>b.patient_id
+    <span class="kw">AND</span> b.admit_date<span class="op">></span>a.discharge_date
+    <span class="kw">AND</span> b.admit_date<span class="op">-</span>a.discharge_date<span class="op"><=</span> <span class="num">30</span>
+)
+<span class="kw">SELECT</span> af.adm_type,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> admissions,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(af.los),<span class="num">2</span>) <span class="kw">AS</span> avg_los,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">AVG</span>(<span class="fn">COALESCE</span>(r.readmitted,<span class="num">0</span>)),<span class="num">1</span>) <span class="kw">AS</span> readmit_pct
+<span class="kw">FROM</span> adm af <span class="kw">LEFT JOIN</span> rdm r <span class="kw">USING</span>(encounter_id)
+<span class="kw">GROUP BY</span> af.adm_type;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Weekend readmit rate &gt;3pp higher</strong> than weekday = statistically significant weekend effect. LOS difference &gt;0.5 days = delayed discharge planning. Present to CMO: each extra LOS day costs $2k–$4k.</div></div></div>
+<div class="card"><div class="card-label">EA-3 · Avoidable Admissions</div><h3>AHRQ Ambulatory Care Sensitive Condition Inpatient Admissions</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">ACSC admissions (diabetes, COPD, HTN) should rarely require hospitalisation with good outpatient care. High ACSC rates expose primary care access failures with a clear financial ROI case for care management.</div></div><div class="code"><span class="kw">SELECT</span> d.icd10_code, d.dx_description,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.encounter_id) <span class="kw">AS</span> admissions,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.patient_id) <span class="kw">AS</span> unique_patients,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(e.discharge_date<span class="op">-</span>e.admit_date),<span class="num">1</span>) <span class="kw">AS</span> avg_los
+<span class="kw">FROM</span> encounters e
+<span class="kw">JOIN</span> diagnoses d
+  <span class="kw">ON</span> d.encounter_id<span class="op">=</span>e.encounter_id <span class="kw">AND</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+<span class="kw">WHERE</span> e.encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+  <span class="kw">AND</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">3</span>) <span class="kw">IN</span>(
+    <span class="st">'E11'</span>,<span class="cm">-- T2 Diabetes</span>
+    <span class="st">'J44'</span>,<span class="cm">-- COPD</span>
+    <span class="st">'I10'</span>,<span class="cm">-- Hypertension</span>
+    <span class="st">'J18'</span>,<span class="cm">-- Pneumonia</span>
+    <span class="st">'N18'</span> <span class="cm">-- CKD</span>
+  )
+<span class="kw">GROUP BY</span> d.icd10_code, d.dx_description
+<span class="kw">ORDER BY</span> admissions <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>COPD + diabetes dominating ACSC</strong> = disease management gap. Cost formula: admissions &times; avg_los &times; $2,500/day. Patients with 2+ ACSC admissions → enrol in intensive care management immediately.</div></div></div>
+<div class="card"><div class="card-label">EA-4 · ED Boarding Signal</div><h3>ED-to-Inpatient Conversion Rate — Throughput Bottleneck Proxy</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">ED boarding — patients waiting for an inpatient bed — is a major throughput and safety problem. High conversion rates reveal capacity bottlenecks that cascade into ambulance diversions.</div></div><div class="code"><span class="kw">WITH</span> sdip <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> ed.patient_id,
+    ed.encounter_id <span class="kw">AS</span> ed_enc,
+    ip.encounter_id <span class="kw">AS</span> ip_enc,
+    ed.encounter_date
+  <span class="kw">FROM</span> encounters ed
+  <span class="kw">JOIN</span> encounters ip
+    <span class="kw">ON</span>  ip.patient_id<span class="op">=</span>ed.patient_id
+    <span class="kw">AND</span> ip.encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+    <span class="kw">AND</span> ip.admit_date<span class="op">=</span>ed.encounter_date
+  <span class="kw">WHERE</span> ed.encounter_type<span class="op">=</span> <span class="st">'ED'</span>
+)
+<span class="kw">SELECT</span>
+  <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>,encounter_date) <span class="kw">AS</span> month,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ed_enc) <span class="kw">AS</span> ed_visits,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ip_enc) <span class="kw">AS</span> admitted,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ip_enc)
+    /<span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ed_enc),<span class="num">0</span>),<span class="num">1</span>) <span class="kw">AS</span> conversion_pct
+<span class="kw">FROM</span> sdip
+<span class="kw">GROUP BY</span> <span class="num">1</span> <span class="kw">ORDER BY</span> month;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Conversion &gt;25%</strong> → review bed management and inpatient discharge timing. <strong>Rising conversion without growing capacity</strong> = boarding crisis developing. Combine with time-of-day analysis to target peak boarding windows.</div></div></div>
+<div class="card span2"><div class="card-label">EA-5 · Cascade Readmission Chains</div><h3>Patients with 3+ Admissions Within 90 Days — Revolving Door</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Patients caught in multi-admission chains within 90 days represent catastrophic care failures and outsized cost — often invisible to standard 30-day readmission reports.</div></div><div class="code"><span class="kw">WITH</span> ip <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, encounter_id,
+    admit_date, discharge_date,
+    <span class="fn">LAG</span>(discharge_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id
+      <span class="kw">ORDER BY</span> admit_date) <span class="kw">AS</span> prev_discharge
+  <span class="kw">FROM</span> encounters
+  <span class="kw">WHERE</span> encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+),
+ch <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> admit_date<span class="op">-</span>prev_discharge<span class="op">></span> <span class="num">90</span>
+      <span class="kw">OR</span> prev_discharge <span class="kw">IS NULL</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)
+    <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> patient_id <span class="kw">ORDER BY</span> admit_date) <span class="kw">AS</span> chain_id
+  <span class="kw">FROM</span> ip
+)
+<span class="kw">SELECT</span> patient_id, chain_id,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> admissions_in_chain,
+  <span class="fn">MIN</span>(admit_date) <span class="kw">AS</span> chain_start,
+  <span class="fn">MAX</span>(discharge_date) <span class="kw">AS</span> chain_end,
+  <span class="fn">SUM</span>(discharge_date<span class="op">-</span>admit_date) <span class="kw">AS</span> total_ip_days
+<span class="kw">FROM</span> ch
+<span class="kw">GROUP BY</span> patient_id, chain_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">3</span>
+<span class="kw">ORDER BY</span> admissions_in_chain <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>5+ admissions in a 90-day chain</strong> = patient in crisis — uncontrolled chronic disease or complete lack of community support. Calculate total_ip_days &times; cost/day to present financial impact. These patients need <strong>multidisciplinary care conferences</strong>, not just discharge checklists.</div></div></div>
+</div>
+</div>
+<div class="tbl-section theme-amber"><div class="tbl-section-header"><div class="icon">D</div><div class="meta"><div class="tbl-name">diagnoses</div><div class="tbl-desc">ICD-10 codes, comorbidities, disease burden, coding quality, risk adjustment</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — D1 through D5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">D-1 · Diabetic Cohort</div><h3>Type 2 Diabetes Patients with Visit Frequency</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Diabetes is the costliest chronic condition in the US. Identifying all T2D patients, their first diagnosis, and visit frequency helps prioritise disease management enrolment and HEDIS reporting.</div></div><div class="code"><span class="kw">SELECT DISTINCT</span> e.patient_id,
+  <span class="fn">COUNT</span>(d.diagnosis_id) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> e.patient_id) <span class="kw">AS</span> total_enc,
+  <span class="fn">MIN</span>(e.encounter_date) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> e.patient_id) <span class="kw">AS</span> first_dx_date
+<span class="kw">FROM</span> diagnoses d
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> d.icd10_code <span class="kw">LIKE</span> <span class="st">'E11%'</span>
+<span class="kw">ORDER BY</span> total_enc <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>High encounters + recent first_dx</strong> = rapid progression. <strong>Early first_dx + low encounters</strong> = under-managed. Both patterns identify candidates for intensive diabetes management programs.</div></div></div>
+<div class="card"><div class="card-label">D-2 · Comorbidity Pairs</div><h3>Top 10 Co-Occurring ICD-10 Diagnosis Pairs</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Co-occurrence patterns drive care pathway design and specialist referral protocols. Unexpected pairings may reveal documentation opportunities or coding errors affecting risk-adjusted reimbursement.</div></div><div class="code"><span class="kw">SELECT</span>
+  a.icd10_code <span class="kw">AS</span> dx_a, b.icd10_code <span class="kw">AS</span> dx_b,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> a.encounter_id) <span class="kw">AS</span> co_occur
+<span class="kw">FROM</span> diagnoses a
+<span class="kw">JOIN</span> diagnoses b
+  <span class="kw">ON</span> a.encounter_id<span class="op">=</span>b.encounter_id
+  <span class="kw">AND</span> a.icd10_code<span class="op"><</span>b.icd10_code
+<span class="kw">GROUP BY</span> dx_a, dx_b
+<span class="kw">ORDER BY</span> co_occur <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>HTN + T2D + CKD triad</strong> = cardiometabolic cluster → justify combined specialty clinic. High Z-code + chronic disease co-occurrence = <strong>SDOH overlap</strong> in your population.</div></div></div>
+<div class="card"><div class="card-label">D-3 · Disease Burden Top-20</div><h3>Top Primary Diagnoses by Volume and Patient Reach</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Distinguishes high-frequency conditions affecting many patients (broad burden) vs. a narrow group of intensive users. Both require different intervention models and resource allocations.</div></div><div class="code"><span class="kw">SELECT</span> icd10_code, dx_description,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> encounter_count,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.patient_id) <span class="kw">AS</span> unique_patients,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>
+    /<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(),<span class="num">2</span>) <span class="kw">AS</span> pct
+<span class="kw">FROM</span> diagnoses d
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> dx_type<span class="op">=</span> <span class="st">'primary'</span>
+<span class="kw">GROUP BY</span> icd10_code, dx_description
+<span class="kw">ORDER BY</span> encounter_count <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>encounter_count / unique_patients &gt;3</strong> = small group driving outsized utilisation → high-intensity management candidates. Top dx pct &gt;15% = specialty-specific organisation.</div></div></div>
+<div class="card"><div class="card-label">D-4 · Chronic Condition Tiers</div><h3>Standard / Multi-Chronic / Complex Patient Stratification</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">CMS risk adjustment and value-based care contracts use condition count as a core complexity driver. Knowing how many patients fall in each tier calibrates care management staffing ratios.</div></div><div class="code"><span class="kw">WITH</span> cx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">3</span>)) <span class="kw">AS</span> cond_count
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">GROUP BY</span> e.patient_id
+)
+<span class="kw">SELECT</span> patient_id, cond_count,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> cond_count&gt;=<span class="num">5</span> <span class="kw">THEN</span> <span class="st">'complex'</span>
+    <span class="kw">WHEN</span> cond_count&gt;=<span class="num">3</span> <span class="kw">THEN</span> <span class="st">'multi-chronic'</span>
+    <span class="kw">ELSE</span> <span class="st">'standard'</span>
+  <span class="kw">END AS</span> risk_tier
+<span class="kw">FROM</span> cx <span class="kw">ORDER BY</span> cond_count <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text">"<strong>Complex" tier</strong> = 5–10% of patients but 40–60% of costs. Requires dedicated care managers (1:50 ratio vs. 1:200 for standard). Validate against RAF scores to confirm billing accuracy.</div></div></div>
+<div class="card span2"><div class="card-label">D-5 · ICD Chapter Year-over-Year</div><h3>Diagnoses by Chapter — YoY Volume Change Using LAG()</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Chapter-level trends reveal population health shifts — rising mental health (F-chapter) or infectious disease (A-chapter) signal emerging needs requiring proactive service line investment.</div></div><div class="code"><span class="kw">SELECT</span>
+  <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>) <span class="kw">AS</span> chapter,
+  <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> e.encounter_date) <span class="kw">AS</span> yr,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> dx_count,
+  <span class="fn">COUNT</span>(*)<span class="op">-</span><span class="fn">LAG</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>)
+    <span class="kw">ORDER BY</span> <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> e.encounter_date)
+  ) <span class="kw">AS</span> yoy_change
+<span class="kw">FROM</span> diagnoses d
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">GROUP BY</span> chapter, yr
+<span class="kw">ORDER BY</span> chapter, yr;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>F-chapter rising &gt;20% YoY</strong> = behavioural health capacity gap. Z-chapter growth = improved documentation, not worsening health. Sudden drops may indicate a <strong>coding behaviour change</strong>, not true improvement.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — DA1 through DA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">DA-1 · Undercoding / Revenue Leakage</div><h3>Inpatient Encounters with Too Few Diagnosis Codes</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Inpatient stays with only 1–3 diagnosis codes are almost certainly undercoded. Each missing secondary diagnosis can reduce DRG weight and cost thousands per encounter in lost reimbursement.</div></div><div class="code"><span class="kw">WITH</span> dc <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> encounter_id, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> dx_count
+  <span class="kw">FROM</span> diagnoses <span class="kw">GROUP BY</span> encounter_id
+)
+<span class="kw">SELECT</span> e.encounter_id, e.patient_id,
+  e.drg_code, dc.dx_count,
+  e.discharge_date<span class="op">-</span>e.admit_date <span class="kw">AS</span> los,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> dc.dx_count<span class="op">=</span> <span class="num">1</span> <span class="kw">THEN</span> <span class="st">'critical-undercode'</span>
+    <span class="kw">WHEN</span> dc.dx_count&lt;=<span class="num">3</span> <span class="kw">AND</span> e.encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+      <span class="kw">THEN</span> <span class="st">'likely-undercode'</span>
+    <span class="kw">ELSE</span> <span class="st">'adequate'</span>
+  <span class="kw">END AS</span> coding_flag
+<span class="kw">FROM</span> encounters e
+<span class="kw">JOIN</span> dc <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> e.encounter_type<span class="op">=</span> <span class="st">'inpatient'</span> <span class="kw">AND</span> dc.dx_count&lt;<span class="num">4</span>
+<span class="kw">ORDER BY</span> dc.dx_count, los <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Critical-undercode + LOS &gt;5 days</strong> = near-certain revenue miss → escalate to CDI immediately. Industry benchmark: inpatient encounters average 7–12 secondary diagnoses. Filter by sepsis and pneumonia DRGs for highest ROI.</div></div></div>
+<div class="card"><div class="card-label">DA-2 · Diagnosis Drift</div><h3>Primary Diagnosis Changing Completely Between Consecutive Visits</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Frequent primary diagnosis changes may indicate misdiagnosis, disease progression, or inconsistent coding — all of which distort quality metrics, risk scores, and care planning.</div></div><div class="code"><span class="kw">WITH</span> pdx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id, e.encounter_date,
+    d.icd10_code,
+    <span class="fn">LAG</span>(d.icd10_code) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> e.patient_id
+      <span class="kw">ORDER BY</span> e.encounter_date) <span class="kw">AS</span> prev_dx,
+    <span class="fn">LAG</span>(e.encounter_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> e.patient_id
+      <span class="kw">ORDER BY</span> e.encounter_date) <span class="kw">AS</span> prev_date
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+)
+<span class="kw">SELECT</span> patient_id, prev_date, encounter_date,
+  prev_dx <span class="kw">AS</span> old_dx, icd10_code <span class="kw">AS</span> new_dx,
+  encounter_date<span class="op">-</span>prev_date <span class="kw">AS</span> days_between,
+  <span class="fn">LEFT</span>(prev_dx,<span class="num">1</span>)<span class="op"><></span><span class="fn">LEFT</span>(icd10_code,<span class="num">1</span>) <span class="kw">AS</span> chapter_changed
+<span class="kw">FROM</span> pdx
+<span class="kw">WHERE</span> icd10_code<span class="op"><></span><span class="fn">COALESCE</span>(prev_dx,<span class="st">''</span>)
+<span class="kw">ORDER BY</span> patient_id, encounter_date;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>chapter_changed = TRUE within 30 days</strong> = red flag — a complete disease category shift in a month is clinically unusual. High rates within a <strong>specific provider</strong> signal coding inconsistency → CDI education target.</div></div></div>
+<div class="card"><div class="card-label">DA-3 · Sepsis Escalation Pattern</div><h3>Local Infection Followed by Sepsis Within 14 Days</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Sepsis kills 270,000 Americans annually. Patients with a localized infection code followed by sepsis code represent missed early intervention opportunities — invaluable for retrospective protocol review.</div></div><div class="code"><span class="kw">WITH</span> inf <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id, e.encounter_date,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">3</span>) <span class="kw">IN</span>(<span class="st">'A41'</span>,<span class="st">'A40'</span>) <span class="kw">THEN</span> <span class="st">'sepsis'</span>
+      <span class="kw">WHEN</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>) <span class="kw">IN</span>(<span class="st">'J'</span>,<span class="st">'N'</span>,<span class="st">'L'</span>) <span class="kw">THEN</span> <span class="st">'local-inf'</span>
+    <span class="kw">END AS</span> stage
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> dx_type<span class="op">=</span> <span class="st">'primary'</span>
+)
+<span class="kw">SELECT</span> a.patient_id,
+  a.encounter_date <span class="kw">AS</span> infection_date,
+  b.encounter_date <span class="kw">AS</span> sepsis_date,
+  b.encounter_date<span class="op">-</span>a.encounter_date <span class="kw">AS</span> days_to_sepsis
+<span class="kw">FROM</span> inf a <span class="kw">JOIN</span> inf b
+  <span class="kw">ON</span> a.patient_id<span class="op">=</span>b.patient_id
+  <span class="kw">AND</span> b.encounter_date<span class="op">></span>a.encounter_date
+  <span class="kw">AND</span> b.encounter_date<span class="op">-</span>a.encounter_date<span class="op"><=</span> <span class="num">14</span>
+<span class="kw">WHERE</span> a.stage<span class="op">=</span> <span class="st">'local-inf'</span> <span class="kw">AND</span> b.stage<span class="op">=</span> <span class="st">'sepsis'</span>
+<span class="kw">ORDER BY</span> days_to_sepsis;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>days_to_sepsis &le;3</strong> = missed same-admission escalation. <strong>4–7 days</strong> = outpatient treatment failure window — these patients should have been hospitalised earlier. Feed this pattern into your early warning algorithm and sepsis protocol review.</div></div></div>
+<div class="card"><div class="card-label">DA-4 · Mental Health Masking</div><h3>Mental Health Dx Appearing Only as Secondary — Undertreatment Risk</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Mental health conditions documented only as secondary codes are systematically underaddressed. Patients receive physical treatment but rarely mental health follow-up — worsening outcomes and costs.</div></div><div class="code"><span class="kw">SELECT</span> e.patient_id,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.encounter_id) <span class="kw">AS</span> total_enc,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="kw">CASE WHEN</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+    <span class="kw">AND</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>)<span class="op">=</span> <span class="st">'F'</span>
+    <span class="kw">THEN</span> e.encounter_id <span class="kw">END</span>) <span class="kw">AS</span> primary_mh,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="kw">CASE WHEN</span> d.dx_type<span class="op">=</span> <span class="st">'secondary'</span>
+    <span class="kw">AND</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>)<span class="op">=</span> <span class="st">'F'</span>
+    <span class="kw">THEN</span> e.encounter_id <span class="kw">END</span>) <span class="kw">AS</span> secondary_mh,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> <span class="kw">CASE WHEN</span> d.dx_type<span class="op">=</span> <span class="st">'secondary'</span>
+    <span class="kw">AND</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>)<span class="op">=</span> <span class="st">'F'</span>
+    <span class="kw">THEN</span> e.encounter_id <span class="kw">END</span>)<span class="op">*</span> <span class="num">100.0</span>
+    /<span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.encounter_id),<span class="num">0</span>),<span class="num">1</span>)
+    <span class="kw">AS</span> pct_secondary_mh
+<span class="kw">FROM</span> diagnoses d
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>)<span class="op">=</span> <span class="st">'F'</span>
+<span class="kw">GROUP BY</span> e.patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.encounter_id)<span class="op">></span> <span class="num">2</span>
+<span class="kw">ORDER BY</span> pct_secondary_mh <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>pct_secondary_mh = 100%</strong> across 3+ encounters = behavioural health systematically ignored. At the population level, if &gt;80% of F-codes appear only as secondary, the organisation has a <strong>behavioural health integration gap</strong>.</div></div></div>
+<div class="card span2"><div class="card-label">DA-5 · Age-Adjusted Prevalence</div><h3>Condition Prevalence vs. Age-Adjusted Expected Rate per Segment</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Raw condition counts are misleading in age-skewed populations. Adjusting for age reveals whether a condition is truly over- or under-represented — critical for equitable resource allocation.</div></div><div class="code"><span class="kw">WITH</span> b <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id, d.icd10_code,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))&lt;<span class="num">45</span> <span class="kw">THEN</span> <span class="st">'under-45'</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))&lt;<span class="num">65</span> <span class="kw">THEN</span> <span class="st">'45-64'</span>
+      <span class="kw">ELSE</span> <span class="st">'65+'</span>
+    <span class="kw">END AS</span> age_grp
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+  <span class="kw">WHERE</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+),
+pop <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> age_grp,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id) <span class="kw">AS</span> pop_size
+  <span class="kw">FROM</span> b <span class="kw">GROUP BY</span> age_grp
+)
+<span class="kw">SELECT</span> b.icd10_code, b.age_grp,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> b.patient_id) <span class="kw">AS</span> cases, p.pop_size,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> b.patient_id)/p.pop_size,<span class="num">2</span>)
+    <span class="kw">AS</span> age_adj_pct
+<span class="kw">FROM</span> b <span class="kw">JOIN</span> pop <span class="kw">USING</span>(age_grp)
+<span class="kw">GROUP BY</span> b.icd10_code, b.age_grp, p.pop_size
+<span class="kw">ORDER BY</span> b.icd10_code, age_adj_pct <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Hypertension &gt;15% in under-45</strong> vs. ~8% national = high-risk young population → early intervention. <strong>Diabetes &gt;30% in 65+</strong> vs. 20% national = inadequate upstream preventive care. Use age-adjusted rates for all quality metric reporting.</div></div></div>
+</div>
+</div>
+<div class="tbl-section theme-rose"><div class="tbl-section-header"><div class="icon">L</div><div class="meta"><div class="tbl-name">lab_results</div><div class="tbl-desc">LOINC codes, reference ranges, trend analysis, critical value management, care gaps</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — L1 through L5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">L-1 · A1C Cohort</div><h3>HbA1c &gt;9 — Peak, Min, and Test Frequency</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">A1C &gt;9 = severely uncontrolled diabetes. HEDIS quality measures and value-based contracts penalise high rates of poor glycaemic control. This query feeds quality reporting and care gap closure.</div></div><div class="code"><span class="kw">SELECT</span> patient_id,
+  <span class="fn">MAX</span>(result_value) <span class="kw">AS</span> peak_a1c,
+  <span class="fn">MIN</span>(result_value) <span class="kw">AS</span> min_a1c,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> tests_taken,
+  <span class="fn">MAX</span>(result_date) <span class="kw">AS</span> latest_test
+<span class="kw">FROM</span> lab_results
+<span class="kw">WHERE</span> loinc_code<span class="op">=</span> <span class="st">'4548-4'</span>
+  <span class="kw">AND</span> result_date &gt;=
+    <span class="fn">NOW</span>()<span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'1 year'</span>
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING</span> <span class="fn">MAX</span>(result_value)<span class="op">></span> <span class="num">9</span>
+<span class="kw">ORDER BY</span> peak_a1c <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Peak &gt;12 + only 1 test</strong> = severely uncontrolled and under-monitored → priority outreach. <strong>Min close to peak</strong> = no improvement despite treatment → consider endocrinology referral.</div></div></div>
+<div class="card"><div class="card-label">L-2 · Abnormal Rate by Test</div><h3>Abnormal Result Rate per LOINC Code</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Labs with abnormal rates far exceeding clinical expectations signal reference range miscalibration, population acuity mismatches, or equipment drift — all requiring different interventions.</div></div><div class="code"><span class="kw">SELECT</span> loinc_code, result_name,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total,
+  <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> result_value&lt;reference_low
+    <span class="kw">OR</span> result_value<span class="op">></span>reference_high
+    <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> abnormal,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">SUM</span>(<span class="kw">CASE WHEN</span>
+    result_value&lt;reference_low
+    <span class="kw">OR</span> result_value<span class="op">></span>reference_high
+    <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)/<span class="fn">COUNT</span>(*),<span class="num">1</span>) <span class="kw">AS</span> abnormal_pct
+<span class="kw">FROM</span> lab_results
+<span class="kw">WHERE</span> reference_low <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> loinc_code, result_name
+<span class="kw">ORDER BY</span> abnormal_pct <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Abnormal pct &gt;50% for potassium</strong> may indicate reference range loaded for a healthy population, not a CKD panel. <strong>Sudden jump in abnormal rate</strong> for a specific test = instrument calibration issue. Benchmark against published norms for your patient type.</div></div></div>
+<div class="card"><div class="card-label">L-3 · Result Delta Trend</div><h3>Previous vs. Current Lab Value per Patient</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Absolute lab values are less meaningful than rate of change. A creatinine rising 0.3 mg/dL per month signals acute kidney injury in progress — invisible without a delta calculation.</div></div><div class="code"><span class="kw">SELECT</span> patient_id, loinc_code,
+  result_date, result_value <span class="kw">AS</span> current_val,
+  <span class="fn">LAG</span>(result_value) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> patient_id, loinc_code
+    <span class="kw">ORDER BY</span> result_date) <span class="kw">AS</span> prior_val,
+  result_value<span class="op">-</span><span class="fn">LAG</span>(result_value) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> patient_id, loinc_code
+    <span class="kw">ORDER BY</span> result_date) <span class="kw">AS</span> delta
+<span class="kw">FROM</span> lab_results
+<span class="kw">ORDER BY</span> patient_id, loinc_code, result_date;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Positive delta on creatinine or BUN</strong> = kidney function declining. <strong>Negative delta on hemoglobin</strong> = anemia worsening. Filter WHERE ABS(delta) &gt; clinically significant threshold per LOINC to generate automated alerts.</div></div></div>
+<div class="card"><div class="card-label">L-4 · Critical Values</div><h3>Results &gt;2&times; Range Width Outside Reference — Critical Alert Flag</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Critical lab values require immediate physician notification under Joint Commission standards. Unaddressed critical values are a leading cause of adverse events and malpractice liability.</div></div><div class="code"><span class="kw">SELECT</span> patient_id, loinc_code,
+  result_name, result_value,
+  reference_low, reference_high,
+  result_date,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> result_value &lt;
+      reference_low<span class="op">-</span>(<span class="num">2</span><span class="op">*</span>(reference_high<span class="op">-</span>reference_low))
+      <span class="kw">THEN</span> <span class="st">'critically-low'</span>
+    <span class="kw">WHEN</span> result_value <span class="op">></span>
+      reference_high<span class="op">+</span>(<span class="num">2</span><span class="op">*</span>(reference_high<span class="op">-</span>reference_low))
+      <span class="kw">THEN</span> <span class="st">'critically-high'</span>
+  <span class="kw">END AS</span> alert_level
+<span class="kw">FROM</span> lab_results
+<span class="kw">WHERE</span> reference_low <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> (result_value &lt; reference_low
+    <span class="op">-</span>(<span class="num">2</span><span class="op">*</span>(reference_high<span class="op">-</span>reference_low))
+  <span class="kw">OR</span> result_value <span class="op">></span> reference_high
+    <span class="op">+</span>(<span class="num">2</span><span class="op">*</span>(reference_high<span class="op">-</span>reference_low)))
+<span class="kw">ORDER BY</span> result_date <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Critically-high potassium (&gt;6.5)</strong> = cardiac arrest risk → immediate clinical alert. Critically-low sodium (&lt;120) = seizure risk. Unacknowledged criticals &gt;4 hours = <strong>documentation and malpractice liability</strong>.</div></div></div>
+<div class="card span2"><div class="card-label">L-5 · Overdue Annual Labs</div><h3>Patients Overdue for Annual Panel — A1C, Cholesterol, eGFR</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Annual lab panel completion is a core HEDIS measure affecting star ratings and value-based reimbursement. Each overdue patient = a quality measure miss and a care gap with potential liability.</div></div><div class="code"><span class="kw">WITH</span> ll <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, loinc_code, result_name,
+    <span class="fn">MAX</span>(result_date) <span class="kw">AS</span> last_date,
+    <span class="fn">CURRENT_DATE</span><span class="op">-</span><span class="fn">MAX</span>(result_date)::date <span class="kw">AS</span> days_since
+  <span class="kw">FROM</span> lab_results
+  <span class="kw">GROUP BY</span> patient_id, loinc_code, result_name
+)
+<span class="kw">SELECT</span> ll.patient_id, p.dob, p.sex,
+  ll.loinc_code, ll.result_name,
+  ll.last_date, ll.days_since,
+  <span class="fn">ROUND</span>(ll.days_since/<span class="num">30.0</span>,<span class="num">1</span>) <span class="kw">AS</span> months_overdue
+<span class="kw">FROM</span> ll <span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span> ll.days_since <span class="op">></span> <span class="num">365</span>
+  <span class="kw">AND</span> ll.loinc_code <span class="kw">IN</span>(
+    <span class="st">'4548-4'</span>,<span class="cm">-- HbA1c</span>
+    <span class="st">'2093-3'</span>,<span class="cm">-- Cholesterol</span>
+    <span class="st">'33914-3'</span> <span class="cm">-- eGFR</span>
+  )
+<span class="kw">ORDER BY</span> ll.days_since <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>months_overdue &gt;18</strong> = severe care gap → priority outreach. Sort by age DESC (oldest + longest gap = most vulnerable). Each closed gap improves your HEDIS Comprehensive Diabetes Care score directly.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — LA1 through LA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">LA-1 · Lab-to-Action Latency</div><h3>Time from Abnormal Result to Next Clinical Encounter</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">An abnormal result with no follow-up visit is a closed-loop failure. Measuring the latency reveals where notification and follow-up protocols are breaking down — by test type and provider.</div></div><div class="code"><span class="kw">WITH</span> abn <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, loinc_code,
+    result_name, result_date::date <span class="kw">AS</span> lab_date
+  <span class="kw">FROM</span> lab_results
+  <span class="kw">WHERE</span> reference_low <span class="kw">IS NOT NULL</span>
+    <span class="kw">AND</span> (result_value&lt;reference_low
+       <span class="kw">OR</span> result_value<span class="op">></span>reference_high)
+),
+nv <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> a.patient_id, a.loinc_code, a.lab_date,
+    <span class="fn">MIN</span>(e.encounter_date) <span class="kw">AS</span> next_enc
+  <span class="kw">FROM</span> abn a <span class="kw">JOIN</span> encounters e
+    <span class="kw">ON</span> e.patient_id<span class="op">=</span>a.patient_id
+    <span class="kw">AND</span> e.encounter_date<span class="op">></span>a.lab_date
+  <span class="kw">GROUP BY</span> a.patient_id, a.loinc_code, a.lab_date
+)
+<span class="kw">SELECT</span> patient_id, loinc_code,
+  lab_date, next_enc,
+  next_enc<span class="op">-</span>lab_date <span class="kw">AS</span> days_to_followup,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> next_enc<span class="op">-</span>lab_date&lt;=<span class="num">7</span>  <span class="kw">THEN</span> <span class="st">'timely'</span>
+    <span class="kw">WHEN</span> next_enc<span class="op">-</span>lab_date&lt;=<span class="num">30</span> <span class="kw">THEN</span> <span class="st">'delayed'</span>
+    <span class="kw">ELSE</span> <span class="st">'critically-delayed'</span>
+  <span class="kw">END AS</span> response_tier
+<span class="kw">FROM</span> nv <span class="kw">ORDER BY</span> days_to_followup <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Critically-delayed (&gt;30 days) for abnormal creatinine or potassium</strong> = patient safety event. Aggregate by loinc_code to find which tests have worst follow-up rates → redesign notification workflow. Industry standard: &lt;7 days for STAT abnormals.</div></div></div>
+<div class="card"><div class="card-label">LA-2 · eGFR Decline Trajectory</div><h3>Rate of eGFR Decline per Year — CKD Progression Profiling</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">CKD progression is largely preventable with timely intervention. Patients losing &gt;5 mL/min/year are progressing rapidly toward ESRD — identifying them 2–3 years early enables cost-effective intervention.</div></div><div class="code"><span class="kw">WITH</span> eg <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, result_date, result_value,
+    <span class="fn">FIRST_VALUE</span>(result_value) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id <span class="kw">ORDER BY</span> result_date) <span class="kw">AS</span> baseline,
+    <span class="fn">LAST_VALUE</span>(result_value) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id <span class="kw">ORDER BY</span> result_date
+      <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</span>) <span class="kw">AS</span> latest,
+    <span class="fn">MAX</span>(result_date) <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> patient_id)
+      <span class="op">-</span><span class="fn">MIN</span>(result_date) <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> patient_id) <span class="kw">AS</span> obs_days
+  <span class="kw">FROM</span> lab_results <span class="kw">WHERE</span> loinc_code<span class="op">=</span> <span class="st">'33914-3'</span>
+)
+<span class="kw">SELECT DISTINCT</span> patient_id,
+  baseline, latest, baseline<span class="op">-</span>latest <span class="kw">AS</span> total_decline,
+  <span class="fn">ROUND</span>((baseline<span class="op">-</span>latest)<span class="op">*</span><span class="num">365.0</span>/<span class="fn">NULLIF</span>(obs_days,<span class="num">0</span>),<span class="num">2</span>)
+    <span class="kw">AS</span> decline_per_yr,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> (baseline<span class="op">-</span>latest)<span class="op">*</span><span class="num">365.0</span>/<span class="fn">NULLIF</span>(obs_days,<span class="num">0</span>)<span class="op">></span> <span class="num">5</span> <span class="kw">THEN</span> <span class="st">'rapid-progressor'</span>
+    <span class="kw">WHEN</span> (baseline<span class="op">-</span>latest)<span class="op">*</span><span class="num">365.0</span>/<span class="fn">NULLIF</span>(obs_days,<span class="num">0</span>)<span class="op">></span> <span class="num">2</span> <span class="kw">THEN</span> <span class="st">'moderate-decline'</span>
+    <span class="kw">ELSE</span> <span class="st">'stable'</span>
+  <span class="kw">END AS</span> ckd_trajectory
+<span class="kw">FROM</span> eg <span class="kw">WHERE</span> obs_days<span class="op">></span> <span class="num">90</span>
+<span class="kw">ORDER BY</span> decline_per_yr <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Rapid-progressors with baseline eGFR 30–59</strong> → enrol in CKD clinic to delay dialysis 2–5 years. Cost of dialysis: ~$90k/year. Decline &gt;10/year → nephrology referral within 30 days. Stable patients need only annual monitoring, <strong>freeing care manager capacity</strong>.</div></div></div>
+<div class="card"><div class="card-label">LA-3 · Lab-Medication Interaction Signal</div><h3>Abnormal Labs Co-occurring with High-Risk Drug Classes</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Elevated creatinine on ACE inhibitors, or low potassium on diuretics, may represent drug-induced lab abnormalities — preventing misdiagnosis, unnecessary testing, and dangerous under-reaction.</div></div><div class="code"><span class="kw">SELECT</span> lr.patient_id, lr.loinc_code,
+  lr.result_name, lr.result_value,
+  lr.result_date::date <span class="kw">AS</span> lab_date,
+  m.drug_name, m.start_date,
+  <span class="fn">COALESCE</span>(m.end_date,<span class="fn">CURRENT_DATE</span>) <span class="kw">AS</span> med_end,
+  (lr.result_date::date <span class="kw">BETWEEN</span> m.start_date
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(m.end_date,<span class="fn">CURRENT_DATE</span>)) <span class="kw">AS</span> on_med_at_lab
+<span class="kw">FROM</span> lab_results lr
+<span class="kw">JOIN</span> medications m <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span>
+  (lr.result_value&lt;lr.reference_low
+   <span class="kw">OR</span> lr.result_value<span class="op">></span>lr.reference_high)
+  <span class="kw">AND</span> lr.reference_low <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> m.drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+    <span class="st">'%furosemide%'</span>,<span class="st">'%lisinopril%'</span>,
+    <span class="st">'%metformin%'</span>,<span class="st">'%warfarin%'</span>
+  ])
+<span class="kw">ORDER BY</span> lr.patient_id, lr.result_date;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>High potassium + lisinopril</strong> = hyperkalemia → dose reduction. <strong>Low potassium + furosemide</strong> = expected side effect requiring supplementation. <strong>Elevated creatinine + metformin</strong> = lactic acidosis risk → hold metformin. Filter on_med_at_lab = TRUE to isolate drug-attributable results.</div></div></div>
+<div class="card"><div class="card-label">LA-4 · Screening Gap Matrix</div><h3>Which Patients Are Missing Which Screening Labs Simultaneously</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">A single overdue-labs query misses the matrix view: a patient missing A1C + eGFR + lipids is a triple care gap. This enables closing multiple gaps in a single visit — maximising efficiency.</div></div><div class="code"><span class="kw">WITH</span> rl <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, loinc_code,
+    <span class="fn">MAX</span>(result_date) <span class="kw">AS</span> last_date
+  <span class="kw">FROM</span> lab_results
+  <span class="kw">WHERE</span> loinc_code <span class="kw">IN</span>(<span class="st">'4548-4'</span>,<span class="st">'2093-3'</span>,<span class="st">'33914-3'</span>)
+  <span class="kw">GROUP BY</span> patient_id, loinc_code
+)
+<span class="kw">SELECT</span> p.patient_id,
+  <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> loinc_code<span class="op">=</span> <span class="st">'4548-4'</span>
+    <span class="kw">AND</span> last_date&gt;=<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+    <span class="kw">THEN</span> <span class="st">'&#10003;'</span> <span class="kw">ELSE</span> <span class="st">'&#10007;'</span> <span class="kw">END</span>) <span class="kw">AS</span> a1c,
+  <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> loinc_code<span class="op">=</span> <span class="st">'2093-3'</span>
+    <span class="kw">AND</span> last_date&gt;=<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+    <span class="kw">THEN</span> <span class="st">'&#10003;'</span> <span class="kw">ELSE</span> <span class="st">'&#10007;'</span> <span class="kw">END</span>) <span class="kw">AS</span> cholesterol,
+  <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> loinc_code<span class="op">=</span> <span class="st">'33914-3'</span>
+    <span class="kw">AND</span> last_date&gt;=<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+    <span class="kw">THEN</span> <span class="st">'&#10003;'</span> <span class="kw">ELSE</span> <span class="st">'&#10007;'</span> <span class="kw">END</span>) <span class="kw">AS</span> egfr,
+  <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> last_date&lt;<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+    <span class="kw">OR</span> last_date <span class="kw">IS NULL</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>) <span class="kw">AS</span> gaps_count
+<span class="kw">FROM</span> patients p <span class="kw">LEFT JOIN</span> rl <span class="kw">USING</span>(patient_id)
+<span class="kw">GROUP BY</span> p.patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> last_date&lt;<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+  <span class="kw">OR</span> last_date <span class="kw">IS NULL</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>)<span class="op">></span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> gaps_count <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>gaps_count = 3 (all &#10007;)</strong> = patient completely disconnected → highest priority outreach. The matrix view lets care teams schedule <strong>one visit to close multiple gaps simultaneously</strong> — reducing access burden and improving HEDIS efficiency.</div></div></div>
+<div class="card span2"><div class="card-label">LA-5 · Lab Velocity Alert</div><h3>Labs Worsening &gt;20% Over Last 3 Results — Early Warning</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Static thresholds miss patients trending toward crisis. A patient whose eGFR drops 55→44→35 is in rapid decline even if no single value triggers a point alert. Velocity detection catches these weeks earlier.</div></div><div class="code"><span class="kw">WITH</span> win <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, loinc_code, result_name,
+    result_value, result_date,
+    <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id, loinc_code
+      <span class="kw">ORDER BY</span> result_date <span class="kw">DESC</span>) <span class="kw">AS</span> rn
+  <span class="kw">FROM</span> lab_results <span class="kw">WHERE</span> result_value<span class="op">></span> <span class="num">0</span>
+),
+v <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, loinc_code, result_name,
+    <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> rn<span class="op">=</span> <span class="num">1</span> <span class="kw">THEN</span> result_value <span class="kw">END</span>) <span class="kw">AS</span> latest,
+    <span class="fn">MAX</span>(<span class="kw">CASE WHEN</span> rn<span class="op">=</span> <span class="num">3</span> <span class="kw">THEN</span> result_value <span class="kw">END</span>) <span class="kw">AS</span> oldest
+  <span class="kw">FROM</span> win <span class="kw">WHERE</span> rn&lt;=<span class="num">3</span>
+  <span class="kw">GROUP BY</span> patient_id, loinc_code, result_name
+)
+<span class="kw">SELECT</span> patient_id, loinc_code, result_name,
+  oldest, latest,
+  <span class="fn">ROUND</span>((latest<span class="op">-</span>oldest)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">NULLIF</span>(oldest,<span class="num">0</span>),<span class="num">1</span>) <span class="kw">AS</span> pct_change,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> (latest<span class="op">-</span>oldest)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">NULLIF</span>(oldest,<span class="num">0</span>)&lt;<span class="op">-</span><span class="num">20</span> <span class="kw">THEN</span> <span class="st">'rapid-decline'</span>
+    <span class="kw">WHEN</span> (latest<span class="op">-</span>oldest)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">NULLIF</span>(oldest,<span class="num">0</span>)<span class="op">></span> <span class="num">20</span> <span class="kw">THEN</span> <span class="st">'rapid-rise'</span>
+    <span class="kw">ELSE</span> <span class="st">'stable'</span>
+  <span class="kw">END AS</span> velocity_flag
+<span class="kw">FROM</span> v
+<span class="kw">WHERE</span> oldest <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> <span class="fn">ABS</span>((latest<span class="op">-</span>oldest)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">NULLIF</span>(oldest,<span class="num">0</span>))<span class="op">></span> <span class="num">20</span>
+<span class="kw">ORDER BY</span> <span class="fn">ABS</span>((latest<span class="op">-</span>oldest)<span class="op">*</span><span class="num">100.0</span>/<span class="fn">NULLIF</span>(oldest,<span class="num">0</span>)) <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>eGFR rapid-decline &gt;20%</strong> over 3 results = nephrology referral within 2 weeks. <strong>Hemoglobin rapid-decline</strong> = active bleed or hemolysis until proven otherwise. <strong>Rapid-rise in creatinine/liver enzymes</strong> may signal drug toxicity. Run nightly as a scheduled population-level safety scan.</div></div></div>
+</div>
+</div>
+<div class="tbl-section theme-violet"><div class="tbl-section-header"><div class="icon">Pr</div><div class="meta"><div class="tbl-name">procedures</div><div class="tbl-desc">CPT codes, provider patterns, surgical volume, billing integrity, access timing</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — PR1 through PR5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">PR-1 · CPT Volume</div><h3>Top CPT Codes by Total Volume and Unique Patient Reach</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Identifies the service lines generating the most activity. High volume / low unique patients = repeat procedures on a small cohort. The inverse = broad population service. Both inform strategy differently.</div></div><div class="code"><span class="kw">SELECT</span> cpt_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_performed,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.patient_id) <span class="kw">AS</span> unique_patients,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)::numeric
+    /<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.patient_id),<span class="num">2</span>) <span class="kw">AS</span> avg_per_patient
+<span class="kw">FROM</span> procedures pr
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">GROUP BY</span> cpt_code
+<span class="kw">ORDER BY</span> total_performed <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>avg_per_patient &gt;3</strong> = concentrated utilisation → check clinical necessity. Top 5 CPTs &gt;50% of volume = strong service line dependency. Use for payer contract renegotiation when these codes are bundled.</div></div></div>
+<div class="card"><div class="card-label">PR-2 · Provider Ranking</div><h3>Provider Volume Ranked Within Each CPT Code</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Reveals outlier providers performing disproportionate volumes of specific procedures — either high-performing specialists or potential overutilisation requiring compliance investigation.</div></div><div class="code"><span class="kw">SELECT</span> provider_id, cpt_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> procedures,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> cpt_code
+    <span class="kw">ORDER BY</span> <span class="fn">COUNT</span>(*) <span class="kw">DESC</span>) <span class="kw">AS</span> rank_in_cpt,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>
+    /<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+        <span class="kw">PARTITION BY</span> cpt_code),<span class="num">1</span>) <span class="kw">AS</span> pct_of_cpt
+<span class="kw">FROM</span> procedures
+<span class="kw">GROUP BY</span> provider_id, cpt_code
+<span class="kw">ORDER BY</span> cpt_code, rank_in_cpt;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>One provider &gt;60% of a CPT</strong> = single point of failure for that service line. <strong>pct &gt;80% + high total</strong> = potential compliance flag. Benchmark against national Physician Compare data for that specialty.</div></div></div>
+<div class="card"><div class="card-label">PR-3 · Same-Day Multiples</div><h3>Multiple Procedures Billed on the Same Encounter Date</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Multiple same-day procedures can indicate legitimate surgical complexity, bundling errors, or unbundling fraud. The aggregated CPT list enables rapid billing compliance review.</div></div><div class="code"><span class="kw">SELECT</span> encounter_id, procedure_date,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> proc_count,
+  <span class="fn">STRING_AGG</span>(cpt_code, <span class="st">', '</span>
+    <span class="kw">ORDER BY</span> cpt_code) <span class="kw">AS</span> cpt_codes
+<span class="kw">FROM</span> procedures
+<span class="kw">GROUP BY</span> encounter_id, procedure_date
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*)<span class="op">></span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> proc_count <span class="kw">DESC</span>,
+  procedure_date <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>proc_count &gt;5 on a single encounter</strong> = complex surgical case (normal) or unbundling (review). Cross-reference cpt_codes against AMA bundling edits and the CMS National Correct Coding Initiative (NCCI) edits table.</div></div></div>
+<div class="card"><div class="card-label">PR-4 · Repeat Procedures</div><h3>Same CPT Code 3+ Times per Patient in 12 Months</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Procedures repeated unusually often may reflect treatment failure, inadequate care planning, or inappropriate utilisation. Each pattern requires a different clinical and administrative response.</div></div><div class="code"><span class="kw">SELECT</span> e.patient_id, pr.cpt_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> repeat_count,
+  <span class="fn">MIN</span>(pr.procedure_date) <span class="kw">AS</span> first_date,
+  <span class="fn">MAX</span>(pr.procedure_date) <span class="kw">AS</span> last_date
+<span class="kw">FROM</span> procedures pr
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> pr.procedure_date &gt;=
+  <span class="fn">NOW</span>()<span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'1 year'</span>
+<span class="kw">GROUP BY</span> e.patient_id, pr.cpt_code
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*)<span class="op">></span> <span class="num">2</span>
+<span class="kw">ORDER BY</span> repeat_count <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Same wound debridement CPT &gt;6&times; in a year</strong> = wound care failure → escalate to vascular surgery. <strong>Repeat imaging CPT</strong> = duplicate ordering or inadequate prior auth management. Filter to CPTs &gt;$500 each for highest financial impact.</div></div></div>
+<div class="card span2"><div class="card-label">PR-5 · CPT–Dx Alignment</div><h3>CPT Code vs. Primary Diagnosis — Most Common Pairings</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Procedures billed without a supporting primary diagnosis are a top cause of claim denials. Understanding expected CPT-ICD pairings allows proactive denial prevention and coder education.</div></div><div class="code"><span class="kw">SELECT</span> pr.cpt_code,
+  d.icd10_code <span class="kw">AS</span> primary_dx,
+  d.dx_description,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> occurrences,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*)<span class="op">*</span><span class="num">100.0</span>
+    /<span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+        <span class="kw">PARTITION BY</span> pr.cpt_code),<span class="num">1</span>) <span class="kw">AS</span> pct_within_cpt,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> pr.cpt_code
+    <span class="kw">ORDER BY</span> <span class="fn">COUNT</span>(*) <span class="kw">DESC</span>) <span class="kw">AS</span> dx_rank
+<span class="kw">FROM</span> procedures pr
+<span class="kw">JOIN</span> diagnoses d
+  <span class="kw">ON</span> d.encounter_id<span class="op">=</span>pr.encounter_id
+  <span class="kw">AND</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+<span class="kw">GROUP BY</span> pr.cpt_code,
+  d.icd10_code, d.dx_description
+<span class="kw">ORDER BY</span> pr.cpt_code, dx_rank;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Rank 1 dx &gt;70% of a CPT</strong> = high consistency — good for medical necessity templates. <strong>Long tail of rare diagnoses</strong> for a CPT = potential upcoding or miscoding. Cross-reference with payer LCD to catch pre-denial issues.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — PRA1 through PRA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">PRA-1 · Ghost Procedures</div><h3>Procedures Billed with No Valid Encounter or Outside Admission Window</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">"Ghost procedures" — CPT codes with no matching encounter or outside the admission window — are a top compliance audit trigger, indicating ETL pipeline failure or fraudulent claims submission.</div></div><div class="code"><span class="kw">SELECT</span> pr.procedure_id, pr.cpt_code,
+  pr.procedure_date, pr.provider_id,
+  e.encounter_id, e.encounter_type,
+  <span class="kw">CASE WHEN</span> e.encounter_id <span class="kw">IS NULL</span>
+    <span class="kw">THEN</span> <span class="st">'NO-ENCOUNTER'</span>
+    <span class="kw">WHEN</span> pr.procedure_date &lt; e.admit_date
+      <span class="kw">OR</span> pr.procedure_date <span class="op">></span> e.discharge_date
+    <span class="kw">THEN</span> <span class="st">'DATE-MISMATCH'</span>
+    <span class="kw">ELSE</span> <span class="st">'valid'</span>
+  <span class="kw">END AS</span> integrity_flag
+<span class="kw">FROM</span> procedures pr
+<span class="kw">LEFT JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> e.encounter_id <span class="kw">IS NULL</span>
+  <span class="kw">OR</span> pr.procedure_date &lt; e.admit_date
+  <span class="kw">OR</span> pr.procedure_date <span class="op">></span> e.discharge_date
+<span class="kw">ORDER BY</span> integrity_flag,
+  pr.procedure_date <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>NO-ENCOUNTER records</strong> = unbillable + immediate compliance review. <strong>DATE-MISMATCH</strong> = documentation timing error — must be corrected before claim submission. Run weekly as a <strong>pre-billing scrub</strong> to prevent payer rejections.</div></div></div>
+<div class="card"><div class="card-label">PRA-2 · Procedure Outcome Quality</div><h3>CPT Code vs. 30-Day Readmission Rate — Surgical Quality Scorecard</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">High readmission rates following specific procedures signal complication risks, inadequate post-operative care, or patient selection issues. This turns procedure data into a surgical quality scorecard.</div></div><div class="code"><span class="kw">WITH</span> pe <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> pr.cpt_code, e.patient_id,
+    e.encounter_id, e.discharge_date
+  <span class="kw">FROM</span> procedures pr
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> e.encounter_type<span class="op">=</span> <span class="st">'inpatient'</span>
+),
+rdm <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> pe.cpt_code, pe.encounter_id,
+    <span class="fn">MIN</span>(e2.admit_date) <span class="kw">AS</span> readmit_date
+  <span class="kw">FROM</span> pe <span class="kw">JOIN</span> encounters e2
+    <span class="kw">ON</span> pe.patient_id<span class="op">=</span>e2.patient_id
+    <span class="kw">AND</span> e2.admit_date<span class="op">></span>pe.discharge_date
+    <span class="kw">AND</span> e2.admit_date<span class="op">-</span>pe.discharge_date<span class="op"><=</span> <span class="num">30</span>
+  <span class="kw">GROUP BY</span> pe.cpt_code, pe.encounter_id
+)
+<span class="kw">SELECT</span> pe.cpt_code,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> pe.encounter_id) <span class="kw">AS</span> cases,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> r.encounter_id) <span class="kw">AS</span> readmits,
+  <span class="fn">ROUND</span>(<span class="num">100.0</span><span class="op">*</span><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> r.encounter_id)
+    /<span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> pe.encounter_id),<span class="num">0</span>),<span class="num">1</span>)
+    <span class="kw">AS</span> readmit_rate_pct
+<span class="kw">FROM</span> pe <span class="kw">LEFT JOIN</span> rdm r
+  <span class="kw">USING</span>(cpt_code, encounter_id)
+<span class="kw">GROUP BY</span> pe.cpt_code
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> pe.encounter_id)&gt;=<span class="num">10</span>
+<span class="kw">ORDER BY</span> readmit_rate_pct <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Readmit rate &gt;20%</strong> for a surgical CPT with &gt;50 cases = significant quality signal → initiate surgical outcomes review. Compare against STS or NSQIP benchmarks. High rates also directly reduce bundled payment reimbursement.</div></div></div>
+<div class="card"><div class="card-label">PRA-3 · OR Volume Seasonality</div><h3>Procedure Volume by Day of Week and Month — Scheduling Optimisation</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">OR utilisation is the highest-cost resource in a hospital. Identifying underutilised time blocks and peak demand periods allows scheduling optimisation that can recover millions in lost capacity annually.</div></div><div class="code"><span class="kw">SELECT</span>
+  <span class="fn">TO_CHAR</span>(procedure_date,<span class="st">'Day'</span>) <span class="kw">AS</span> day_of_week,
+  <span class="fn">EXTRACT</span>(<span class="kw">DOW FROM</span> procedure_date) <span class="kw">AS</span> dow_num,
+  <span class="fn">EXTRACT</span>(<span class="kw">MONTH FROM</span> procedure_date) <span class="kw">AS</span> month_num,
+  cpt_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> proc_count,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> provider_id) <span class="kw">AS</span> providers_active,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> cpt_code),<span class="num">1</span>) <span class="kw">AS</span> avg_daily_vol
+<span class="kw">FROM</span> procedures
+<span class="kw">GROUP BY</span> day_of_week, dow_num,
+  month_num, cpt_code
+<span class="kw">ORDER BY</span> cpt_code, dow_num, month_num;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Friday volume &lt;40% of Tuesday</strong> = avoidable OR underutilisation (staff reluctant to do complex cases pre-weekend). <strong>December dip &gt;30%</strong> in elective cases = revenue seasonality → pre-schedule January. Multiply underutilised slots × avg procedure revenue for financial impact.</div></div></div>
+<div class="card"><div class="card-label">PRA-4 · Credential Scope Violations</div><h3>Providers Performing CPT Codes Outside Their Typical Pattern</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Credentialing violations — providers performing procedures outside their privileged scope — are a patient safety event, malpractice liability, and Medicare fraud risk. This surfaces outlier combinations monthly.</div></div><div class="code"><span class="kw">WITH</span> freq <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> provider_id, cpt_code,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> times,
+    <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> provider_id) <span class="kw">AS</span> total
+  <span class="kw">FROM</span> procedures
+  <span class="kw">GROUP BY</span> provider_id, cpt_code
+)
+<span class="kw">SELECT</span> provider_id, cpt_code,
+  times, total,
+  <span class="fn">ROUND</span>(times<span class="op">*</span><span class="num">100.0</span>/total,<span class="num">2</span>) <span class="kw">AS</span> pct_of_vol,
+  <span class="kw">CASE WHEN</span> times&lt;=<span class="num">3</span>
+    <span class="kw">AND</span> times<span class="op">*</span><span class="num">100.0</span>/total&lt;<span class="num">1</span>
+    <span class="kw">THEN</span> <span class="st">'scope-review-needed'</span>
+    <span class="kw">ELSE</span> <span class="st">'routine'</span>
+  <span class="kw">END AS</span> scope_flag
+<span class="kw">FROM</span> freq
+<span class="kw">WHERE</span> times&lt;=<span class="num">3</span>
+  <span class="kw">AND</span> times<span class="op">*</span><span class="num">100.0</span>/total&lt;<span class="num">1</span>
+<span class="kw">ORDER BY</span> provider_id;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text">A provider performing <strong>1–2 instances of a surgical CPT not in their usual pattern</strong> → credentialing file review. Common example: an internist billing a minor surgical code. Forward scope-review-needed records to medical staff office <strong>monthly</strong>.</div></div></div>
+<div class="card span2"><div class="card-label">PRA-5 · Time-to-Procedure Access Gap</div><h3>Days Between Diagnosis and First Related Procedure</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Time from diagnosis to first treatment is a direct access quality metric. Long delays for cancer or cardiac conditions lead to disease progression, patient dissatisfaction, and lost market share.</div></div><div class="code"><span class="kw">WITH</span> fdx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id, d.icd10_code,
+    <span class="fn">MIN</span>(e.encounter_date) <span class="kw">AS</span> first_dx_date
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> d.dx_type<span class="op">=</span> <span class="st">'primary'</span>
+  <span class="kw">GROUP BY</span> e.patient_id, d.icd10_code
+),
+fp <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id, pr.cpt_code,
+    <span class="fn">MIN</span>(pr.procedure_date) <span class="kw">AS</span> first_proc_date
+  <span class="kw">FROM</span> procedures pr
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">GROUP BY</span> e.patient_id, pr.cpt_code
+)
+<span class="kw">SELECT</span> fd.icd10_code, fp.cpt_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patient_count,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(fp.first_proc_date<span class="op">-</span>fd.first_dx_date),<span class="num">0</span>)
+    <span class="kw">AS</span> avg_days_to_proc,
+  <span class="fn">PERCENTILE_CONT</span>(<span class="num">0.5</span>) <span class="kw">WITHIN GROUP</span>(
+    <span class="kw">ORDER BY</span> fp.first_proc_date<span class="op">-</span>fd.first_dx_date) <span class="kw">AS</span> median_days,
+  <span class="fn">PERCENTILE_CONT</span>(<span class="num">0.9</span>) <span class="kw">WITHIN GROUP</span>(
+    <span class="kw">ORDER BY</span> fp.first_proc_date<span class="op">-</span>fd.first_dx_date) <span class="kw">AS</span> p90_days
+<span class="kw">FROM</span> fdx fd <span class="kw">JOIN</span> fp <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span> fp.first_proc_date<span class="op">></span>fd.first_dx_date
+<span class="kw">GROUP BY</span> fd.icd10_code, fp.cpt_code
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*)&gt;=<span class="num">10</span>
+<span class="kw">ORDER BY</span> avg_days_to_proc <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Cancer dx → first procedure &gt;21 days</strong> = critical access gap (benchmark: 14 days for confirmed malignancy). <strong>p90_days &gt;3× median</strong> = large access variance — some patients wait extremely long. Filter to C-chapter cancers and I20–I25 coronary disease to set condition-specific targets.</div></div></div>
+</div>
+</div>
+<div class="tbl-section theme-orange"><div class="tbl-section-header"><div class="icon">M</div><div class="meta"><div class="tbl-name">medications</div><div class="tbl-desc">NDC codes, polypharmacy, adherence, drug safety surveillance, deprescribing</div></div><div class="badges"><div class="badge">5 Core</div><div class="badge">5 Advanced</div></div></div>
+<div class="sub-section-label">Core Queries — M1 through M5</div>
+<div class="query-grid">
+<div class="card"><div class="card-label">M-1 · Polypharmacy</div><h3>Patients on 5+ Concurrent Active Medications</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Polypharmacy (5+ medications) is the leading cause of adverse drug events in elderly patients. Every additional medication exponentially increases drug-drug interaction risk — driving deprescribing programmes.</div></div><div class="code"><span class="kw">WITH</span> active <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name,
+    start_date,
+    <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>) <span class="kw">AS</span> end_date
+  <span class="kw">FROM</span> medications
+),
+concurrent <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> a.patient_id,
+    <span class="fn">COUNT</span>(b.drug_name) <span class="kw">AS</span> n
+  <span class="kw">FROM</span> active a <span class="kw">JOIN</span> active b
+    <span class="kw">ON</span>  a.patient_id<span class="op">=</span>b.patient_id
+    <span class="kw">AND</span> a.drug_name<span class="op">!=</span>b.drug_name
+    <span class="kw">AND</span> a.start_date<span class="op"><=</span>b.end_date
+    <span class="kw">AND</span> a.end_date<span class="op">>=</span>b.start_date
+  <span class="kw">GROUP BY</span> a.patient_id, a.drug_name
+)
+<span class="kw">SELECT</span> patient_id,
+  <span class="fn">MAX</span>(n) <span class="kw">AS</span> max_concurrent
+<span class="kw">FROM</span> concurrent
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING MAX</span>(n)&gt;=<span class="num">5</span>
+<span class="kw">ORDER BY</span> max_concurrent <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>10+ concurrent meds</strong> = hyperpolypharmacy → schedule comprehensive medication review with clinical pharmacy. Cross with age &gt;75 to isolate highest-risk patients. Each deprescribing event reduces adverse event risk by ~10% in the elderly.</div></div></div>
+<div class="card"><div class="card-label">M-2 · Most Prescribed Drugs</div><h3>Top 20 Drugs by Unique Patient Count and Avg Duration</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Identifies formulary concentration and long-term medication burden. High patient count + long duration = candidates for generic substitution programmes and manufacturer contract negotiations.</div></div><div class="code"><span class="kw">SELECT</span> drug_name, ndc_code,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id) <span class="kw">AS</span> patients,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> prescriptions,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(dose_mg),<span class="num">1</span>) <span class="kw">AS</span> avg_dose_mg,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(
+    <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>)<span class="op">-</span>start_date)
+  ,<span class="num">0</span>) <span class="kw">AS</span> avg_duration_days
+<span class="kw">FROM</span> medications
+<span class="kw">GROUP BY</span> drug_name, ndc_code
+<span class="kw">ORDER BY</span> patients <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">20</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>avg_duration_days &gt;730 for an antibiotic</strong> = chronic inappropriate use. <strong>High patients + low avg_dose</strong> = dose titration failure. Use this list to compare generic vs. brand ratio — high brand penetration = significant cost reduction opportunity.</div></div></div>
+<div class="card"><div class="card-label">M-3 · Refill Gap Detection</div><h3>Medication Adherence — Gaps Between Consecutive Fills &gt;7 Days</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Medication gaps are the single largest driver of avoidable hospitalisations for chronic disease. A 7-day gap in a cardiac medication can precipitate an MI. This is the foundation of any adherence programme.</div></div><div class="code"><span class="kw">SELECT</span> patient_id, drug_name,
+  end_date <span class="kw">AS</span> rx_end,
+  <span class="fn">LEAD</span>(start_date) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> patient_id, drug_name
+    <span class="kw">ORDER BY</span> start_date) <span class="kw">AS</span> next_rx_start,
+  <span class="fn">LEAD</span>(start_date) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> patient_id, drug_name
+    <span class="kw">ORDER BY</span> start_date)<span class="op">-</span>end_date <span class="kw">AS</span> gap_days
+<span class="kw">FROM</span> medications
+<span class="kw">WHERE</span> end_date <span class="kw">IS NOT NULL</span>
+<span class="kw">QUALIFY</span> gap_days <span class="op">></span> <span class="num">7</span>
+<span class="kw">ORDER BY</span> gap_days <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Gap &gt;30 days on a statin or antihypertensive</strong> = clinical risk event. Sort by drug_name to prioritise cardiac and diabetes medications first. <strong>Recurring gaps on the same drug</strong> = adherence behaviour pattern → consider blister packaging or motivational interviewing referral.</div></div></div>
+<div class="card"><div class="card-label">M-4 · Dose Escalation</div><h3>Patients Whose Dose Increased Over Consecutive Fills</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Dose escalation tracks disease progression and treatment response. Rapid escalation signals treatment failure. Unexpected opioid or benzo escalation triggers controlled substance monitoring review.</div></div><div class="code"><span class="kw">WITH</span> rx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name,
+    start_date, dose_mg,
+    <span class="fn">LAG</span>(dose_mg) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id, drug_name
+      <span class="kw">ORDER BY</span> start_date) <span class="kw">AS</span> prior_dose
+  <span class="kw">FROM</span> medications
+)
+<span class="kw">SELECT</span> patient_id, drug_name,
+  start_date, prior_dose,
+  dose_mg <span class="kw">AS</span> new_dose,
+  dose_mg<span class="op">-</span>prior_dose <span class="kw">AS</span> dose_increase,
+  <span class="fn">ROUND</span>((dose_mg<span class="op">-</span>prior_dose)<span class="op">*</span><span class="num">100.0</span>
+    /prior_dose,<span class="num">1</span>) <span class="kw">AS</span> pct_increase
+<span class="kw">FROM</span> rx
+<span class="kw">WHERE</span> prior_dose <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> dose_mg<span class="op">></span>prior_dose
+<span class="kw">ORDER BY</span> pct_increase <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Opioid dose increase &gt;50% in one fill</strong> = controlled substance programme flag. <strong>Insulin dose doubling in 3 months</strong> = severe glycaemic deterioration → consider hospitalisation for stabilisation. Filter pct_increase &gt;100% across all drug classes to find dangerous prescribing errors.</div></div></div>
+<div class="card span2"><div class="card-label">M-5 · Drug–Condition Coverage</div><h3>Active Medications Cross-Referenced with Current Active Diagnoses</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Medication without a supporting diagnosis = billing compliance risk. Diagnosis without a corresponding drug class = untreated condition. Both have financial and clinical consequences worth measuring.</div></div><div class="code"><span class="kw">WITH</span> cm <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name, dose_mg
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> start_date&lt;=<span class="fn">CURRENT_DATE</span>
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>)<span class="op">>=</span> <span class="fn">CURRENT_DATE</span>
+),
+ld <span class="kw">AS</span> (
+  <span class="kw">SELECT DISTINCT ON</span> (e.patient_id, d.icd10_code)
+    e.patient_id, d.icd10_code, d.dx_description
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">ORDER BY</span> e.patient_id, d.icd10_code,
+    e.encounter_date <span class="kw">DESC</span>
+)
+<span class="kw">SELECT</span> cm.patient_id, cm.drug_name,
+  cm.dose_mg, ld.icd10_code,
+  ld.dx_description,
+  <span class="fn">COUNT</span>(ld.icd10_code) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> cm.patient_id) <span class="kw">AS</span> total_conditions
+<span class="kw">FROM</span> cm <span class="kw">LEFT JOIN</span> ld <span class="kw">USING</span>(patient_id)
+<span class="kw">ORDER BY</span> cm.patient_id, cm.drug_name;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Drug with no matching dx</strong> = medical necessity gap → add ICD-10 code. <strong>Diagnosis with no corresponding drug class</strong> = untreated condition → clinical review needed. High total_conditions + many meds = primary candidate for medication reconciliation visit.</div></div></div>
+</div>
+<div class="sub-section-label">Advanced Pain Point Solvers — MA1 through MA5<span class="adv-badge">ADVANCED</span></div>
+<div class="query-grid">
+<div class="card"><div class="card-label">MA-1 · Opioid Risk Surveillance</div><h3>Patients Receiving Opioids from Multiple Prescribers — Doctor Shopping Signal</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Doctor shopping — obtaining opioid prescriptions from multiple providers simultaneously — is a leading indicator of opioid use disorder and diversion. Internal detection enables proactive intervention before harm occurs.</div></div><div class="code"><span class="kw">WITH</span> opi <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> m.patient_id, m.drug_name,
+    m.start_date, e.facility_id
+  <span class="kw">FROM</span> medications m
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(patient_id)
+  <span class="kw">WHERE</span> m.drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+    <span class="st">'%oxycodone%'</span>,<span class="st">'%hydrocodone%'</span>,
+    <span class="st">'%morphine%'</span>,<span class="st">'%fentanyl%'</span>,<span class="st">'%tramadol%'</span>
+  ])
+  <span class="kw">AND</span> m.start_date &gt;=
+    <span class="fn">NOW</span>()<span class="op">-</span><span class="kw">INTERVAL</span> <span class="st">'90 days'</span>
+)
+<span class="kw">SELECT</span> patient_id,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id) <span class="kw">AS</span> facilities,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> drug_name) <span class="kw">AS</span> opioid_types,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_rx,
+  <span class="fn">STRING_AGG</span>(<span class="kw">DISTINCT</span> drug_name,<span class="st">', '</span>) <span class="kw">AS</span> drugs,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)&gt;=<span class="num">3</span> <span class="kw">THEN</span> <span class="st">'high-risk'</span>
+    <span class="kw">WHEN</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)<span class="op">=</span> <span class="num">2</span> <span class="kw">THEN</span> <span class="st">'monitor'</span>
+    <span class="kw">ELSE</span> <span class="st">'routine'</span>
+  <span class="kw">END AS</span> risk_flag
+<span class="kw">FROM</span> opi
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id)<span class="op">></span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> facilities <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>High-risk (3+ facilities + multiple opioid types)</strong> = immediate clinical review and PDMP cross-check. Multiple types from different facilities in 90 days = near-certain doctor shopping or dangerous combination. Route to <strong>substance use disorder care team</strong> — not just compliance tracking.</div></div></div>
+<div class="card"><div class="card-label">MA-2 · Beers Criteria — Deprescribing</div><h3>Elderly Patients on AGS Beers Criteria High-Risk Medications</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">The AGS Beers Criteria lists medications inappropriate or high-risk in adults over 65. They cause falls, cognitive decline, and hospitalisations — yet remain common in elderly patients often started decades earlier.</div></div><div class="code"><span class="kw">SELECT</span> m.patient_id,
+  <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) <span class="kw">AS</span> age,
+  m.drug_name, m.dose_mg, m.start_date,
+  <span class="fn">CURRENT_DATE</span><span class="op">-</span>m.start_date <span class="kw">AS</span> days_on_drug,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> m.drug_name <span class="kw">ILIKE</span> <span class="st">'%diphenhydramine%'</span>
+      <span class="kw">THEN</span> <span class="st">'fall+cognitive risk'</span>
+    <span class="kw">WHEN</span> m.drug_name <span class="kw">ILIKE</span> <span class="st">'%diazepam%'</span>
+      <span class="kw">THEN</span> <span class="st">'benzo-fall risk'</span>
+    <span class="kw">WHEN</span> m.drug_name <span class="kw">ILIKE</span> <span class="st">'%amitriptyline%'</span>
+      <span class="kw">THEN</span> <span class="st">'TCA-anticholinergic'</span>
+    <span class="kw">WHEN</span> m.drug_name <span class="kw">ILIKE</span> <span class="st">'%glibenclamide%'</span>
+      <span class="kw">THEN</span> <span class="st">'hypoglycemia risk'</span>
+    <span class="kw">WHEN</span> m.drug_name <span class="kw">ILIKE</span> <span class="st">'%indomethacin%'</span>
+      <span class="kw">THEN</span> <span class="st">'GI bleed risk'</span>
+  <span class="kw">END AS</span> beers_risk
+<span class="kw">FROM</span> medications m
+<span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+<span class="kw">WHERE</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob))&gt;=<span class="num">65</span>
+  <span class="kw">AND</span> <span class="fn">COALESCE</span>(m.end_date,<span class="fn">CURRENT_DATE</span>)<span class="op">>=</span> <span class="fn">CURRENT_DATE</span>
+  <span class="kw">AND</span> m.drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+    <span class="st">'%diphenhydramine%'</span>,<span class="st">'%diazepam%'</span>,
+    <span class="st">'%amitriptyline%'</span>,<span class="st">'%glibenclamide%'</span>,
+    <span class="st">'%indomethacin%'</span>
+  ])
+<span class="kw">ORDER BY</span> age <span class="kw">DESC</span>, days_on_drug <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Age &gt;80 + benzo-fall risk + days_on_drug &gt;365</strong> = urgent deprescribing candidate → refer to clinical pharmacist for gradual taper plan. TCA in patients with dementia = contraindicated. Each successful deprescribing reduces fall-related hospitalisation cost (~$30k/fall).</div></div></div>
+<div class="card"><div class="card-label">MA-3 · Therapeutic Duplication</div><h3>Two Drugs from the Same Class Prescribed Concurrently</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">Therapeutic duplication doubles cost with no clinical benefit and increases toxicity risk. It often results from care fragmentation where multiple providers prescribe without seeing the full medication list.</div></div><div class="code"><span class="kw">WITH</span> cm <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name,
+    start_date,
+    <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>) <span class="kw">AS</span> eff_end,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+        <span class="st">'%atorvastatin%'</span>,<span class="st">'%rosuvastatin%'</span>,
+        <span class="st">'%simvastatin%'</span>]) <span class="kw">THEN</span> <span class="st">'statin'</span>
+      <span class="kw">WHEN</span> drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+        <span class="st">'%lisinopril%'</span>,<span class="st">'%enalapril%'</span>,
+        <span class="st">'%ramipril%'</span>]) <span class="kw">THEN</span> <span class="st">'ACE-inhibitor'</span>
+      <span class="kw">WHEN</span> drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+        <span class="st">'%metoprolol%'</span>,<span class="st">'%atenolol%'</span>,
+        <span class="st">'%carvedilol%'</span>]) <span class="kw">THEN</span> <span class="st">'beta-blocker'</span>
+    <span class="kw">END AS</span> drug_class
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> start_date&lt;=<span class="fn">CURRENT_DATE</span>
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>)<span class="op">>=</span> <span class="fn">CURRENT_DATE</span>
+)
+<span class="kw">SELECT</span> a.patient_id, a.drug_class,
+  a.drug_name <span class="kw">AS</span> drug_1, b.drug_name <span class="kw">AS</span> drug_2,
+  a.start_date <span class="kw">AS</span> d1_start, b.start_date <span class="kw">AS</span> d2_start
+<span class="kw">FROM</span> cm a <span class="kw">JOIN</span> cm b
+  <span class="kw">ON</span> a.patient_id<span class="op">=</span>b.patient_id
+  <span class="kw">AND</span> a.drug_class<span class="op">=</span>b.drug_class
+  <span class="kw">AND</span> a.drug_name<span class="op"><</span>b.drug_name
+  <span class="kw">AND</span> a.drug_class <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> a.start_date<span class="op"><=</span>b.eff_end
+  <span class="kw">AND</span> a.eff_end<span class="op">>=</span>b.start_date
+<span class="kw">ORDER BY</span> a.drug_class, a.patient_id;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Two statins simultaneously</strong> = almost always an error (one not discontinued after switching). <strong>Two ACE inhibitors</strong> = dangerous dual RAAS blockade (hyperkalemia + AKI risk). Route all duplicates to clinical pharmacy for <strong>same-day review and prescriber notification</strong>.</div></div></div>
+<div class="card"><div class="card-label">MA-4 · PDC Adherence Rate</div><h3>Proportion of Days Covered — Gold Standard HEDIS Metric</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">PDC is the payer-standard adherence metric in STAR ratings, HEDIS, and value-based contracts. PDC &lt;80% for statins, ACE inhibitors, or diabetes medications directly reduces quality scores and bonus payments.</div></div><div class="code"><span class="kw">WITH</span> rx <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name,
+    <span class="fn">LEAST</span>(<span class="fn">COALESCE</span>(end_date,
+      start_date<span class="op">+</span> <span class="num">90</span>),<span class="fn">CURRENT_DATE</span>)
+    <span class="op">-</span><span class="fn">GREATEST</span>(start_date,
+      <span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>) <span class="kw">AS</span> covered_days
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> start_date&lt;=<span class="fn">CURRENT_DATE</span>
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date,start_date<span class="op">+</span> <span class="num">90</span>)
+      &gt;=<span class="fn">CURRENT_DATE</span><span class="op">-</span> <span class="num">365</span>
+)
+<span class="kw">SELECT</span> patient_id, drug_name,
+  <span class="fn">SUM</span>(<span class="fn">GREATEST</span>(covered_days,<span class="num">0</span>)) <span class="kw">AS</span> covered,
+  <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="fn">GREATEST</span>(covered_days,<span class="num">0</span>))<span class="op">*</span><span class="num">100.0</span>
+    /<span class="num">365</span>,<span class="num">1</span>) <span class="kw">AS</span> pdc_pct,
+  <span class="kw">CASE WHEN</span> <span class="fn">SUM</span>(<span class="fn">GREATEST</span>(covered_days,<span class="num">0</span>))
+    <span class="op">*</span><span class="num">100.0</span>/<span class="num">365</span>&gt;=<span class="num">80</span>
+    <span class="kw">THEN</span> <span class="st">'adherent'</span> <span class="kw">ELSE</span> <span class="st">'non-adherent'</span>
+  <span class="kw">END AS</span> adherence_status
+<span class="kw">FROM</span> rx
+<span class="kw">GROUP BY</span> patient_id, drug_name
+<span class="kw">HAVING</span> drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[
+  <span class="st">'%atorvastatin%'</span>,<span class="st">'%lisinopril%'</span>,<span class="st">'%metformin%'</span>
+])
+<span class="kw">ORDER BY</span> pdc_pct;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>PDC &lt;60%</strong> = severe non-adherence → adherence counselling immediately. <strong>PDC 60–79%</strong> = targeted reminder and refill assistance. Each 1% improvement in statin PDC can shift your Medicare Advantage STAR rating — worth millions in quality bonus payments.</div></div></div>
+<div class="card span2"><div class="card-label">MA-5 · Drug–Drug Interaction Signal Mining</div><h3>Concurrent High-Risk Drug Pair Detection Across the Population</h3><div class="why-box"><div class="why-label">Why It Matters</div><div class="why-text">DDIs cause 125,000 deaths annually in the US and 3–5% of all hospital admissions. Most EHRs flag only at point of prescribing but lack population-level surveillance of patients already on dangerous combinations.</div></div><div class="code"><span class="kw">WITH</span> act <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name, start_date
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> start_date&lt;=<span class="fn">CURRENT_DATE</span>
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date,<span class="fn">CURRENT_DATE</span>)<span class="op">>=</span> <span class="fn">CURRENT_DATE</span>
+),
+ddi(drug_a, drug_b, severity, mechanism) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span>
+    (<span class="st">'warfarin'</span>,<span class="st">'aspirin'</span>,
+     <span class="st">'major'</span>,<span class="st">'bleed risk'</span>),
+    (<span class="st">'lisinopril'</span>,<span class="st">'potassium'</span>,
+     <span class="st">'major'</span>,<span class="st">'hyperkalemia'</span>),
+    (<span class="st">'metformin'</span>,<span class="st">'contrast'</span>,
+     <span class="st">'major'</span>,<span class="st">'lactic acidosis'</span>),
+    (<span class="st">'ssri'</span>,<span class="st">'tramadol'</span>,
+     <span class="st">'major'</span>,<span class="st">'serotonin syn'</span>),
+    (<span class="st">'digoxin'</span>,<span class="st">'amiodarone'</span>,
+     <span class="st">'major'</span>,<span class="st">'toxicity'</span>)
+)
+<span class="kw">SELECT</span> a.patient_id,
+  a.drug_name <span class="kw">AS</span> drug_a,
+  b.drug_name <span class="kw">AS</span> drug_b,
+  dp.severity, dp.mechanism,
+  <span class="fn">GREATEST</span>(a.start_date,b.start_date) <span class="kw">AS</span> overlap_start,
+  <span class="fn">CURRENT_DATE</span><span class="op">-</span><span class="fn">GREATEST</span>(
+    a.start_date,b.start_date) <span class="kw">AS</span> days_co_prescribed
+<span class="kw">FROM</span> act a <span class="kw">JOIN</span> act b
+  <span class="kw">ON</span> a.patient_id<span class="op">=</span>b.patient_id
+  <span class="kw">AND</span> a.drug_name<span class="op"><</span>b.drug_name
+<span class="kw">JOIN</span> ddi dp
+  <span class="kw">ON</span> (a.drug_name <span class="kw">ILIKE</span> <span class="st">'%'</span> <span class="op">||</span> dp.drug_a <span class="op">||</span> <span class="st">'%'</span>
+    <span class="kw">AND</span> b.drug_name <span class="kw">ILIKE</span> <span class="st">'%'</span> <span class="op">||</span> dp.drug_b <span class="op">||</span> <span class="st">'%'</span>)
+  <span class="kw">OR</span> (b.drug_name <span class="kw">ILIKE</span> <span class="st">'%'</span> <span class="op">||</span> dp.drug_a <span class="op">||</span> <span class="st">'%'</span>
+    <span class="kw">AND</span> a.drug_name <span class="kw">ILIKE</span> <span class="st">'%'</span> <span class="op">||</span> dp.drug_b <span class="op">||</span> <span class="st">'%'</span>)
+<span class="kw">WHERE</span> dp.severity<span class="op">=</span> <span class="st">'major'</span>
+<span class="kw">ORDER BY</span> days_co_prescribed <span class="kw">DESC</span>;</div><div class="interp-box"><div class="interp-label">Interpretation</div><div class="interp-text"><strong>Warfarin + aspirin &gt;30 days</strong> = ongoing major bleed risk → documented clinical justification or immediate deprescribing. <strong>days_co_prescribed &gt;180</strong> for any major DDI = alert fatigue failure — the EHR alert was repeatedly overridden. Expand the ddi VALUES list from your DDI reference to build a comprehensive <strong>population-level safety scan running weekly</strong>.</div></div></div>
+</div>
+</div>
+
+<div class="footer">
+  <div class="note"><span class="dot"></span>SQL &middot; Healthcare Analytics &mdash; Advanced Complete Reference</div>
+  <div class="note">6 tables &middot; 60 queries &middot; Why It Matters &middot; Interpretation</div>
+  <div class="note">PostgreSQL-compatible &middot; ICD-10 &middot; LOINC &middot; CPT &middot; NDC &middot; DRG</div>
+</div>
+</div></body></html>

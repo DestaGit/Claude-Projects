@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1420" width="900" height="1420" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6d28d9"/>
+      <stop offset="100%" style="stop-color:#4338ca"/>
+    </linearGradient>
+    <linearGradient id="step1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7c3aed;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="step2Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2563eb;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="step3Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0891b2;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#0891b2;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="step4Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#059669;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="step5Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#d97706;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="step6Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#dc2626;stop-opacity:0.12"/>
+      <stop offset="100%" style="stop-color:#dc2626;stop-opacity:0.03"/>
+    </linearGradient>
+    <linearGradient id="loopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a"/>
+      <stop offset="100%" style="stop-color:#1e1b4b"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#00000020"/>
+    </filter>
+    <filter id="shadow-sm" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#00000015"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#6d28d9"/>
+    </marker>
+    <marker id="arrow-white" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="1420" fill="#f8f7ff"/>
+
+  <!-- ── HEADER ── -->
+  <rect x="0" y="0" width="900" height="130" fill="url(#headerGrad)" rx="0"/>
+  <!-- decorative circles -->
+  <circle cx="820" cy="30" r="60" fill="white" fill-opacity="0.05"/>
+  <circle cx="860" cy="110" r="40" fill="white" fill-opacity="0.05"/>
+  <circle cx="80" cy="110" r="50" fill="white" fill-opacity="0.05"/>
+
+  <text x="450" y="52" text-anchor="middle" font-size="13" fill="#c4b5fd" font-weight="600" letter-spacing="3">STEP-BY-STEP GUIDE</text>
+  <text x="450" y="88" text-anchor="middle" font-size="28" fill="white" font-weight="800" letter-spacing="-0.5">Building Agentic AI with Claude</text>
+  <text x="450" y="114" text-anchor="middle" font-size="13.5" fill="#ddd6fe">Example: Research Agent that finds &amp; summarizes top EV cars in 2025</text>
+
+  <!-- ── STEP CARDS ── -->
+
+  <!-- STEP 1 -->
+  <rect x="40" y="152" width="820" height="148" rx="14" fill="white" filter="url(#shadow-sm)"/>
+  <rect x="40" y="152" width="820" height="148" rx="14" fill="url(#step1Grad)"/>
+  <rect x="40" y="152" width="6" height="148" rx="3" fill="#7c3aed"/>
+  <!-- badge -->
+  <circle cx="92" cy="226" r="26" fill="#7c3aed"/>
+  <text x="92" y="233" text-anchor="middle" font-size="20">🎯</text>
+  <!-- number tag -->
+  <rect x="124" y="158" width="56" height="20" rx="10" fill="#ede9fe"/>
+  <text x="152" y="172" text-anchor="middle" font-size="10.5" fill="#6d28d9" font-weight="700">STEP 01</text>
+  <!-- title -->
+  <text x="124" y="200" font-size="17" fill="#1e1b4b" font-weight="800">Define the Goal</text>
+  <!-- desc -->
+  <text x="124" y="222" font-size="13" fill="#6b7280">Give Claude a high-level task. It breaks it into sub-tasks automatically.</text>
+  <!-- code pill -->
+  <rect x="124" y="234" width="710" height="52" rx="8" fill="#0d1117"/>
+  <text x="140" y="253" font-size="11" fill="#c9d1d9" font-family="monospace">const task = "Research the top 3 EV cars in 2025 and summarize</text>
+  <text x="140" y="271" font-size="11" fill="#c9d1d9" font-family="monospace">             their pros and cons.";</text>
+  <!-- insight -->
+  <text x="843" y="175" text-anchor="end" font-size="11.5" fill="#7c3aed" font-weight="600">💡 No step-by-step needed</text>
+
+  <!-- ARROW 1→2 -->
+  <line x1="450" y1="300" x2="450" y2="322" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- STEP 2 -->
+  <rect x="40" y="324" width="820" height="148" rx="14" fill="white" filter="url(#shadow-sm)"/>
+  <rect x="40" y="324" width="820" height="148" rx="14" fill="url(#step2Grad)"/>
+  <rect x="40" y="324" width="6" height="148" rx="3" fill="#2563eb"/>
+  <circle cx="92" cy="398" r="26" fill="#2563eb"/>
+  <text x="92" y="405" text-anchor="middle" font-size="20">🔧</text>
+  <rect x="124" y="330" width="56" height="20" rx="10" fill="#dbeafe"/>
+  <text x="152" y="344" text-anchor="middle" font-size="10.5" fill="#1d4ed8" font-weight="700">STEP 02</text>
+  <text x="124" y="372" font-size="17" fill="#1e1b4b" font-weight="800">Define Tools</text>
+  <text x="124" y="394" font-size="13" fill="#6b7280">Tools are functions with descriptions. Claude reads them to decide when to call each.</text>
+  <rect x="124" y="406" width="710" height="52" rx="8" fill="#0d1117"/>
+  <text x="140" y="425" font-size="11" fill="#c9d1d9" font-family="monospace">{ name: "web_search",  description: "Search the web for current info." }</text>
+  <text x="140" y="443" font-size="11" fill="#c9d1d9" font-family="monospace">{ name: "summarize",   description: "Summarize text as bullets or paragraph." }</text>
+  <text x="843" y="347" text-anchor="end" font-size="11.5" fill="#2563eb" font-weight="600">💡 Description = decision signal</text>
+
+  <!-- ARROW 2→3 -->
+  <line x1="450" y1="472" x2="450" y2="494" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- STEP 3 — LOOP (dark) -->
+  <rect x="40" y="496" width="820" height="212" rx="14" fill="url(#loopGrad)" filter="url(#shadow)"/>
+  <rect x="40" y="496" width="6" height="212" rx="3" fill="#0891b2"/>
+  <circle cx="92" cy="572" r="26" fill="#0891b2"/>
+  <text x="92" y="579" text-anchor="middle" font-size="20">🔄</text>
+  <rect x="124" y="502" width="56" height="20" rx="10" fill="#164e63"/>
+  <text x="152" y="516" text-anchor="middle" font-size="10.5" fill="#67e8f9" font-weight="700">STEP 03</text>
+  <text x="124" y="544" font-size="17" fill="white" font-weight="800">The Agentic Loop</text>
+  <text x="124" y="566" font-size="13" fill="#94a3b8">Claude reasons → calls a tool → feeds result back → repeats until done.</text>
+
+  <!-- Loop diagram inside dark card -->
+  <rect x="124" y="578" width="710" height="116" rx="10" fill="#ffffff10"/>
+
+  <!-- Loop boxes -->
+  <rect x="144" y="596" width="120" height="40" rx="8" fill="#7c3aed"/>
+  <text x="204" y="621" text-anchor="middle" font-size="12" fill="white" font-weight="700">🧠 Reason</text>
+
+  <rect x="330" y="596" width="130" height="40" rx="8" fill="#0891b2"/>
+  <text x="395" y="621" text-anchor="middle" font-size="12" fill="white" font-weight="700">🔧 Call Tool</text>
+
+  <rect x="530" y="596" width="130" height="40" rx="8" fill="#059669"/>
+  <text x="595" y="621" text-anchor="middle" font-size="12" fill="white" font-weight="700">📥 Get Result</text>
+
+  <rect x="730" y="596" width="90" height="40" rx="8" fill="#d97706"/>
+  <text x="775" y="621" text-anchor="middle" font-size="11" fill="white" font-weight="700">✅ Done?</text>
+
+  <!-- Loop arrows -->
+  <line x1="264" y1="616" x2="328" y2="616" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-white)"/>
+  <line x1="460" y1="616" x2="528" y2="616" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-white)"/>
+  <line x1="660" y1="616" x2="728" y2="616" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-white)"/>
+
+  <!-- Loop-back arrow (bottom curved) -->
+  <path d="M 730 636 Q 730 668 595 668 Q 460 668 264 668 Q 180 668 180 636" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
+  <line x1="180" y1="636" x2="180" y2="638" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrow-white)"/>
+  <text x="450" y="682" text-anchor="middle" font-size="10.5" fill="#94a3b8">↩ Feed result back into next reasoning step</text>
+
+  <text x="843" y="519" text-anchor="end" font-size="11.5" fill="#67e8f9" font-weight="600">💡 Core mechanism</text>
+
+  <!-- ARROW 3→4 -->
+  <line x1="450" y1="708" x2="450" y2="730" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- STEP 4 -->
+  <rect x="40" y="732" width="820" height="148" rx="14" fill="white" filter="url(#shadow-sm)"/>
+  <rect x="40" y="732" width="820" height="148" rx="14" fill="url(#step4Grad)"/>
+  <rect x="40" y="732" width="6" height="148" rx="3" fill="#059669"/>
+  <circle cx="92" cy="806" r="26" fill="#059669"/>
+  <text x="92" y="813" text-anchor="middle" font-size="20">🧠</text>
+  <rect x="124" y="738" width="56" height="20" rx="10" fill="#d1fae5"/>
+  <text x="152" y="752" text-anchor="middle" font-size="10.5" fill="#065f46" font-weight="700">STEP 04</text>
+  <text x="124" y="780" font-size="17" fill="#1e1b4b" font-weight="800">Manage Context</text>
+  <text x="124" y="802" font-size="13" fill="#6b7280">Context = RAM. Summarize progress into a scratchpad instead of raw tool outputs.</text>
+  <rect x="124" y="814" width="710" height="52" rx="8" fill="#0d1117"/>
+  <text x="140" y="833" font-size="11" fill="#c9d1d9" font-family="monospace">Progress so far: Searched ✓  Found 5 candidates ✓  Extracted specs ✓</text>
+  <text x="140" y="851" font-size="11" fill="#6ee7b7" font-family="monospace">Next: Summarize pros/cons for Tesla Model 3, BMW iX, Rivian R1T</text>
+  <text x="843" y="755" text-anchor="end" font-size="11.5" fill="#059669" font-weight="600">💡 Keep Claude focused</text>
+
+  <!-- ARROW 4→5 -->
+  <line x1="450" y1="880" x2="450" y2="902" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- STEP 5 -->
+  <rect x="40" y="904" width="820" height="160" rx="14" fill="white" filter="url(#shadow-sm)"/>
+  <rect x="40" y="904" width="820" height="160" rx="14" fill="url(#step5Grad)"/>
+  <rect x="40" y="904" width="6" height="160" rx="3" fill="#d97706"/>
+  <circle cx="92" cy="984" r="26" fill="#d97706"/>
+  <text x="92" y="991" text-anchor="middle" font-size="20">🛡️</text>
+  <rect x="124" y="910" width="56" height="20" rx="10" fill="#fef3c7"/>
+  <text x="152" y="924" text-anchor="middle" font-size="10.5" fill="#92400e" font-weight="700">STEP 05</text>
+  <text x="124" y="952" font-size="17" fill="#1e1b4b" font-weight="800">Add Guardrails</text>
+  <text x="124" y="974" font-size="13" fill="#6b7280">Read-only tools auto-approve. Write/delete tools always pause for confirmation.</text>
+  <!-- two pill columns -->
+  <rect x="124" y="986" width="340" height="64" rx="8" fill="#f0fdf4"/>
+  <text x="294" y="1006" text-anchor="middle" font-size="12" fill="#065f46" font-weight="700">✅ Auto-Approve (Safe)</text>
+  <text x="294" y="1024" text-anchor="middle" font-size="11.5" fill="#374151">web_search · summarize · read_file</text>
+  <text x="294" y="1041" text-anchor="middle" font-size="11" fill="#6b7280">Read-only · no side effects</text>
+
+  <rect x="494" y="986" width="340" height="64" rx="8" fill="#fff7ed"/>
+  <text x="664" y="1006" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">⚠️ Require Confirmation</text>
+  <text x="664" y="1024" text-anchor="middle" font-size="11.5" fill="#374151">send_email · write_db · delete_files</text>
+  <text x="664" y="1041" text-anchor="middle" font-size="11" fill="#6b7280">Destructive · irreversible</text>
+
+  <text x="843" y="927" text-anchor="end" font-size="11.5" fill="#d97706" font-weight="600">💡 Cap the blast radius</text>
+
+  <!-- ARROW 5→6 -->
+  <line x1="450" y1="1064" x2="450" y2="1086" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+
+  <!-- STEP 6 -->
+  <rect x="40" y="1088" width="820" height="168" rx="14" fill="white" filter="url(#shadow-sm)"/>
+  <rect x="40" y="1088" width="820" height="168" rx="14" fill="url(#step6Grad)"/>
+  <rect x="40" y="1088" width="6" height="168" rx="3" fill="#dc2626"/>
+  <circle cx="92" cy="1172" r="26" fill="#dc2626"/>
+  <text x="92" y="1179" text-anchor="middle" font-size="20">✅</text>
+  <rect x="124" y="1094" width="56" height="20" rx="10" fill="#fee2e2"/>
+  <text x="152" y="1108" text-anchor="middle" font-size="10.5" fill="#991b1b" font-weight="700">STEP 06</text>
+  <text x="124" y="1136" font-size="17" fill="#1e1b4b" font-weight="800">Structured Output</text>
+  <text x="124" y="1158" font-size="13" fill="#6b7280">Request JSON so results are easy to display, store, or pass to the next system.</text>
+  <rect x="124" y="1170" width="710" height="72" rx="8" fill="#0d1117"/>
+  <text x="140" y="1189" font-size="11" fill="#c9d1d9" font-family="monospace">{ "task": "Top 3 EVs 2025",</text>
+  <text x="140" y="1207" font-size="11" fill="#c9d1d9" font-family="monospace">  "results": [{ "car": "Tesla Model 3", "pros": [...], "cons": [...] }, ...],</text>
+  <text x="140" y="1225" font-size="11" fill="#fbbf24" font-family="monospace">  "tool_calls_made": 6, "tokens_used": 4821 }</text>
+  <text x="843" y="1111" text-anchor="end" font-size="11.5" fill="#dc2626" font-weight="600">💡 Structured &gt; freeform text</text>
+
+  <!-- ── SUMMARY BAR ── -->
+  <rect x="40" y="1282" width="820" height="110" rx="14" fill="url(#headerGrad)" filter="url(#shadow)"/>
+  <text x="450" y="1310" text-anchor="middle" font-size="14" fill="#ddd6fe" font-weight="700" letter-spacing="1">THE SINGLE BIGGEST TAKEAWAY</text>
+  <text x="450" y="1340" text-anchor="middle" font-size="18" fill="white" font-weight="800">Loop + Tools = The Whole Mechanism</text>
+  <text x="450" y="1365" text-anchor="middle" font-size="13" fill="#c4b5fd">Context mgmt · guardrails · output format — all just make the loop reliable.</text>
+
+  <!-- ── FOOTER ── -->
+  <text x="450" y="1405" text-anchor="middle" font-size="11.5" fill="#9ca3af">docs.anthropic.com  ·  anthropic.com/research/building-effective-agents</text>
+</svg>

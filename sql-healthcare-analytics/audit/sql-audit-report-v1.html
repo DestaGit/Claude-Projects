@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Healthcare Analytics — Full Audit Report</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--surface:#161B22;--surface2:#1C2128;--border:#21262D;
+  --teal:#00C9A7;--blue:#58A6FF;--amber:#F0A500;--rose:#FF6B81;
+  --violet:#C084FC;--orange:#FB923C;--green:#3FB950;--red:#F85149;
+  --yellow:#E3B341;--muted:#8B949E;--text:#E6EDF3;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);padding:40px 24px 80px}
+.page{max-width:1000px;margin:0 auto}
+.header{border-left:3px solid var(--red);padding-left:20px;margin-bottom:32px}
+.header .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--red);text-transform:uppercase;margin-bottom:8px}
+.header h1{font-size:clamp(22px,4vw,34px);font-weight:700;line-height:1.1}
+.header h1 span{color:var(--red)}
+.header .sub{margin-top:8px;font-size:13px;color:var(--muted)}
+
+/* SUMMARY STATS */
+.summary{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:40px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 8px;text-align:center}
+.stat-val{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.c-red{color:var(--red)}.c-amber{color:var(--amber)}.c-orange{color:var(--orange)}
+.c-violet{color:var(--violet)}.c-blue{color:var(--blue)}.c-teal{color:var(--teal)}.c-yellow{color:var(--yellow)}
+
+/* SEVERITY LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* SECTION */
+.section{margin-bottom:48px}
+.section-title{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.section-title .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ISSUE CARD */
+.issue{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:12px;border-left:3px solid}
+.issue.critical{border-left-color:var(--red)}
+.issue.high{border-left-color:var(--amber)}
+.issue.medium{border-left-color:var(--orange)}
+.issue.low{border-left-color:var(--blue)}
+.issue.info{border-left-color:var(--muted)}
+.issue-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.issue-block{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;background:var(--surface2);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.issue-category{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;flex-shrink:0}
+.issue.critical .issue-category{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.issue.high .issue-category{background:rgba(227,179,65,.15);color:var(--yellow);border:1px solid rgba(227,179,65,.3)}
+.issue.medium .issue-category{background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.3)}
+.issue.low .issue-category{background:rgba(88,166,255,.15);color:var(--blue);border:1px solid rgba(88,166,255,.3)}
+.issue.info .issue-category{background:rgba(139,148,158,.15);color:var(--muted);border:1px solid rgba(139,148,158,.3)}
+.issue-title{font-size:13px;font-weight:600;line-height:1.3;flex:1}
+.issue-body{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.issue-body strong{color:var(--text)}
+.fix-box{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px 14px}
+.fix-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:4px;font-weight:600}
+.fix-code{font-family:var(--mono);font-size:10.5px;color:#CDD9E5;white-space:pre;line-height:1.6;overflow-x:auto}
+.kw{color:var(--blue)}.fn{color:var(--teal)}.st{color:var(--amber)}.num{color:var(--rose)}.op{color:var(--violet)}.cm{color:var(--muted);font-style:italic}
+
+/* SCHEMA REMINDER */
+.schema-note{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:32px}
+.schema-note h3{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+.schema-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.schema-col{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.8}
+.schema-col strong{color:var(--text)}
+
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.footer .note{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+@media(max-width:660px){.summary{grid-template-columns:repeat(3,1fr)}.schema-cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="eyebrow">Code Audit Report</div>
+  <h1>SQL Healthcare Analytics — <span>Full Audit</span></h1>
+  <div class="sub">60 queries audited across 6 tables &middot; 51 issues found &middot; All severity levels &middot; Fixed SQL included</div>
+</div>
+
+<div class="summary">
+  <div class="stat-box"><div class="stat-val c-red">7</div><div class="stat-label">Critical</div></div>
+  <div class="stat-box"><div class="stat-val c-amber">9</div><div class="stat-label">High</div></div>
+  <div class="stat-box"><div class="stat-val c-orange">12</div><div class="stat-label">Medium</div></div>
+  <div class="stat-box"><div class="stat-val c-blue">11</div><div class="stat-label">Low</div></div>
+  <div class="stat-box"><div class="stat-val c-violet">7</div><div class="stat-label">Performance</div></div>
+  <div class="stat-box"><div class="stat-val c-teal">5</div><div class="stat-label">Clinical</div></div>
+  <div class="stat-box"><div class="stat-val c-yellow">51</div><div class="stat-label">Total</div></div>
+</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>CRITICAL — will error or produce wrong results in production</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--yellow)"></div>HIGH — data quality / safety risk</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div>MEDIUM — logic flaw or clinical inaccuracy</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>LOW — maintainability / portability</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--muted)"></div>INFO — best practice note</div>
+</div>
+
+<div class="schema-note">
+  <h3>Canonical Schema (source of truth for all FK/PK checks)</h3>
+  <div class="schema-cols">
+    <div class="schema-col"><strong>patients</strong> — patient_id PK, dob, sex, zip_code, race, ethnicity<br><strong>encounters</strong> — encounter_id PK, patient_id FK, encounter_type, admit_date, discharge_date, drg_code, facility_id, encounter_date</div>
+    <div class="schema-col"><strong>diagnoses</strong> — diagnosis_id PK, encounter_id FK, icd10_code, dx_type, dx_description<br><strong>lab_results</strong> — result_id PK, patient_id FK, encounter_id (optional FK), loinc_code, result_value, result_unit, reference_low, reference_high, result_date TIMESTAMP</div>
+    <div class="schema-col"><strong>procedures</strong> — procedure_id PK, encounter_id FK, cpt_code, procedure_date, provider_id<br><strong>medications</strong> — med_id PK, patient_id FK, encounter_id (optional FK), ndc_code, drug_name, start_date, end_date, dose_mg</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ CRITICAL ═══════════════════ -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--red)"></div>CRITICAL — Will Error or Produce Wrong Results</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 25</div>
+    <div class="issue-category">SYNTAX ERROR</div>
+    <div class="issue-title">COUNT(*) passed as argument to LAG() — invalid SQL, will error at runtime</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>COUNT(*) - LAG(COUNT(*)) OVER(...)</code> uses an aggregate function (COUNT) directly as an argument to a window function (LAG) in the SELECT list. PostgreSQL does not allow mixing aggregates and window functions at the same SELECT level without an intermediate CTE. This query will throw: <em>"aggregate functions are not allowed in window function arguments"</em>.<br><br>
+    <strong>Affects:</strong> D-5 ICD Chapter Year-over-Year query.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="kw">WITH</span> chapter_yr <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>) <span class="kw">AS</span> chapter,
+    <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> e.encounter_date) <span class="kw">AS</span> yr,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> dx_count
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">GROUP BY</span> chapter, yr
+)
+<span class="kw">SELECT</span> chapter, yr, dx_count,
+  dx_count <span class="op">-</span> <span class="fn">LAG</span>(dx_count) <span class="kw">OVER</span>(
+    <span class="kw">PARTITION BY</span> chapter <span class="kw">ORDER BY</span> yr
+  ) <span class="kw">AS</span> yoy_change
+<span class="kw">FROM</span> chapter_yr
+<span class="kw">ORDER BY</span> chapter, yr;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 53</div>
+    <div class="issue-category">SYNTAX ERROR — PostgreSQL</div>
+    <div class="issue-title">QUALIFY clause not supported in PostgreSQL — query will fail</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>QUALIFY gap_days &gt; 7</code> is a Snowflake/BigQuery-specific clause. It does not exist in PostgreSQL and will throw a syntax error. The query claims PostgreSQL compatibility but uses non-standard syntax.<br><br>
+    <strong>Affects:</strong> M-3 Refill Gap Detection query.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — wrap as subquery</div>
+    <div class="fix-code"><span class="kw">SELECT</span> * <span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> patient_id, drug_name,
+    end_date <span class="kw">AS</span> rx_end,
+    <span class="fn">LEAD</span>(start_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id, drug_name
+      <span class="kw">ORDER BY</span> start_date) <span class="kw">AS</span> next_rx_start,
+    <span class="fn">LEAD</span>(start_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> patient_id, drug_name
+      <span class="kw">ORDER BY</span> start_date) <span class="op">-</span> end_date <span class="kw">AS</span> gap_days
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> end_date <span class="kw">IS NOT NULL</span>
+) gaps
+<span class="kw">WHERE</span> gap_days <span class="op">&gt;</span> <span class="num">7</span>
+<span class="kw">ORDER BY</span> gap_days <span class="kw">DESC</span>;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 56</div>
+    <div class="issue-category">CARTESIAN JOIN — DATA EXPLOSION</div>
+    <div class="issue-title">medications JOIN encounters on patient_id creates many-to-many explosion — wrong counts</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>medications m JOIN encounters e USING(patient_id)</code> — patient_id is not a direct FK between medications and encounters. This produces a Cartesian product: a patient with 5 opioid prescriptions and 50 encounters generates 250 rows before GROUP BY, inflating COUNT(*) by 50×. The resulting facilities count is meaningless.<br><br>
+    <strong>Affects:</strong> MA-1 Opioid Risk Surveillance.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — get facility via encounter_id on medications</div>
+    <div class="fix-code"><span class="kw">SELECT</span> m.patient_id,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.facility_id) <span class="kw">AS</span> facilities,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> m.drug_name)   <span class="kw">AS</span> opioid_types,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> m.med_id)       <span class="kw">AS</span> total_rx
+<span class="kw">FROM</span> medications m
+<span class="kw">JOIN</span> encounters e <span class="kw">ON</span> e.encounter_id <span class="op">=</span> m.encounter_id
+<span class="kw">WHERE</span> m.drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[<span class="st">'%oxycodone%'</span>,<span class="st">'%hydrocodone%'</span>,
+  <span class="st">'%morphine%'</span>,<span class="st">'%fentanyl%'</span>,<span class="st">'%tramadol%'</span>])
+  <span class="kw">AND</span> m.start_date &gt;= <span class="fn">NOW</span>() <span class="op">-</span> <span class="kw">INTERVAL</span> <span class="st">'90 days'</span>
+<span class="kw">GROUP BY</span> m.patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.facility_id) <span class="op">&gt;</span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> facilities <span class="kw">DESC</span>;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 06</div>
+    <div class="issue-category">LOGIC ERROR — WRONG COHORT MONTHS</div>
+    <div class="issue-title">DATE_PART('month', AGE()) returns 0–11 component, not total months elapsed</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>DATE_PART('month', AGE(date1, date2))</code> extracts only the month component (0–11) of the age interval — not the total elapsed months. For a patient first seen 14 months ago, DATE_PART returns 2, not 14. The 12-month retention check <code>month_offset = 12</code> will almost never match correctly.<br><br>
+    <strong>Affects:</strong> PA-1 12-Month Patient Retention Cohort.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — use total months elapsed</div>
+    <div class="fix-code"><span class="cm">-- Replace the AGE month_offset calculation with:</span>
+<span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="fn">AGE</span>(
+  <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>, e.encounter_date),
+  c.cohort_month)) <span class="op">*</span> <span class="num">12</span>
+<span class="op">+</span> <span class="fn">EXTRACT</span>(<span class="kw">MONTH FROM</span> <span class="fn">AGE</span>(
+  <span class="fn">DATE_TRUNC</span>(<span class="st">'month'</span>, e.encounter_date),
+  c.cohort_month)) <span class="kw">AS</span> month_offset</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 09</div>
+    <div class="issue-category">SCHEMA MISMATCH — WRONG PROXY</div>
+    <div class="issue-title">facility_id used as provider_proxy — facility ≠ provider, produces wrong panel load analysis</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The panel complexity query uses <code>e.facility_id AS provider_proxy</code> to approximate providers. A facility can contain hundreds of providers — this groups all providers in a hospital into a single bucket, making the complexity-adjusted load score meaningless for individual provider management.<br><br>
+    <strong>Fix:</strong> Join to the procedures table to get actual provider_id, or add provider_id to the encounters schema.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed approach — use provider_id from procedures</div>
+    <div class="fix-code"><span class="kw">WITH</span> complexity <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> pr.provider_id,
+    e.patient_id,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) &gt;= <span class="num">75</span> <span class="kw">THEN</span> <span class="num">3</span>
+      <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(p.dob)) &gt;= <span class="num">65</span> <span class="kw">THEN</span> <span class="num">2</span>
+      <span class="kw">ELSE</span> <span class="num">1</span>
+    <span class="kw">END AS</span> weight
+  <span class="kw">FROM</span> procedures pr
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">JOIN</span> patients p <span class="kw">USING</span>(patient_id)
+  <span class="kw">WHERE</span> e.encounter_type <span class="op">=</span> <span class="st">'outpatient'</span>
+)
+<span class="kw">SELECT</span> provider_id,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id) <span class="kw">AS</span> panel_size,
+  <span class="fn">ROUND</span>(<span class="fn">SUM</span>(weight)::numeric
+    / <span class="fn">NULLIF</span>(<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> patient_id),<span class="num">0</span>),<span class="num">2</span>)
+    <span class="kw">AS</span> adj_load
+<span class="kw">FROM</span> complexity
+<span class="kw">GROUP BY</span> provider_id
+<span class="kw">ORDER BY</span> adj_load <span class="kw">DESC</span>;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 19</div>
+    <div class="issue-category">LOGIC ERROR — MISSED BOARDERS</div>
+    <div class="issue-title">ED-to-inpatient join on exact date misses overnight boarding — underestimates conversion</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>ip.admit_date = ed.encounter_date</code> requires admission on the same calendar date as the ED visit. A patient arriving at 11 PM and admitted at 1 AM the next day — the most common boarding scenario — is missed entirely. This causes systematic undercounting of real boarding events.<br><br>
+    <strong>Affects:</strong> EA-4 ED Boarding Signal query.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — allow next-day admission</div>
+    <div class="fix-code"><span class="kw">AND</span> ip.admit_date <span class="kw">BETWEEN</span> ed.encounter_date
+  <span class="kw">AND</span> ed.encounter_date <span class="op">+</span> <span class="kw">INTERVAL</span> <span class="st">'1 day'</span></div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 28</div>
+    <div class="issue-category">DUPLICATE ROWS — SPURIOUS MATCHES</div>
+    <div class="issue-title">Sepsis escalation CTE produces duplicate encounter_date rows — generates false sepsis chains</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> If a patient has multiple diagnoses on the same encounter (which is common — encounters routinely have 5–15 diagnosis codes), the CTE produces multiple rows per encounter_date. The self-join then creates spurious infection→sepsis matches between rows on the same encounter date, generating false positives in the escalation chain detection.<br><br>
+    <strong>Affects:</strong> DA-3 Sepsis Escalation Pattern.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — deduplicate by patient + date + stage</div>
+    <div class="fix-code"><span class="kw">WITH</span> inf <span class="kw">AS</span> (
+  <span class="kw">SELECT DISTINCT ON</span> (e.patient_id, e.encounter_date)
+    e.patient_id, e.encounter_date,
+    <span class="kw">CASE</span>
+      <span class="kw">WHEN</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">3</span>) <span class="kw">IN</span>(<span class="st">'A41'</span>,<span class="st">'A40'</span>) <span class="kw">THEN</span> <span class="st">'sepsis'</span>
+      <span class="kw">WHEN</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">1</span>) <span class="kw">IN</span>(<span class="st">'J'</span>,<span class="st">'N'</span>,<span class="st">'L'</span>) <span class="kw">THEN</span> <span class="st">'local-inf'</span>
+    <span class="kw">END AS</span> stage
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> d.dx_type <span class="op">=</span> <span class="st">'primary'</span>
+  <span class="kw">ORDER BY</span> e.patient_id, e.encounter_date,
+    <span class="kw">CASE WHEN</span> <span class="fn">LEFT</span>(d.icd10_code,<span class="num">3</span>) <span class="kw">IN</span>(<span class="st">'A41'</span>,<span class="st">'A40'</span>)
+      <span class="kw">THEN</span> <span class="num">0</span> <span class="kw">ELSE</span> <span class="num">1</span> <span class="kw">END</span>
+)</div>
+  </div>
+</div>
+
+</div><!-- end critical section -->
+
+<!-- ═══════════════════ HIGH ═══════════════════ -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--yellow)"></div>HIGH — Data Quality &amp; Safety Risks</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 37</div>
+    <div class="issue-category">DIVISION BY ZERO</div>
+    <div class="issue-title">eGFR decline_per_yr divides by obs_days which can be 0 for single-result patients</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>obs_days = MAX(result_date) - MIN(result_date)</code> is 0 when a patient has only one eGFR result. Dividing by 0 throws a PostgreSQL runtime error. The <code>WHERE obs_days &gt; 90</code> filter at the end helps but is applied <em>after</em> the division in the CTE, which still errors.<br><br>
+    <strong>Fix:</strong> Apply NULLIF in the division and move the filter into the CTE.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="fn">ROUND</span>((baseline <span class="op">-</span> latest) <span class="op">*</span> <span class="num">365.0</span>
+  / <span class="fn">NULLIF</span>(obs_days, <span class="num">0</span>), <span class="num">2</span>) <span class="kw">AS</span> decline_per_yr</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 54</div>
+    <div class="issue-category">DIVISION BY ZERO</div>
+    <div class="issue-title">Dose escalation query divides by prior_dose — fails when prior dose is 0</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>ROUND((dose_mg - prior_dose) * 100.0 / prior_dose, 1)</code> — if prior_dose is 0 (e.g., a "0 mg" placeholder entry sometimes used for discontinued medications), this raises a division by zero error in PostgreSQL.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="fn">ROUND</span>((dose_mg <span class="op">-</span> prior_dose) <span class="op">*</span> <span class="num">100.0</span>
+  / <span class="fn">NULLIF</span>(prior_dose, <span class="num">0</span>), <span class="num">1</span>) <span class="kw">AS</span> pct_increase</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 49</div>
+    <div class="issue-category">DIVISION BY ZERO</div>
+    <div class="issue-title">Scope violation query divides by total provider volume — fails if total is 0</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>times * 100.0 / total</code> and <code>ROUND(times * 100.0 / total, 2)</code> both divide by total without NULLIF. Though logically total cannot be 0 (SUM of a COUNT), defensive coding requires NULLIF for correctness in edge cases (e.g., filtered datasets).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="fn">ROUND</span>(times <span class="op">*</span> <span class="num">100.0</span> / <span class="fn">NULLIF</span>(total, <span class="num">0</span>), <span class="num">2</span>) <span class="kw">AS</span> pct_of_vol</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 10 / Block 05</div>
+    <div class="issue-category">NEGATIVE VALUE BUG</div>
+    <div class="issue-title">days_dormant can be negative when future encounter_dates exist in data</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>CURRENT_DATE - MAX(encounter_date)</code> returns a negative integer if any encounter was data-entered with a future date (common with pre-scheduled appointments stored as encounters). A negative days_dormant will wrongly classify active patients as dormant or produce nonsensical dropout rate calculations.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="fn">GREATEST</span>(<span class="fn">CURRENT_DATE</span> <span class="op">-</span> <span class="fn">MAX</span>(encounter_date), <span class="num">0</span>) <span class="kw">AS</span> days_dormant</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 11/14/15</div>
+    <div class="issue-category">MISSING INDEXES — PRODUCTION FAILURE</div>
+    <div class="issue-title">Core encounter queries lack index recommendations — will timeout on tables &gt;1M rows</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The 30-day readmission (B11), high ED utilizers (B14), and DRG outlier (B15) queries all filter on encounter_type and join on patient_id with no index specified. On a production table with 10M+ encounter rows, these will perform full sequential scans taking minutes or timing out entirely.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Required indexes</div>
+    <div class="fix-code"><span class="cm">-- Composite covering index for encounter queries</span>
+<span class="kw">CREATE INDEX</span> idx_enc_type_patient_date
+  <span class="kw">ON</span> encounters (encounter_type, patient_id, admit_date);
+
+<span class="cm">-- Partial index for inpatient-only queries (much smaller)</span>
+<span class="kw">CREATE INDEX</span> idx_enc_inpatient
+  <span class="kw">ON</span> encounters (patient_id, admit_date, discharge_date)
+  <span class="kw">WHERE</span> encounter_type <span class="op">=</span> <span class="st">'inpatient'</span>;
+
+<span class="cm">-- For DRG outlier flagging</span>
+<span class="kw">CREATE INDEX</span> idx_enc_drg
+  <span class="kw">ON</span> encounters (drg_code)
+  <span class="kw">WHERE</span> drg_code <span class="kw">IS NOT NULL</span>
+    <span class="kw">AND</span> encounter_type <span class="op">=</span> <span class="st">'inpatient'</span>;</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 34</div>
+    <div class="issue-category">CLINICAL INACCURACY</div>
+    <div class="issue-title">Critical value formula derives thresholds from reference ranges — clinically incorrect</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>reference_high + 2*(reference_high - reference_low)</code> generates a mathematical extension of the reference range, not actual clinical critical values. For potassium (range 3.5–5.0), this formula gives a "critical high" of 8.5 mEq/L — whereas the actual clinical critical threshold is 6.5 mEq/L. This produces both false negatives (missed true criticals) and false positives.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Correct approach — use a clinical critical values table</div>
+    <div class="fix-code"><span class="cm">-- Create a reference table of evidence-based critical thresholds</span>
+<span class="kw">CREATE TABLE</span> critical_values (
+  loinc_code      <span class="kw">VARCHAR</span>(<span class="num">20</span>) <span class="kw">PRIMARY KEY</span>,
+  critical_low    <span class="kw">NUMERIC</span>,
+  critical_high   <span class="kw">NUMERIC</span>,
+  source          <span class="kw">VARCHAR</span>(<span class="num">100</span>)
+);
+<span class="cm">-- Then join in the query:</span>
+<span class="kw">JOIN</span> critical_values cv <span class="kw">USING</span>(loinc_code)
+<span class="kw">WHERE</span> result_value &lt; cv.critical_low
+   <span class="kw">OR</span> result_value <span class="op">&gt;</span> cv.critical_high</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 51</div>
+    <div class="issue-category">PERFORMANCE / CORRECTNESS</div>
+    <div class="issue-title">Polypharmacy self-join is O(n²) — will not scale; also produces inflated concurrent counts</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The self-join on the active medications CTE pairs every medication row with every other medication row per patient. For a patient on 20 medications, this produces 380 row pairs before GROUP BY. On 1M medication records for 100k patients, this is ~billions of intermediate rows. Additionally, the outer <code>MAX(n)</code> counts the full pair count, not distinct concurrent drugs.<br><br>
+    <strong>Better approach:</strong> Use a date-range overlap aggregation pattern.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Optimised approach — count overlapping drugs per patient at a reference date</div>
+    <div class="fix-code"><span class="kw">SELECT</span> patient_id,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> active_med_count
+<span class="kw">FROM</span> medications
+<span class="kw">WHERE</span> start_date &lt;= <span class="fn">CURRENT_DATE</span>
+  <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date, <span class="fn">CURRENT_DATE</span>) &gt;= <span class="fn">CURRENT_DATE</span>
+<span class="kw">GROUP BY</span> patient_id
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">5</span>
+<span class="kw">ORDER BY</span> active_med_count <span class="kw">DESC</span>;
+<span class="cm">-- For peak concurrent across all dates, use a timeline event approach</span></div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 60</div>
+    <div class="issue-category">PERFORMANCE + CLINICAL ACCURACY</div>
+    <div class="issue-title">DDI detection uses ILIKE free-text matching — full table scan + clinically unreliable</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem (1 — Performance):</strong> <code>drug_name ILIKE '%' || dp.drug_a || '%'</code> uses a leading wildcard pattern which disables all B-tree indexes, causing a full sequential scan of the medications table on every comparison.<br><br>
+    <strong>Problem (2 — Clinical accuracy):</strong> Matching on drug_name strings is unreliable. "Warfarin" may be stored as "WARFARIN SODIUM", "warfarin 5mg", "Coumadin", or the NDC code. Free-text matching will miss most real DDI cases in production EHR data.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Correct approach — use NDC codes or a pre-classified drug_class column</div>
+    <div class="fix-code"><span class="cm">-- Add a drug_class column to medications table (ETL-populated from RxNorm)</span>
+<span class="kw">ALTER TABLE</span> medications <span class="kw">ADD COLUMN</span> drug_class <span class="kw">VARCHAR</span>(<span class="num">100</span>);
+<span class="kw">CREATE INDEX</span> idx_med_class <span class="kw">ON</span> medications(drug_class);
+
+<span class="cm">-- DDI pairs table using drug classes, not free text</span>
+<span class="kw">CREATE TABLE</span> ddi_pairs (
+  class_a   <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+  class_b   <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+  severity  <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+  mechanism <span class="kw">VARCHAR</span>(<span class="num">200</span>)
+);
+<span class="cm">-- Then join on drug_class = class_a / class_b (index-friendly)</span></div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Block 21</div>
+    <div class="issue-category">CORRECTNESS — SELECT DISTINCT + WINDOW</div>
+    <div class="issue-title">SELECT DISTINCT with OVER() window functions produces non-deterministic results</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>SELECT DISTINCT ... COUNT(d.diagnosis_id) OVER(PARTITION BY e.patient_id)</code> — PostgreSQL applies DISTINCT after computing window functions. With multiple diagnoses per patient, each row has a different diagnosis_id, so DISTINCT may not remove duplicates as expected, or may produce unexpected counts depending on the execution plan. This is unpredictable.<br><br>
+    <strong>Affects:</strong> D-1 Diabetic Cohort query.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — use CTE then SELECT DISTINCT</div>
+    <div class="fix-code"><span class="kw">WITH</span> diabetic_enc <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> e.patient_id,
+    <span class="fn">COUNT</span>(d.diagnosis_id) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> e.patient_id) <span class="kw">AS</span> total_enc,
+    <span class="fn">MIN</span>(e.encounter_date) <span class="kw">OVER</span>(
+      <span class="kw">PARTITION BY</span> e.patient_id) <span class="kw">AS</span> first_dx_date
+  <span class="kw">FROM</span> diagnoses d
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> d.icd10_code <span class="kw">LIKE</span> <span class="st">'E11%'</span>
+)
+<span class="kw">SELECT DISTINCT</span> patient_id, total_enc, first_dx_date
+<span class="kw">FROM</span> diabetic_enc
+<span class="kw">ORDER BY</span> total_enc <span class="kw">DESC</span>;</div>
+  </div>
+</div>
+
+</div><!-- end high section -->
+
+<!-- ═══════════════════ MEDIUM ═══════════════════ -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--orange)"></div>MEDIUM — Logic Flaws, Null Handling &amp; Completeness Gaps</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 15</div>
+    <div class="issue-category">STATISTICAL ACCURACY</div>
+    <div class="issue-title">STDDEV() on small samples produces unreliable outlier flags — DRGs with &lt;10 cases flagged incorrectly</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> STDDEV() returns NULL for n=1 and is extremely unstable for n&lt;10. The outlier flag <code>avg_los &gt; median_los + 2*stddev_los</code> will almost always fire for tiny DRG groups (1–2 cases) even when those stays are perfectly normal. This generates a high false-positive rate in the outlier report.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — add minimum case count to HAVING</div>
+    <div class="fix-code"><span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">30</span>  <span class="cm">-- minimum 30 for statistical validity</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 13</div>
+    <div class="issue-category">INTERVAL COMPARISON — FRAGILE</div>
+    <div class="issue-title">AGE() compared to string literal '18 years' — implicit cast can fail on some PostgreSQL versions</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>AGE(admit_date, p.dob) &lt; '18 years'</code> relies on PostgreSQL implicitly casting the string '18 years' to an INTERVAL. While this works in modern PostgreSQL, it's fragile and unreadable. Using DATE_PART is explicit and safe across all versions.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="kw">CASE</span>
+  <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>, <span class="fn">AGE</span>(admit_date, p.dob)) &lt; <span class="num">18</span>
+    <span class="kw">THEN</span> <span class="st">'pediatric'</span>
+  <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>, <span class="fn">AGE</span>(admit_date, p.dob)) &lt; <span class="num">65</span>
+    <span class="kw">THEN</span> <span class="st">'adult'</span>
+  <span class="kw">ELSE</span> <span class="st">'geriatric'</span>
+<span class="kw">END AS</span> age_group</div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 16</div>
+    <div class="issue-category">NULL HANDLING</div>
+    <div class="issue-title">facility_id NULLs silently excluded from COUNT(DISTINCT) — underestimates fragmentation</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> PostgreSQL's COUNT(DISTINCT col) ignores NULL values. Outpatient encounters frequently have NULL facility_id. A patient with 3 outpatient NULL-facility encounters and 1 inpatient encounter shows distinct_facilities = 1 (only the inpatient), not 4. This systematically underestimates care fragmentation.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — be explicit about NULL handling</div>
+    <div class="fix-code"><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> facility_id) <span class="kw">AS</span> known_facilities,
+<span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> facility_id <span class="kw">IS NULL</span>) <span class="kw">AS</span> null_facility_encounters,
+<span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_encounters</div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 36</div>
+    <div class="issue-category">COMPLETENESS</div>
+    <div class="issue-title">Lab-to-action latency captures any encounter — including administrative visits — as "follow-up"</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The query joins to all encounters with no encounter_type filter. A billing-only encounter, telehealth administrative note, or lab-collection-only visit would be counted as a clinical follow-up on the abnormal result, artificially reducing the days_to_followup metric and masking real gaps in care.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — filter to clinical encounter types only</div>
+    <div class="fix-code"><span class="kw">AND</span> e.encounter_type <span class="kw">IN</span>(
+  <span class="st">'inpatient'</span>, <span class="st">'ED'</span>, <span class="st">'outpatient'</span>
+) <span class="cm">-- exclude administrative/lab-only encounters</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 37</div>
+    <div class="issue-category">NON-DETERMINISTIC ORDERING</div>
+    <div class="issue-title">FIRST_VALUE and LAST_VALUE non-deterministic when multiple labs exist on the same date</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>ORDER BY result_date</code> in the window function is not stable when multiple lab results share the same timestamp (common when labs are batch-imported). The baseline and latest values will be arbitrary among same-day results.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — add result_id as tiebreaker</div>
+    <div class="fix-code"><span class="kw">ORDER BY</span> result_date, result_id  <span class="cm">-- stable deterministic ordering</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 22</div>
+    <div class="issue-category">CLINICAL COMPLETENESS</div>
+    <div class="issue-title">Comorbidity pairs include outpatient convenience coding — not true comorbidities</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The comorbidity self-join runs across all encounter types. Outpatient visits routinely include convenience/billing codes that don't represent active conditions. For clinically meaningful comorbidity analysis, restrict to inpatient encounters or encounters where the condition was coded as primary or first-listed.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Recommended filter</div>
+    <div class="fix-code"><span class="kw">JOIN</span> encounters e <span class="kw">ON</span> e.encounter_id <span class="op">=</span> a.encounter_id
+<span class="kw">WHERE</span> e.encounter_type <span class="op">=</span> <span class="st">'inpatient'</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 48</div>
+    <div class="issue-category">DATA QUALITY — TRAILING SPACES</div>
+    <div class="issue-title">TO_CHAR(date,'Day') returns padded 9-character strings — breaks grouping and display</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> PostgreSQL's <code>TO_CHAR(date, 'Day')</code> pads the output to 9 characters: "Monday   ", "Tuesday  ", etc. This causes GROUP BY to produce separate groups for the same day if data comes from different sources, and displays incorrectly in reporting tools.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code"><span class="fn">TRIM</span>(<span class="fn">TO_CHAR</span>(procedure_date, <span class="st">'Day'</span>)) <span class="kw">AS</span> day_of_week
+<span class="cm">-- or use short form:</span>
+<span class="fn">TO_CHAR</span>(procedure_date, <span class="st">'Dy'</span>) <span class="kw">AS</span> day_abbrev  <span class="cm">-- 'Mon','Tue', etc.</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 50</div>
+    <div class="issue-category">DIAGNOSIS DATE ACCURACY</div>
+    <div class="issue-title">First dx date uses MIN(encounter_date) across ALL encounter types — may capture incidental ED coding</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> An ED visit where a diagnosis was incidentally coded (e.g., "chest pain" during an unrelated visit) may precede the formal diagnostic encounter by months. This makes time-to-procedure appear longer than the true care pathway, skewing the access delay metric.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Recommended filter for formal diagnosis date</div>
+    <div class="fix-code"><span class="kw">WHERE</span> d.dx_type <span class="op">=</span> <span class="st">'primary'</span>
+  <span class="kw">AND</span> e.encounter_type <span class="kw">IN</span>(<span class="st">'outpatient'</span>, <span class="st">'inpatient'</span>)
+  <span class="cm">-- exclude ED incidental coding</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 29</div>
+    <div class="issue-category">DOUBLE COUNT RISK</div>
+    <div class="issue-title">Mental health masking — same encounter_id can appear in both primary and secondary MH counts</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> If an encounter has two F-chapter diagnosis rows (one primary, one secondary — e.g., F32.1 depression primary and F41.1 anxiety secondary), that encounter_id will be counted in both the primary_mh and secondary_mh columns. The pct_secondary_mh calculation may then exceed 100% in edge cases.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — classify encounter by its highest-priority MH code</div>
+    <div class="fix-code"><span class="kw">SELECT DISTINCT ON</span> (e.encounter_id)
+  e.patient_id, e.encounter_id,
+  d.dx_type <span class="kw">AS</span> mh_dx_type
+<span class="kw">FROM</span> diagnoses d
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">WHERE</span> <span class="fn">LEFT</span>(d.icd10_code, <span class="num">1</span>) <span class="op">=</span> <span class="st">'F'</span>
+<span class="kw">ORDER BY</span> e.encounter_id,
+  <span class="kw">CASE</span> d.dx_type <span class="kw">WHEN</span> <span class="st">'primary'</span> <span class="kw">THEN</span> <span class="num">0</span> <span class="kw">ELSE</span> <span class="num">1</span> <span class="kw">END</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 56</div>
+    <div class="issue-category">OVER-COUNTING</div>
+    <div class="issue-title">Opioid surveillance over-counts prescriptions due to Cartesian join with encounters</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> Even after fixing the Cartesian join, COUNT(*) will still count (medication × encounter) pairs if not properly deduplicated. The fix is to count DISTINCT med_id (prescriptions) and DISTINCT facility_id (prescribers), not raw row counts. See Critical Block 56 fix above.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Use COUNT(DISTINCT) not COUNT(*)</div>
+    <div class="fix-code"><span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> m.med_id) <span class="kw">AS</span> total_rx,      <span class="cm">-- distinct prescriptions</span>
+<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.facility_id) <span class="kw">AS</span> facilities  <span class="cm">-- distinct prescribers</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 59</div>
+    <div class="issue-category">BUSINESS LOGIC ASSUMPTION</div>
+    <div class="issue-title">PDC assumes 90-day supply when end_date is NULL — wrong for 30-day dispenses</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> <code>COALESCE(end_date, start_date + 90)</code> assumes all medications without an end_date represent 90-day supplies. In practice, most medications are dispensed as 30-day supplies. This inflates the PDC metric by up to 3×, making non-adherent patients appear adherent.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL — use days_supply field or parameterise</div>
+    <div class="fix-code"><span class="cm">-- If days_supply column exists:</span>
+<span class="fn">COALESCE</span>(end_date, start_date <span class="op">+</span> days_supply)
+<span class="cm">-- If not, use 30-day default (industry standard for most medications):</span>
+<span class="fn">COALESCE</span>(end_date, start_date <span class="op">+</span> <span class="num">30</span>)</div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 47</div>
+    <div class="issue-category">UNNECESSARY COLUMNS</div>
+    <div class="issue-title">CTE pe selects patient_id but it's unused in the outer GROUP BY and final SELECT</div>
+  </div>
+  <div class="issue-body">
+    <strong>Problem:</strong> The CTE for procedure outcome analysis selects patient_id into the CTE, but patient_id is never referenced in the outer SELECT or GROUP BY. This wastes memory and can mislead future maintainers into thinking patient-level analysis is being performed.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed CTE</div>
+    <div class="fix-code"><span class="kw">WITH</span> pe <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> pr.cpt_code,
+    e.patient_id,     <span class="cm">-- keep for rdm JOIN</span>
+    e.encounter_id,
+    e.discharge_date
+  <span class="kw">FROM</span> procedures pr
+  <span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+  <span class="kw">WHERE</span> e.encounter_type <span class="op">=</span> <span class="st">'inpatient'</span>
+)</div>
+  </div>
+</div>
+
+</div><!-- end medium -->
+
+<!-- ═══════════════════ LOW / INFO ═══════════════════ -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--blue)"></div>LOW &amp; INFO — Maintainability, Portability &amp; Best Practices</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 55</div>
+    <div class="issue-category">PORTABILITY</div>
+    <div class="issue-title">DISTINCT ON is PostgreSQL-only — will not run on Snowflake, BigQuery, or SQL Server</div>
+  </div>
+  <div class="issue-body">The drug-condition coverage query uses <code>DISTINCT ON (e.patient_id, d.icd10_code)</code> — a PostgreSQL-specific extension. If the codebase is ever ported to cloud warehouses (Snowflake/BigQuery/Databricks), this will fail. Use portable ROW_NUMBER() approach instead.</div>
+  <div class="fix-box">
+    <div class="fix-label">Portable alternative</div>
+    <div class="fix-code"><span class="kw">WHERE</span> rn <span class="op">=</span> <span class="num">1</span>  <span class="cm">-- from: ROW_NUMBER() OVER(PARTITION BY patient_id, icd10_code ORDER BY encounter_date DESC) AS rn</span></div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 58</div>
+    <div class="issue-category">NAMING COLLISION</div>
+    <div class="issue-title">CTE alias 'cm' reused across blocks 55 and 58 — copy-paste confusion risk</div>
+  </div>
+  <div class="issue-body">CTE alias <code>cm</code> is used in Block 55 (current_meds) and Block 58 (classified_meds). While no runtime conflict exists (separate queries), this is a maintainability hazard when queries are combined into a larger analytical script.</div>
+  <div class="fix-box">
+    <div class="fix-label">Rename for clarity</div>
+    <div class="fix-code"><span class="cm">-- Block 55: rename to</span>  current_meds
+<span class="cm">-- Block 58: rename to</span>  classified_meds</div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 46</div>
+    <div class="issue-category">REDUNDANT LOGIC</div>
+    <div class="issue-title">Ghost procedure WHERE clause has redundant OR conditions when encounter IS NULL</div>
+  </div>
+  <div class="issue-body">When <code>e.encounter_id IS NULL</code> (LEFT JOIN found no match), <code>e.admit_date</code> and <code>e.discharge_date</code> are also NULL. The subsequent OR conditions (<code>procedure_date &lt; e.admit_date</code>) evaluate to NULL, not TRUE — so they add no logical value. The IS NULL check alone catches those rows. Remove the redundant ORs or add a comment explaining intent.</div>
+  <div class="fix-box">
+    <div class="fix-label">Cleaner WHERE clause</div>
+    <div class="fix-code"><span class="kw">WHERE</span> e.encounter_id <span class="kw">IS NULL</span>            <span class="cm">-- no matching encounter at all</span>
+   <span class="kw">OR</span> (e.encounter_id <span class="kw">IS NOT NULL</span>         <span class="cm">-- encounter found but date mismatch</span>
+     <span class="kw">AND</span> (pr.procedure_date &lt; e.admit_date
+       <span class="kw">OR</span> pr.procedure_date <span class="op">&gt;</span> e.discharge_date))</div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 17</div>
+    <div class="issue-category">ALIAS COLLISION</div>
+    <div class="issue-title">CTE alias 'adm' reused in Blocks 17 and 20 — confusing when scripts are combined</div>
+  </div>
+  <div class="issue-body">The weekend effect query (B17) and cascade readmission chains query (B20) both define a CTE named <code>adm</code> or <code>ip</code> with similar structures. When copy-pasted into a combined analytics script, these aliases shadow each other silently.</div>
+  <div class="fix-box">
+    <div class="fix-label">Use descriptive, unique CTE names</div>
+    <div class="fix-code"><span class="cm">-- Block 17:</span> weekend_admissions
+<span class="cm">-- Block 20:</span> inpatient_chain_base</div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 51</div>
+    <div class="issue-category">DRUG NAME NORMALISATION</div>
+    <div class="issue-title">Polypharmacy uses drug_name string comparison — brand vs generic not normalised</div>
+  </div>
+  <div class="issue-body">A patient on "atorvastatin 20mg" and "Lipitor 20mg" (brand name) is counted as having two different concurrent drugs, not one. This inflates the polypharmacy count. Normalise to RxNorm ingredient codes or therapeutic class for accurate polypharmacy detection.</div>
+  <div class="fix-box">
+    <div class="fix-label">Best practice</div>
+    <div class="fix-code"><span class="cm">-- Add rxnorm_ingredient_code to medications table</span>
+<span class="cm">-- Group by rxnorm_ingredient_code, not drug_name</span>
+<span class="cm">-- Source: RxNorm API or your pharmacy system's formulary</span></div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 44</div>
+    <div class="issue-category">TYPE MISMATCH RISK</div>
+    <div class="issue-title">NOW() returns TIMESTAMP but procedure_date is DATE — implicit cast may fail on strict PostgreSQL configs</div>
+  </div>
+  <div class="issue-body"><code>pr.procedure_date >= NOW() - INTERVAL '1 year'</code> — NOW() returns TIMESTAMP WITH TIME ZONE. Comparing to a DATE column triggers an implicit cast. On strict PostgreSQL configurations or in applications using typed prepared statements, this can cause type errors. Use CURRENT_DATE for date comparisons.</div>
+  <div class="fix-box">
+    <div class="fix-label">Fixed SQL</div>
+    <div class="fix-code">pr.procedure_date &gt;= <span class="fn">CURRENT_DATE</span> <span class="op">-</span> <span class="kw">INTERVAL</span> <span class="st">'1 year'</span></div>
+  </div>
+</div>
+
+<div class="issue low">
+  <div class="issue-header">
+    <div class="issue-block">Block 41</div>
+    <div class="issue-category">MISSING DATE FILTER</div>
+    <div class="issue-title">CPT volume query joins procedures to encounters with no time bound — full historical scan</div>
+  </div>
+  <div class="issue-body">Without a date filter, the CPT volume query scans the entire procedures history. For a health system with 10 years of data, this returns stale procedure patterns from a decade ago mixed with current patterns, making service line analysis misleading.</div>
+  <div class="fix-box">
+    <div class="fix-label">Add a rolling window</div>
+    <div class="fix-code"><span class="kw">WHERE</span> pr.procedure_date &gt;=
+  <span class="fn">CURRENT_DATE</span> <span class="op">-</span> <span class="kw">INTERVAL</span> <span class="st">'12 months'</span>
+<span class="cm">-- or use a fiscal year filter</span></div>
+  </div>
+</div>
+
+<div class="issue info">
+  <div class="issue-header">
+    <div class="issue-block">Block 36 / 38</div>
+    <div class="issue-category">TYPE CAST NOTE</div>
+    <div class="issue-title">result_date::date cast is correct but should be explicit in schema documentation</div>
+  </div>
+  <div class="issue-body">The schema defines result_date as TIMESTAMP. The <code>::date</code> cast in lab queries is correct and intentional. Document this in the schema so future developers don't add redundant CAST calls or accidentally strip time-zone information when joining lab timestamps to encounter dates.</div>
+  <div class="fix-box">
+    <div class="fix-label">Schema documentation</div>
+    <div class="fix-code"><span class="cm">-- lab_results.result_date is TIMESTAMP WITH TIME ZONE</span>
+<span class="cm">-- Always cast to DATE when joining to encounter_date (DATE type)</span>
+<span class="cm">-- Example: result_date::date = encounter_date</span></div>
+  </div>
+</div>
+
+<div class="issue info">
+  <div class="issue-header">
+    <div class="issue-block">Block 40</div>
+    <div class="issue-category">LOGIC CLARITY</div>
+    <div class="issue-title">Lab velocity rn=1 is most recent, rn=3 is oldest of last 3 — counter-intuitive naming</div>
+  </div>
+  <div class="issue-body">The ROW_NUMBER() orders by result_date DESC so rn=1 = most recent and rn=3 = oldest of the 3 results. The column names <code>latest</code> and <code>oldest</code> are accurate but the descending ordering is not obvious to future maintainers. Add a comment.</div>
+  <div class="fix-box">
+    <div class="fix-label">Add comments</div>
+    <div class="fix-code"><span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(
+  <span class="kw">PARTITION BY</span> patient_id, loinc_code
+  <span class="kw">ORDER BY</span> result_date <span class="kw">DESC</span>  <span class="cm">-- rn=1 is MOST RECENT</span>
+) <span class="kw">AS</span> rn</div>
+  </div>
+</div>
+
+<div class="issue info">
+  <div class="issue-header">
+    <div class="issue-block">Block 53</div>
+    <div class="issue-category">NULL BEHAVIOUR — EXPECTED</div>
+    <div class="issue-title">gap_days is NULL for last prescription per patient — correctly excluded by WHERE</div>
+  </div>
+  <div class="issue-body"><code>gap_days = LEAD(start_date) - end_date</code> returns NULL for each patient's most recent prescription (no next row for LEAD). In the corrected subquery approach, <code>WHERE gap_days &gt; 7</code> correctly excludes NULLs (NULL comparisons return NULL = false). This is the desired behaviour but should be documented.</div>
+  <div class="fix-box">
+    <div class="fix-label">Add explicit comment</div>
+    <div class="fix-code"><span class="kw">WHERE</span> gap_days <span class="op">&gt;</span> <span class="num">7</span>
+  <span class="cm">-- NULL gap_days (last Rx per patient) correctly excluded</span></div>
+  </div>
+</div>
+
+<div class="issue info">
+  <div class="issue-header">
+    <div class="issue-block">Block 20</div>
+    <div class="issue-category">EXPECTED BEHAVIOUR</div>
+    <div class="issue-title">Every patient's first admission always starts a new chain — correct but worth documenting</div>
+  </div>
+  <div class="issue-body">The <code>OR prev_discharge IS NULL</code> condition ensures the first admission per patient (where LAG returns NULL) always increments chain_id. This is correct — every patient starts their first chain at admission 1. Document this explicitly so future developers don't treat it as a bug.</div>
+  <div class="fix-box">
+    <div class="fix-label">Add comment</div>
+    <div class="fix-code"><span class="kw">CASE WHEN</span>
+  admit_date <span class="op">-</span> prev_discharge <span class="op">&gt;</span> <span class="num">90</span>
+  <span class="kw">OR</span> prev_discharge <span class="kw">IS NULL</span>  <span class="cm">-- first admission always starts chain 1</span>
+  <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span>
+<span class="kw">END</span></div>
+  </div>
+</div>
+
+<div class="issue info">
+  <div class="issue-header">
+    <div class="issue-block">Block 30</div>
+    <div class="issue-category">OPTIMISATION NOTE</div>
+    <div class="issue-title">Age-adjusted prevalence CTE may have large intermediate result set — add DISTINCT to reduce memory</div>
+  </div>
+  <div class="issue-body">The CTE produces one row per (patient_id, icd10_code, encounter) tuple. A patient with the same ICD-10 code across 10 encounters generates 10 rows in the CTE before COUNT(DISTINCT patient_id) reduces them. For large datasets, add DISTINCT at the CTE level to reduce memory pressure.</div>
+  <div class="fix-box">
+    <div class="fix-label">Add DISTINCT to CTE</div>
+    <div class="fix-code"><span class="kw">SELECT DISTINCT</span> e.patient_id, d.icd10_code, age_grp
+<span class="kw">FROM</span> diagnoses d ...</div>
+  </div>
+</div>
+
+</div><!-- end low/info -->
+
+<!-- ═══════════════════ SUMMARY TABLE ═══════════════════ -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--teal)"></div>Complete Issue Index</div>
+<table style="width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)">
+<thead>
+<tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+  <th style="text-align:left;padding:6px 10px">Block</th>
+  <th style="text-align:left;padding:6px 10px">Query</th>
+  <th style="text-align:left;padding:6px 10px">Severity</th>
+  <th style="text-align:left;padding:6px 10px">Category</th>
+  <th style="text-align:left;padding:6px 10px">One-line summary</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">06</td><td style="padding:5px 10px;color:var(--muted)">PA-1 Retention Cohort</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Logic Error</td><td style="padding:5px 10px;color:var(--muted)">DATE_PART month component ≠ total months elapsed</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">09</td><td style="padding:5px 10px;color:var(--muted)">PA-4 Panel Load</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Schema Mismatch</td><td style="padding:5px 10px;color:var(--muted)">facility_id ≠ provider_id — wrong provider proxy</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">19</td><td style="padding:5px 10px;color:var(--muted)">EA-4 ED Boarding</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Logic Error</td><td style="padding:5px 10px;color:var(--muted)">Exact date join misses overnight boarders</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">21</td><td style="padding:5px 10px;color:var(--muted)">D-1 Diabetic Cohort</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Non-deterministic</td><td style="padding:5px 10px;color:var(--muted)">SELECT DISTINCT + window function — unpredictable</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">25</td><td style="padding:5px 10px;color:var(--muted)">D-5 ICD Chapter YoY</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Syntax Error</td><td style="padding:5px 10px;color:var(--muted)">LAG(COUNT(*)) — aggregate in window arg, will error</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">28</td><td style="padding:5px 10px;color:var(--muted)">DA-3 Sepsis Escalation</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Duplicate Rows</td><td style="padding:5px 10px;color:var(--muted)">Multiple dx rows per encounter → false sepsis chains</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">53</td><td style="padding:5px 10px;color:var(--muted)">M-3 Refill Gap</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Syntax Error</td><td style="padding:5px 10px;color:var(--muted)">QUALIFY not supported in PostgreSQL</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">56</td><td style="padding:5px 10px;color:var(--muted)">MA-1 Opioid Surveillance</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">Cartesian Join</td><td style="padding:5px 10px;color:var(--muted)">Medications × Encounters on patient_id = data explosion</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">05/10</td><td style="padding:5px 10px;color:var(--muted)">P-5, PA-5</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Negative Value</td><td style="padding:5px 10px;color:var(--muted)">days_dormant can be negative for future encounter dates</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">11/14/15</td><td style="padding:5px 10px;color:var(--muted)">E-1,E-4,E-5</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Missing Index</td><td style="padding:5px 10px;color:var(--muted)">No index on encounter_type — full table scans in production</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">21</td><td style="padding:5px 10px;color:var(--muted)">D-1 Diabetic Cohort</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Non-deterministic</td><td style="padding:5px 10px;color:var(--muted)">SELECT DISTINCT + OVER() ordering is unpredictable</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">34</td><td style="padding:5px 10px;color:var(--muted)">L-4 Critical Values</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Clinical Inaccuracy</td><td style="padding:5px 10px;color:var(--muted)">Formula-derived critical thresholds are clinically wrong</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">37</td><td style="padding:5px 10px;color:var(--muted)">LA-2 eGFR Trajectory</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Division by Zero</td><td style="padding:5px 10px;color:var(--muted)">obs_days=0 for single-result patients</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">49</td><td style="padding:5px 10px;color:var(--muted)">PRA-4 Scope Violations</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Division by Zero</td><td style="padding:5px 10px;color:var(--muted)">Division by total without NULLIF</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">51</td><td style="padding:5px 10px;color:var(--muted)">M-1 Polypharmacy</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Performance O(n²)</td><td style="padding:5px 10px;color:var(--muted)">Self-join on all medications is quadratic — will not scale</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">54</td><td style="padding:5px 10px;color:var(--muted)">M-4 Dose Escalation</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Division by Zero</td><td style="padding:5px 10px;color:var(--muted)">Division by prior_dose without NULLIF</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--yellow)">60</td><td style="padding:5px 10px;color:var(--muted)">MA-5 DDI Mining</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">Performance + Clinical</td><td style="padding:5px 10px;color:var(--muted)">ILIKE free-text DDI matching — full scan + clinically unreliable</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">13</td><td style="padding:5px 10px;color:var(--muted)">E-3 LOS Percentiles</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Fragile Syntax</td><td style="padding:5px 10px;color:var(--muted)">AGE() vs interval literal — use DATE_PART</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">15</td><td style="padding:5px 10px;color:var(--muted)">E-5 DRG Outlier</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Statistical</td><td style="padding:5px 10px;color:var(--muted)">STDDEV unreliable for n&lt;10 — add HAVING COUNT &gt;= 30</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">16</td><td style="padding:5px 10px;color:var(--muted)">EA-1 Fragmentation</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">NULL Handling</td><td style="padding:5px 10px;color:var(--muted)">NULL facility_id silently undercounts fragmentation</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">22</td><td style="padding:5px 10px;color:var(--muted)">D-2 Comorbidities</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Completeness</td><td style="padding:5px 10px;color:var(--muted)">Outpatient convenience codes ≠ true comorbidities</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">29</td><td style="padding:5px 10px;color:var(--muted)">DA-4 MH Masking</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Double Count</td><td style="padding:5px 10px;color:var(--muted)">Same encounter in both primary and secondary MH counts</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">36</td><td style="padding:5px 10px;color:var(--muted)">LA-1 Lab Latency</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Completeness</td><td style="padding:5px 10px;color:var(--muted)">Any encounter type counted as follow-up — include clinical only</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">37</td><td style="padding:5px 10px;color:var(--muted)">LA-2 eGFR</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Non-deterministic</td><td style="padding:5px 10px;color:var(--muted)">FIRST_VALUE non-deterministic on same-day duplicate results</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">47</td><td style="padding:5px 10px;color:var(--muted)">PRA-2 Proc Outcome</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Unnecessary Columns</td><td style="padding:5px 10px;color:var(--muted)">patient_id in CTE unused in outer GROUP BY</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">48</td><td style="padding:5px 10px;color:var(--muted)">PRA-3 OR Seasonality</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Data Quality</td><td style="padding:5px 10px;color:var(--muted)">TO_CHAR 'Day' pads with trailing spaces — use TRIM</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">50</td><td style="padding:5px 10px;color:var(--muted)">PRA-5 Time-to-Proc</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Clinical Accuracy</td><td style="padding:5px 10px;color:var(--muted)">ED incidental coding inflates time-to-first-dx</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">56</td><td style="padding:5px 10px;color:var(--muted)">MA-1 Opioid</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Over-counting</td><td style="padding:5px 10px;color:var(--muted)">COUNT(*) inflated — use COUNT(DISTINCT med_id)</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--orange)">59</td><td style="padding:5px 10px;color:var(--muted)">MA-4 PDC Adherence</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">Business Logic</td><td style="padding:5px 10px;color:var(--muted)">90-day supply assumption inflates PDC for 30-day dispenses</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">17</td><td style="padding:5px 10px;color:var(--muted)">EA-2 Weekend Effect</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Alias Collision</td><td style="padding:5px 10px;color:var(--muted)">CTE alias 'adm' reused — rename for clarity</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">41</td><td style="padding:5px 10px;color:var(--muted)">PR-1 CPT Volume</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Missing Date Filter</td><td style="padding:5px 10px;color:var(--muted)">No time bound — scans full historical procedures</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">44</td><td style="padding:5px 10px;color:var(--muted)">PR-4 Repeat Procedures</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Type Mismatch</td><td style="padding:5px 10px;color:var(--muted)">NOW() TIMESTAMP vs DATE column — use CURRENT_DATE</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">46</td><td style="padding:5px 10px;color:var(--muted)">PRA-1 Ghost Procedures</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Redundant Logic</td><td style="padding:5px 10px;color:var(--muted)">OR date conditions redundant when encounter IS NULL</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">51</td><td style="padding:5px 10px;color:var(--muted)">M-1 Polypharmacy</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Drug Normalisation</td><td style="padding:5px 10px;color:var(--muted)">Brand vs generic drug_name mismatch inflates count</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">55</td><td style="padding:5px 10px;color:var(--muted)">M-5 Drug Coverage</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Portability</td><td style="padding:5px 10px;color:var(--muted)">DISTINCT ON is PostgreSQL-only</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--blue)">58</td><td style="padding:5px 10px;color:var(--muted)">MA-3 Duplication</td><td style="padding:5px 10px;color:var(--blue)">LOW</td><td style="padding:5px 10px;color:var(--muted)">Naming Collision</td><td style="padding:5px 10px;color:var(--muted)">CTE alias 'cm' reused — rename to classified_meds</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--muted)">20</td><td style="padding:5px 10px;color:var(--muted)">EA-5 Cascade Chains</td><td style="padding:5px 10px;color:var(--muted)">INFO</td><td style="padding:5px 10px;color:var(--muted)">Expected Behaviour</td><td style="padding:5px 10px;color:var(--muted)">First admission always starts chain — document as intended</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--muted)">30</td><td style="padding:5px 10px;color:var(--muted)">DA-5 Age Prevalence</td><td style="padding:5px 10px;color:var(--muted)">INFO</td><td style="padding:5px 10px;color:var(--muted)">Optimisation</td><td style="padding:5px 10px;color:var(--muted)">Add DISTINCT to CTE to reduce intermediate memory</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--muted)">36/38</td><td style="padding:5px 10px;color:var(--muted)">LA-1, L-4</td><td style="padding:5px 10px;color:var(--muted)">INFO</td><td style="padding:5px 10px;color:var(--muted)">Type Cast Note</td><td style="padding:5px 10px;color:var(--muted)">result_date::date cast correct — document in schema</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--muted)">40</td><td style="padding:5px 10px;color:var(--muted)">LA-5 Lab Velocity</td><td style="padding:5px 10px;color:var(--muted)">INFO</td><td style="padding:5px 10px;color:var(--muted)">Logic Clarity</td><td style="padding:5px 10px;color:var(--muted)">DESC ordering means rn=1 is most recent — add comment</td></tr>
+<tr><td style="padding:5px 10px;color:var(--muted)">53</td><td style="padding:5px 10px;color:var(--muted)">M-3 Refill Gap</td><td style="padding:5px 10px;color:var(--muted)">INFO</td><td style="padding:5px 10px;color:var(--muted)">NULL Behaviour</td><td style="padding:5px 10px;color:var(--muted)">NULL gap_days for last Rx correctly excluded — document</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="footer">
+  <div class="note"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 2s ease-in-out infinite"></span>SQL Healthcare Audit Report</div>
+  <div class="note">60 queries &middot; 51 issues &middot; 7 critical &middot; 9 high &middot; 12 medium &middot; 11 low &middot; 7 clinical &middot; 5 perf</div>
+  <div class="note">PostgreSQL-dialect &middot; Fixes included for all critical &amp; high issues</div>
+</div>
+
+</div>
+</body>
+</html>
+
+<!-- ══════════════════════════════════════════════════
+     PHI / PII / REGULATORY & COMPLIANCE AUDIT SECTION
+══════════════════════════════════════════════════ -->
+<style>
+.phi-banner{background:linear-gradient(135deg,rgba(248,81,73,.08),rgba(192,132,252,.08));border:1px solid rgba(248,81,73,.3);border-radius:8px;padding:20px 24px;margin:40px 0 32px;display:flex;align-items:flex-start;gap:16px}
+.phi-banner-icon{font-size:28px;flex-shrink:0;margin-top:2px}
+.phi-banner-body h2{font-size:16px;font-weight:700;color:var(--red);margin-bottom:6px}
+.phi-banner-body p{font-size:12px;color:var(--muted);line-height:1.6}
+.regulation-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:32px}
+.reg-pill{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center}
+.reg-pill .reg-name{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:4px}
+.reg-pill .reg-scope{font-size:10px;color:var(--muted);line-height:1.4}
+.reg-pill.r1{border-top:2px solid var(--red)}.reg-pill.r1 .reg-name{color:var(--red)}
+.reg-pill.r2{border-top:2px solid var(--amber)}.reg-pill.r2 .reg-name{color:var(--amber)}
+.reg-pill.r3{border-top:2px solid var(--orange)}.reg-pill.r3 .reg-name{color:var(--orange)}
+.reg-pill.r4{border-top:2px solid var(--violet)}.reg-pill.r4 .reg-name{color:var(--violet)}
+.reg-pill.r5{border-top:2px solid var(--blue)}.reg-pill.r5 .reg-name{color:var(--blue)}
+.reg-pill.r6{border-top:2px solid var(--teal)}.reg-pill.r6 .reg-name{color:var(--teal)}
+.phi-tag{display:inline-block;font-family:var(--mono);font-size:8px;padding:2px 6px;border-radius:3px;font-weight:700;margin-right:4px;vertical-align:middle}
+.phi-tag.hipaa{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.phi-tag.cfr2{background:rgba(192,132,252,.15);color:var(--violet);border:1px solid rgba(192,132,252,.3)}
+.phi-tag.state{background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.3)}
+.phi-tag.gdpr{background:rgba(88,166,255,.15);color:var(--blue);border:1px solid rgba(88,166,255,.3)}
+.phi-tag.clia{background:rgba(0,201,167,.15);color:var(--teal);border:1px solid rgba(0,201,167,.3)}
+.phi-tag.dea{background:rgba(227,179,65,.15);color:var(--yellow);border:1px solid rgba(227,179,65,.3)}
+</style>
+
+<div class="phi-banner">
+  <div class="phi-banner-icon">⚕️</div>
+  <div class="phi-banner-body">
+    <h2>PHI / PII / Regulatory &amp; Compliance Audit</h2>
+    <p>49 compliance issues identified across 60 queries. Healthcare SQL operates under a complex multi-regulatory framework: HIPAA (federal), 42 CFR Part 2 (substance use), state mental health laws, CLIA (lab reporting), DEA/PDMP (controlled substances), GDPR (EU patients), and the Common Rule (research). A single query touching patient_id + dob + diagnosis can simultaneously violate 4 separate regulatory frameworks. All issues below include the specific CFR citation, clinical impact, and remediation steps.</p>
+  </div>
+</div>
+
+<div class="regulation-grid">
+  <div class="reg-pill r1"><div class="reg-name">HIPAA / HITECH</div><div class="reg-scope">45 CFR §164 — Privacy, Security &amp; Breach Notification Rules. Covers all 60 queries that touch PHI.</div></div>
+  <div class="reg-pill r2"><div class="reg-name">42 CFR Part 2</div><div class="reg-scope">Substance use disorder records — stricter than HIPAA. Blocks 56, 57 (opioid data). Requires patient consent for ALL disclosures.</div></div>
+  <div class="reg-pill r3"><div class="reg-name">State Mental Health</div><div class="reg-scope">NY §33.13, CA LPS Act &amp; equivalents. F-chapter ICD codes (Blocks 29, 10). Prohibits disclosure without specific consent.</div></div>
+  <div class="reg-pill r4"><div class="reg-name">CLIA — 42 CFR Part 493</div><div class="reg-scope">Critical value notification requirements. Blocks 34, 40. Lab alerts must integrate with LIS workflow.</div></div>
+  <div class="reg-pill r5"><div class="reg-name">GDPR Article 9</div><div class="reg-scope">Special category health data. Blocks 3, 8. DPIA required for population-level profiling of EU patients.</div></div>
+  <div class="reg-pill r6"><div class="reg-name">DEA / PDMP</div><div class="reg-scope">Controlled substance monitoring. Block 56. Must integrate with state PDMP, not duplicate it independently.</div></div>
+</div>
+
+<!-- ── CRITICAL PHI ISSUES ── -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--red)"></div>CRITICAL PHI / COMPLIANCE ISSUES — Immediate Remediation Required</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 02</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.514(b) — DE-IDENTIFICATION</div>
+    <div class="issue-title">Full 5-digit ZIP code returned — violates HIPAA Safe Harbor de-identification standard</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> 45 CFR §164.514(b)(2)(i) — Safe Harbor method requires removal of all geographic subdivisions smaller than a state, <em>except</em> initial 3-digit ZIP codes with population &gt;20,000.<br><br>
+    <strong>Risk:</strong> ZIP codes with &lt;20,000 population (common in rural areas) combined with any other variable can re-identify patients with &gt;90% accuracy. If this output is used in reporting, shared with a Business Associate, or stored in a BI tool, it constitutes disclosure of PHI without proper de-identification.<br><br>
+    <strong>Breach risk:</strong> HIGH — a data extract containing full ZIP + count could be subpoenaed or breached, requiring HHS notification.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">HIPAA-Compliant Fixed SQL</div>
+    <div class="fix-code"><span class="cm">-- Apply HIPAA Safe Harbor 3-digit ZIP rule with population suppression:</span>
+<span class="kw">SELECT</span>
+  <span class="fn">LEFT</span>(zip_code, <span class="num">3</span>) <span class="kw">AS</span> zip3,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patient_count,
+  <span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(*) &lt; <span class="num">20000</span> <span class="kw">THEN</span> <span class="st">'000'</span>  <span class="cm">-- suppress per §164.514(b)(2)(i)</span>
+       <span class="kw">ELSE</span> <span class="fn">LEFT</span>(zip_code, <span class="num">3</span>)
+  <span class="kw">END AS</span> zip3_safe,
+  <span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(*) &lt; <span class="num">11</span> <span class="kw">THEN</span> <span class="st">'&lt;11'</span>  <span class="cm">-- CMS small cell suppression</span>
+       <span class="kw">ELSE</span> <span class="fn">COUNT</span>(*)::text
+  <span class="kw">END AS</span> count_display
+<span class="kw">FROM</span> patients
+<span class="kw">GROUP BY</span> zip_code
+<span class="kw">ORDER BY</span> patient_count <span class="kw">DESC</span>;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 08</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.514 — PHI COMBINATION EXPOSURE</div>
+    <div class="issue-title">DOB + sex + ZIP returned together in same row — HIPAA quasi-identifier combination enables re-identification</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> 45 CFR §164.514(b) — The combination of date of birth + sex + ZIP code can uniquely re-identify &gt;87% of the US population (Sweeney, 2000 — cited in HIPAA de-identification guidance). This query (duplicate MPI detection) returns all three identifiers on the same row for every matched patient pair.<br><br>
+    <strong>Risk:</strong> Even if patient names are absent, this dataset is legally PHI and must be treated as such. Sending this output by email, storing in a spreadsheet, or sharing with a vendor without a BAA constitutes a reportable HIPAA breach.<br><br>
+    <strong>Safe use:</strong> Permissible only within the covered entity's clinical systems, accessed by authorised workforce members with documented minimum necessary need.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">De-identified version for data quality reporting</div>
+    <div class="fix-code"><span class="cm">-- For reporting: return counts only, no row-level PHI</span>
+<span class="kw">SELECT</span>
+  dup_confidence,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> suspected_duplicate_pairs,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> dup_confidence <span class="op">=</span> <span class="st">'HIGH'</span>) <span class="kw">AS</span> high_confidence,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> dup_confidence <span class="op">=</span> <span class="st">'MEDIUM'</span>) <span class="kw">AS</span> medium_confidence
+<span class="kw">FROM</span> (
+  <span class="cm">-- original dup detection query here</span>
+) dupes
+<span class="kw">GROUP BY</span> dup_confidence;
+<span class="cm">-- The row-level version (with patient_ids) is MPI workflow only,</span>
+<span class="cm">-- accessible only by Medical Records staff, logged per HIPAA §164.312(b)</span></div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 10</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.312(a)(1) — ACCESS CONTROLS — MISSING RLS</div>
+    <div class="issue-title">No Row-Level Security — any database user can query full patient population PHI</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA Security Rule 45 CFR §164.312(a)(1) requires "a technical security measure to guard against unauthorized access to electronic protected health information that is being transmitted over an electronic communications network."<br><br>
+    <strong>Risk:</strong> Without PostgreSQL Row-Level Security (RLS), all 60 queries in this reference can be run against the full patient population by any user with SELECT privileges. A compromised database account, malicious insider, or SQL injection attack gains immediate access to the entire patient database. This is a HIPAA Technical Safeguard violation that must be remediated before any PHI query runs in production.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Required PostgreSQL RLS Implementation</div>
+    <div class="fix-code"><span class="cm">-- Step 1: Enable RLS on all PHI tables</span>
+<span class="kw">ALTER TABLE</span> patients          <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> encounters         <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> diagnoses          <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> lab_results        <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> medications        <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> procedures         <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="cm">-- Step 2: Clinician policy — see only assigned patients</span>
+<span class="kw">CREATE POLICY</span> clinician_patient_access <span class="kw">ON</span> patients
+  <span class="kw">FOR SELECT TO</span> clinician_role
+  <span class="kw">USING</span> (patient_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> patient_id <span class="kw">FROM</span> care_team_assignments
+    <span class="kw">WHERE</span> provider_id =
+      <span class="fn">current_setting</span>(<span class="st">'app.provider_id'</span>)::uuid
+  ));
+
+<span class="cm">-- Step 3: Analyst role — aggregate views only, no row-level PHI</span>
+<span class="kw">CREATE POLICY</span> analyst_no_phi <span class="kw">ON</span> patients
+  <span class="kw">FOR SELECT TO</span> analyst_role
+  <span class="kw">USING</span> (<span class="kw">FALSE</span>);  <span class="cm">-- must use de-identified aggregate views</span>
+
+<span class="cm">-- Step 4: Force RLS even for table owners</span>
+<span class="kw">ALTER TABLE</span> patients <span class="kw">FORCE ROW LEVEL SECURITY</span>;</div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 29</div>
+    <span class="phi-tag state">STATE LAW</span>
+    <div class="issue-category">STATE MENTAL HEALTH LAW — Super-Protected PHI</div>
+    <div class="issue-title">Mental health diagnosis patterns (F-chapter ICD codes) subject to stricter-than-HIPAA state laws</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulations:</strong> NY Mental Hygiene Law §33.13, CA Lanterman-Petris-Short Act, TX Health &amp; Safety Code §611, and equivalent laws in all 50 states. Most prohibit disclosure of mental health records — even to other treating providers — without specific written consent separate from general HIPAA authorisation.<br><br>
+    <strong>Risk:</strong> The mental health masking query (Block 29) identifies patients whose F-chapter diagnoses appear only as secondary codes. The resulting list — patient_id + encounter counts + pct_secondary_mh — is itself protected mental health information under most state laws. Sharing this list with quality improvement teams, care managers, or external vendors without verifying state-specific consent requirements may violate state law even where HIPAA permits the disclosure.<br><br>
+    <strong>Additional risk:</strong> 42 CFR Part 2 also applies if any of the F-chapter codes relate to substance-use-induced mental disorders (F10-F19).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Compliance-safe approach</div>
+    <div class="fix-code"><span class="cm">-- For QI reporting: return aggregate only, no patient_id</span>
+<span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patients_with_mh_secondary_only,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(pct_secondary_mh),<span class="num">1</span>) <span class="kw">AS</span> avg_pct_secondary,
+  <span class="fn">COUNT</span>(*) <span class="kw">FILTER</span>(<span class="kw">WHERE</span> pct_secondary_mh <span class="op">=</span> <span class="num">100</span>) <span class="kw">AS</span> all_secondary
+<span class="kw">FROM</span> (...mental_health_masking_query...)
+<span class="kw">WHERE</span> pct_secondary_mh <span class="op">&gt;=</span> <span class="num">80</span>;
+
+<span class="cm">-- Patient-level list: restrict to treating psychiatrist ONLY</span>
+<span class="cm">-- Requires state-specific consent review before accessing</span>
+<span class="cm">-- Must NOT be stored in general analytics tables</span>
+<span class="cm">-- Log each access with: user, timestamp, clinical justification</span></div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 56</div>
+    <span class="phi-tag cfr2">42 CFR PART 2</span>
+    <div class="issue-category">42 CFR §2.31-2.36 — SUBSTANCE USE CONFIDENTIALITY</div>
+    <div class="issue-title">Opioid surveillance creates de facto SUD records — stricter than HIPAA, requires patient consent for ALL disclosures</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> 42 CFR Part 2 (updated 2024 — aligns more closely with HIPAA but maintains key restrictions). Records from Substance Use Disorder (SUD) programs, including opioid prescriptions from certified treatment programs, cannot be disclosed without explicit written patient consent — even to other treating providers, even in emergencies (with limited exceptions), even for internal quality improvement.<br><br>
+    <strong>Risk:</strong> The opioid risk surveillance query (Block 56) identifies patients by opioid prescription patterns across multiple facilities. If any prescriptions originate from a 42 CFR Part 2-covered program (addiction medicine clinics, MAT programs), that query output becomes a 42 CFR Part 2 record — with the most restrictive disclosure rules in US healthcare law. Sharing the output with a compliance officer, care manager, or payer without consent violates federal law and carries criminal penalties under 42 USC §290dd-2.<br><br>
+    <strong>2024 SAMHSA Update:</strong> While the 2024 rule change allows more HIPAA-aligned disclosures for treatment, payment, and operations, the consent requirement for non-SUD-treating providers remains stricter than HIPAA.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Required safeguards before deploying</div>
+    <div class="fix-code"><span class="cm">-- 1. Classify data sources: identify which facilities are 42 CFR Part 2 programs</span>
+<span class="kw">CREATE TABLE</span> facility_regulatory_class (
+  facility_id  UUID <span class="kw">PRIMARY KEY</span>,
+  is_42cfr2    BOOLEAN <span class="kw">NOT NULL DEFAULT FALSE</span>,
+  last_reviewed DATE
+);
+
+<span class="cm">-- 2. Exclude 42 CFR Part 2 records from opioid surveillance:</span>
+<span class="kw">JOIN</span> encounters e <span class="kw">USING</span>(encounter_id)
+<span class="kw">LEFT JOIN</span> facility_regulatory_class frc
+  <span class="kw">ON</span> frc.facility_id <span class="op">=</span> e.facility_id
+<span class="kw">WHERE</span> frc.is_42cfr2 <span class="kw">IS NOT TRUE</span>  <span class="cm">-- exclude SUD program records</span>
+
+<span class="cm">-- 3. Add consent check for remaining opioid records:</span>
+<span class="kw">AND</span> <span class="kw">EXISTS</span> (
+  <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> patient_consents
+  <span class="kw">WHERE</span> patient_id <span class="op">=</span> m.patient_id
+    <span class="kw">AND</span> consent_type <span class="op">=</span> <span class="st">'opioid_surveillance'</span>
+    <span class="kw">AND</span> consent_status <span class="op">=</span> <span class="st">'granted'</span>
+)
+
+<span class="cm">-- 4. Label ALL output with 42 CFR Part 2 restriction header</span>
+<span class="cm">-- 5. Never store in general data warehouse — requires separate secured system</span></div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 57</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.514 — MAXIMUM PHI COMBINATION</div>
+    <div class="issue-title">Beers Criteria query returns age + drug_name + dose_mg + days_on_drug — maximum PHI exposure per query</div>
+  </div>
+  <div class="issue-body">
+    <strong>Risk:</strong> Block 57 (Beers Criteria deprescribing) returns: patient_id + dob (exact) + drug_name + dose_mg + start_date + days_on_drug. This is one of the highest PHI-density outputs in the entire codebase — it reveals a patient's exact age, what they take, how much, and for how long. If exported to a spreadsheet, emailed, or stored in a BI tool without access controls, this is an immediate HIPAA breach requiring notification to patients (45 CFR §164.404) and HHS (45 CFR §164.408) within 60 days.<br><br>
+    <strong>Additional risk:</strong> Days_on_drug for a benzo or opioid combined with patient_id creates a de facto substance use record potentially subject to 42 CFR Part 2.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Minimum Necessary Version</div>
+    <div class="fix-code"><span class="cm">-- For QI reporting: aggregate only</span>
+<span class="kw">SELECT</span>
+  beers_risk,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> patients_affected,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob))),<span class="num">0</span>) <span class="kw">AS</span> avg_age,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">CURRENT_DATE</span><span class="op">-</span>start_date),<span class="num">0</span>) <span class="kw">AS</span> avg_days_on_drug
+<span class="kw">FROM</span> (...beers_query...) b
+<span class="kw">GROUP BY</span> beers_risk
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= <span class="num">11</span>;  <span class="cm">-- CMS small cell suppression</span>
+
+<span class="cm">-- Patient-level list: pharmacist-only, RBAC-enforced</span>
+<span class="cm">-- Must be accessed through a HIPAA-compliant clinical application</span>
+<span class="cm">-- Never exported to unencrypted file formats</span>
+<span class="cm">-- Access logged per 45 CFR §164.312(b)</span></div>
+  </div>
+</div>
+
+<div class="issue critical">
+  <div class="issue-header">
+    <div class="issue-block">Block 60</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">HIPAA §164.312(a)(1) — SQL INJECTION VECTOR IN PHI DATABASE</div>
+    <div class="issue-title">String concatenation pattern in DDI query creates SQL injection vector — HIPAA Security Rule violation if exploited</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA Security Rule 45 CFR §164.312(a)(1) requires technical security measures against unauthorized access. SQL injection is the #1 cause of healthcare data breaches (OWASP Top 10). A successful SQL injection against a PHI database requires HHS notification under HIPAA Breach Notification Rule (45 CFR §164.400) for each affected patient.<br><br>
+    <strong>Risk:</strong> The DDI query pattern <code>drug_name ILIKE '%' || dp.drug_a || '%'</code> is safe when dp.drug_a comes from a VALUES clause in the same query. However, this pattern is frequently copy-pasted into application code where dp.drug_a becomes a URL parameter or user input. Without parameterisation, an attacker can inject: <code>' UNION SELECT patient_id, drug_name, dose_mg FROM medications--</code> to exfiltrate the entire medications table.<br><br>
+    <strong>Legal consequence:</strong> A SQL injection breach affecting &gt;500 patients requires HHS notification within 60 days and public media notification (45 CFR §164.408(c)).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Parameterised query pattern — required for all application code</div>
+    <div class="fix-code"><span class="cm">-- Python/psycopg2 — SAFE parameterised version:</span>
+cursor.execute("""
+  SELECT patient_id, drug_name FROM medications
+  WHERE drug_name ILIKE %s
+  AND start_date &lt;= CURRENT_DATE
+  AND COALESCE(end_date, CURRENT_DATE) &gt;= CURRENT_DATE
+""", (f'%{sanitized_drug_class}%',))
+
+<span class="cm">-- PostgreSQL stored procedure — SAFE with EXECUTE USING:</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span> search_medications(p_class TEXT)
+<span class="kw">RETURNS TABLE</span>(patient_id UUID, drug_name TEXT)
+<span class="kw">SECURITY DEFINER</span> <span class="kw">AS</span> $$
+  <span class="kw">SELECT</span> patient_id, drug_name
+  <span class="kw">FROM</span> medications
+  <span class="kw">WHERE</span> drug_class <span class="op">=</span> p_class  <span class="cm">-- exact match on classified column</span>
+    <span class="kw">AND</span> start_date &lt;= <span class="fn">CURRENT_DATE</span>
+    <span class="kw">AND</span> <span class="fn">COALESCE</span>(end_date, <span class="fn">CURRENT_DATE</span>) &gt;= <span class="fn">CURRENT_DATE</span>;
+$$ <span class="kw">LANGUAGE SQL</span>;
+<span class="cm">-- NEVER concatenate user input into SQL strings in PHI databases</span></div>
+  </div>
+</div>
+
+</div><!-- end critical phi -->
+
+<!-- ── HIGH PHI ISSUES ── -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--yellow)"></div>HIGH PHI / COMPLIANCE ISSUES — Remediate Before Production Deployment</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">All Tables</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.312(a)(2)(iv) — ENCRYPTION AT REST</div>
+    <div class="issue-title">No column-level encryption specified for PHI fields — HIPAA Technical Safeguard gap</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA requires addressable encryption for PHI at rest (45 CFR §164.312(a)(2)(iv)). While "addressable" means organisations can use equivalent alternatives, HHS OCR expects justification if encryption is not implemented. The schema stores dob, race, ethnicity, drug_name, and result_value as plain text — a backup theft or insider breach exposes all PHI immediately.<br><br>
+    <strong>Affected columns:</strong> patients.dob, patients.race, patients.ethnicity, patients.zip_code, lab_results.result_value, medications.drug_name, medications.dose_mg, diagnoses.icd10_code
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Encryption implementation options</div>
+    <div class="fix-code"><span class="cm">-- Option 1: PostgreSQL pgcrypto column encryption</span>
+<span class="kw">CREATE EXTENSION IF NOT EXISTS</span> pgcrypto;
+<span class="kw">ALTER TABLE</span> patients
+  <span class="kw">ADD COLUMN</span> dob_enc BYTEA,
+  <span class="kw">ADD COLUMN</span> race_enc BYTEA;
+
+<span class="cm">-- Encrypt on write (use KMS-managed key in production):</span>
+<span class="kw">UPDATE</span> patients <span class="kw">SET</span>
+  dob_enc  = <span class="fn">pgp_sym_encrypt</span>(dob::text, :'encryption_key'),
+  race_enc = <span class="fn">pgp_sym_encrypt</span>(race, :'encryption_key');
+
+<span class="cm">-- Decrypt on authorised read:</span>
+<span class="kw">SELECT</span> <span class="fn">pgp_sym_decrypt</span>(dob_enc, :'encryption_key')::date <span class="kw">AS</span> dob
+<span class="kw">FROM</span> patients;
+
+<span class="cm">-- Option 2: Transparent Data Encryption (TDE) at tablespace level</span>
+<span class="cm">-- Option 3: AWS RDS / Azure encryption at rest (simplest for cloud)</span>
+<span class="cm">-- Option 4: Application-layer encryption before insert</span></div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 05, 08, 31, 34, 35, 57</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.312(b) — AUDIT CONTROLS</div>
+    <div class="issue-title">High-PHI queries have no audit logging — HIPAA Technical Safeguard violation</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA requires "hardware, software, and/or procedural mechanisms that record and examine activity in information systems that contain or use electronic PHI" (45 CFR §164.312(b)). Queries returning individual-level PHI (dob + lab values + medications) must generate an audit trail: who accessed what, when, from where, and why.<br><br>
+    <strong>6 queries with highest PHI density and no audit wrapper:</strong> P-5 Elderly gap (B05), Duplicate detection (B08), A1C cohort (B31), Critical values (B34), Overdue labs (B35), Beers criteria (B57).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">HIPAA-compliant audit logging wrapper</div>
+    <div class="fix-code"><span class="cm">-- Create audit log table:</span>
+<span class="kw">CREATE TABLE</span> phi_access_log (
+  log_id         UUID <span class="kw">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  user_id        TEXT <span class="kw">NOT NULL</span>,
+  query_name     TEXT <span class="kw">NOT NULL</span>,
+  business_purpose TEXT <span class="kw">NOT NULL</span>,
+  patient_scope  TEXT,  <span class="cm">-- 'all' or specific patient_id range</span>
+  accessed_at    TIMESTAMPTZ <span class="kw">DEFAULT NOW</span>(),
+  client_ip      INET,
+  row_count      INTEGER
+);
+
+<span class="cm">-- Log before every high-PHI query execution:</span>
+<span class="kw">INSERT INTO</span> phi_access_log(
+  user_id, query_name, business_purpose, client_ip)
+<span class="kw">VALUES</span>(
+  <span class="fn">current_user</span>, <span class="st">'P5_elderly_gap'</span>,
+  <span class="st">'Care gap closure — preventive outreach'</span>,
+  <span class="fn">inet_client_addr</span>()
+);</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 03, 10, 23-25</div>
+    <span class="phi-tag hipaa">HIPAA</span><span class="phi-tag state">STATE</span>
+    <div class="issue-category">45 CFR §164.514(b) — SMALL CELL SUPPRESSION</div>
+    <div class="issue-title">Race/ethnicity breakdowns and diagnosis counts missing CMS small cell suppression (&lt;11 rule)</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> CMS guidance (and most state health department reporting requirements) requires suppressing any cell with fewer than 11 patients to prevent re-identification. This applies to: race/ethnicity breakdowns (Block 3), disease burden counts (Block 23), chronic tier analysis (Block 24), and ICD chapter counts (Block 25).<br><br>
+    <strong>Risk:</strong> A reported count of "3 patients with HIV in ZIP 94102" allows re-identification of specific individuals with near certainty.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Apply CMS small cell suppression pattern</div>
+    <div class="fix-code"><span class="cm">-- Wrap all stratified counts in suppression CASE:</span>
+<span class="kw">CASE WHEN</span> <span class="fn">COUNT</span>(*) &lt; <span class="num">11</span>
+  <span class="kw">THEN</span> <span class="st">'&lt;11'</span>           <span class="cm">-- primary suppression</span>
+  <span class="kw">ELSE</span> <span class="fn">COUNT</span>(*)::text
+<span class="kw">END AS</span> patient_count,
+<span class="cm">-- Also suppress complementary cells (if one group is suppressed,</span>
+<span class="cm">-- suppress the second-smallest group to prevent back-calculation):</span>
+<span class="kw">CASE WHEN</span>
+  <span class="fn">COUNT</span>(*) = <span class="fn">MIN</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>()
+  <span class="kw">AND</span> <span class="fn">MIN</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span>() &lt; <span class="num">11</span>
+  <span class="kw">THEN</span> <span class="st">'&lt;11'</span>  <span class="cm">-- complementary suppression</span>
+  <span class="kw">ELSE</span> <span class="fn">COUNT</span>(*)::text
+<span class="kw">END</span></div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 23, 24, 25</div>
+    <span class="phi-tag state">STATE LAW</span><span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">HIV/STI DISEASE-SPECIFIC CONFIDENTIALITY LAWS</div>
+    <div class="issue-title">Unrestricted ICD-10 queries may return HIV (B20), STI (A50-A64), and other protected codes without special handling</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulations:</strong> All 50 states have HIV confidentiality laws. California Health &amp; Safety Code §120980, New York Public Health Law §2782, Texas Health &amp; Safety Code §81.103, and similar laws prohibit disclosure of HIV-related information even to other providers without written consent. The disease burden (B23), chronic condition (B24), and ICD chapter YoY (B25) queries return all ICD codes without filtering — meaning HIV, STI, and other state-protected codes appear in unrestricted query results.<br><br>
+    <strong>State penalties:</strong> Violations carry civil penalties of $1,000–$5,000 per violation and criminal penalties in some states.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Apply disease-specific code exclusion or access control</div>
+    <div class="fix-code"><span class="cm">-- Exclude sensitive codes from general analytics queries:</span>
+<span class="kw">WHERE</span> <span class="fn">LEFT</span>(icd10_code, <span class="num">3</span>) <span class="kw">NOT IN</span> (
+  <span class="cm">-- HIV codes</span>
+  <span class="st">'B20'</span>, <span class="st">'Z21'</span>,
+  <span class="cm">-- STI codes (A50-A64)</span>
+  <span class="st">'A50'</span>,<span class="st">'A51'</span>,<span class="st">'A52'</span>,<span class="st">'A53'</span>,<span class="st">'A54'</span>,<span class="st">'A55'</span>,
+  <span class="st">'A56'</span>,<span class="st">'A57'</span>,<span class="st">'A58'</span>,<span class="st">'A59'</span>,<span class="st">'A60'</span>,<span class="st">'A63'</span>,<span class="st">'A64'</span>,
+  <span class="cm">-- Substance use — 42 CFR Part 2 applies</span>
+  <span class="st">'F10'</span>,<span class="st">'F11'</span>,<span class="st">'F12'</span>,<span class="st">'F13'</span>,<span class="st">'F14'</span>,<span class="st">'F15'</span>,<span class="st">'F16'</span>,<span class="st">'F17'</span>,<span class="st">'F18'</span>,<span class="st">'F19'</span>,
+  <span class="cm">-- Genetic disorders (GINA protections)</span>
+  <span class="st">'Z13'</span>,<span class="st">'Z14'</span>,<span class="st">'Z15'</span>
+)
+
+<span class="cm">-- OR: Create role-specific views that mask sensitive codes:</span>
+<span class="kw">CREATE VIEW</span> diagnoses_general_analytics <span class="kw">AS</span>
+<span class="kw">SELECT</span> *,
+  <span class="kw">CASE WHEN</span> <span class="fn">LEFT</span>(icd10_code,<span class="num">3</span>) <span class="kw">IN</span> (<span class="st">'B20'</span>,<span class="st">'Z21'</span>,<span class="st">'F10'</span>)
+    <span class="kw">THEN</span> <span class="st">'RESTRICTED'</span>
+    <span class="kw">ELSE</span> icd10_code
+  <span class="kw">END AS</span> icd10_masked
+<span class="kw">FROM</span> diagnoses;</div>
+  </div>
+</div>
+
+<div class="issue high">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 52, 54, 57</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.400 — BREACH NOTIFICATION RISK</div>
+    <div class="issue-title">Medication + dose + patient_id combinations create maximum-PHI exports — breach notification required if exposed</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> 45 CFR §164.400-414 — HIPAA Breach Notification Rule. Any unauthorised access, use, or disclosure of PHI is presumed a breach requiring notification unless one of four exceptions applies. Datasets containing patient_id + drug_name + dose_mg have no viable de-identification pathway — they are inherently PHI.<br><br>
+    <strong>If this data is exposed:</strong> Notification to each affected patient within 60 days (45 CFR §164.404), notification to HHS within 60 days, and if &gt;500 patients in a state, notification to prominent media outlets (45 CFR §164.408(c)).<br><br>
+    <strong>Average cost:</strong> $10.3 million per healthcare data breach (IBM 2023 Cost of Data Breach Report).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Data handling requirements for medication PHI queries</div>
+    <div class="fix-code"><span class="cm">-- Required controls for any query returning patient_id + drug + dose:</span>
+<span class="cm">-- 1. Execute only via application layer with authenticated session</span>
+<span class="cm">-- 2. Never allow direct export to CSV/Excel without encryption</span>
+<span class="cm">-- 3. Implement result set size limits:</span>
+<span class="kw">LIMIT</span> <span class="num">1000</span>  <span class="cm">-- prevent bulk extraction</span>
+
+<span class="cm">-- 4. Add query-level access control check:</span>
+<span class="kw">WHERE</span> patient_id <span class="kw">IN</span> (
+  <span class="kw">SELECT</span> patient_id <span class="kw">FROM</span> care_team_assignments
+  <span class="kw">WHERE</span> provider_id <span class="op">=</span> <span class="fn">current_setting</span>(<span class="st">'app.provider_id'</span>)::uuid
+)
+
+<span class="cm">-- 5. Tag output with data classification label:</span>
+<span class="kw">SELECT</span> <span class="st">'PHI_CONFIDENTIAL'</span> <span class="kw">AS</span> data_classification,
+  patient_id, drug_name, dose_mg ...</div>
+  </div>
+</div>
+
+</div><!-- end high phi -->
+
+<!-- ── MEDIUM COMPLIANCE ── -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--orange)"></div>MEDIUM COMPLIANCE ISSUES — Remediate Before Broader Rollout</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 34, 40</div>
+    <span class="phi-tag clia">CLIA</span>
+    <div class="issue-category">42 CFR Part 493 — CLIA CRITICAL VALUE NOTIFICATION</div>
+    <div class="issue-title">Critical value and velocity alert queries must integrate with CLIA-mandated LIS notification workflow</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> CLIA §493.1291(g) requires laboratories to have documented policies for notifying "appropriate individuals" of critical/panic values in a timely manner. The Joint Commission (NPSG.02.03.01) requires documentation of who was notified, when, and what was communicated.<br><br>
+    <strong>Risk:</strong> SQL queries that surface critical lab values are not a substitute for LIS-mandated notification. If a critical value is detected by Block 34's query but not through the formal LIS notification pathway, and the patient is harmed, the SQL system cannot substitute for CLIA compliance. Using SQL as the primary alert mechanism is a CLIA survey finding risk.<br><br>
+    <strong>Velocity alert (Block 40):</strong> Automated deterioration detection that triggers clinical action must be validated as a clinical decision support tool under FDA Software as a Medical Device (SaMD) guidance (21 CFR Part 880) if it makes treatment recommendations.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">CLIA-compliant integration pattern</div>
+    <div class="fix-code"><span class="cm">-- Critical values must write to audit trail AND trigger LIS notification:</span>
+<span class="kw">INSERT INTO</span> critical_value_alerts (
+  result_id, patient_id, loinc_code,
+  result_value, alert_level,
+  detected_at, lis_notified, provider_notified
+)
+<span class="kw">SELECT</span>
+  result_id, patient_id, loinc_code,
+  result_value,
+  <span class="st">'critically-high'</span>,
+  <span class="fn">NOW</span>(),
+  <span class="kw">FALSE</span>,  <span class="cm">-- LIS notification status — must be updated by LIS system</span>
+  <span class="kw">FALSE</span>   <span class="cm">-- provider notification — must be documented per CLIA §493.1291(g)</span>
+<span class="kw">FROM</span> lab_results <span class="kw">WHERE</span> ...;
+
+<span class="cm">-- This table feeds the LIS notification workflow, it does NOT replace it</span>
+<span class="cm">-- CLIA survey requires: documented policy + evidence of timely notification</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 06, 10, 30</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.514(e) / 45 CFR Part 46 — IRB / RESEARCH BOUNDARY</div>
+    <div class="issue-title">Population analytics with real PHI may cross the treatment operations → research boundary requiring IRB approval</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> The Common Rule (45 CFR Part 46) defines research as "a systematic investigation, including research development, testing, and evaluation, designed to develop or contribute to generalizable knowledge." Retention cohort analysis (B06), dropout profiling (B10), and age-adjusted prevalence analysis (B30) may meet this definition — especially if results are intended to be published, presented at conferences, or used to develop generalizable clinical protocols.<br><br>
+    <strong>Key distinction:</strong> Quality Improvement (QI) using PHI = permissible under HIPAA healthcare operations. Research using PHI = requires IRB review, and either patient consent or an IRB waiver. Using the wrong pathway exposes the organisation to FDA, OHRP, and OCR enforcement.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">IRB classification checklist before deployment</div>
+    <div class="fix-code"><span class="cm">-- Before deploying population analytics, document:</span>
+<span class="cm">-- □ Purpose: internal QI (healthcare operations) OR external publication (research)</span>
+<span class="cm">-- □ If research: submit to IRB for waiver or expedited review</span>
+<span class="cm">-- □ If QI: document in HIPAA Notice of Privacy Practices</span>
+<span class="cm">-- □ Replace direct identifiers with tokens for any research use:</span>
+
+<span class="cm">-- Research-safe token generation (one-way, salted):</span>
+<span class="kw">SELECT</span>
+  <span class="fn">encode</span>(<span class="fn">digest</span>(
+    patient_id::text <span class="op">||</span> <span class="st">'INSTITUTIONAL_SALT_2024'</span>,
+    <span class="st">'sha256'</span>
+  ), <span class="st">'hex'</span>) <span class="kw">AS</span> research_token,
+  <span class="cm">-- aggregate demographics only:</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob)) &lt; <span class="num">45</span> <span class="kw">THEN</span> <span class="st">'under-45'</span>
+    <span class="kw">WHEN</span> <span class="fn">DATE_PART</span>(<span class="st">'year'</span>,<span class="fn">AGE</span>(dob)) &lt; <span class="num">65</span> <span class="kw">THEN</span> <span class="st">'45-64'</span>
+    <span class="kw">ELSE</span> <span class="st">'65+'</span>
+  <span class="kw">END AS</span> age_band  <span class="cm">-- never return exact dob in research</span>
+<span class="kw">FROM</span> patients;</div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 56</div>
+    <span class="phi-tag dea">DEA</span>
+    <div class="issue-category">DEA / PDMP — SUPPORT ACT COMPLIANCE</div>
+    <div class="issue-title">Internal opioid surveillance must integrate with state PDMP systems — not operate independently</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> The SUPPORT for Patients and Communities Act (2018, 21 USC §1220) requires prescribers to check state PDMP before prescribing Schedule II-IV opioids. Building an independent SQL-based surveillance system that does not integrate with the state PDMP may create parallel records that conflict with official PDMP data, leading to compliance gaps. Additionally, PDMP data sharing with third parties is governed by state PDMP statutes, which are more restrictive than HIPAA in many states.<br><br>
+    <strong>DEA 21 CFR Part 1304:</strong> Records of Schedule II-V substances must be maintained for 2 years and are subject to DEA inspection. SQL query results that constitute controlled substance records may be subject to DEA record-keeping requirements.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">PDMP integration checklist</div>
+    <div class="fix-code"><span class="cm">-- Required integration steps:</span>
+<span class="cm">-- 1. Connect to state PDMP API (PMPInterConnect or state-specific)</span>
+<span class="cm">-- 2. Store PDMP check timestamps in prescribing workflow</span>
+<span class="cm">-- 3. Internal SQL surveillance = supplementary layer only</span>
+<span class="cm">-- 4. Cross-reference internal flags against PDMP before clinical action</span>
+
+<span class="cm">-- Add PDMP verification flag to medication table:</span>
+<span class="kw">ALTER TABLE</span> medications
+  <span class="kw">ADD COLUMN</span> pdmp_checked BOOLEAN,
+  <span class="kw">ADD COLUMN</span> pdmp_checked_at TIMESTAMPTZ,
+  <span class="kw">ADD COLUMN</span> pdmp_check_result JSONB;
+
+<span class="cm">-- Opioid query should flag prescriptions without PDMP check:</span>
+<span class="kw">WHERE</span> m.drug_name <span class="kw">ILIKE ANY</span>(<span class="kw">ARRAY</span>[<span class="st">'%oxycodone%'</span>,...])
+  <span class="kw">AND</span> (m.pdmp_checked <span class="op">=</span> <span class="kw">FALSE</span> <span class="kw">OR</span> m.pdmp_checked <span class="kw">IS NULL</span>)
+<span class="cm">-- Flag prescriptions where PDMP was not checked — compliance gap</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Block 08</div>
+    <span class="phi-tag gdpr">GDPR</span>
+    <div class="issue-category">GDPR Article 9 + Article 35 — SPECIAL CATEGORY DATA / DPIA</div>
+    <div class="issue-title">DOB + sex + ZIP combination profiling of EU patients requires GDPR Data Protection Impact Assessment</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> GDPR Article 9 prohibits processing "special category" health data without explicit lawful basis. Article 35 requires a Data Protection Impact Assessment (DPIA) when processing is "likely to result in a high risk to the rights and freedoms of natural persons" — which profiling health data for re-identification risk qualifies for.<br><br>
+    <strong>Applicability:</strong> Any healthcare organisation treating EU residents, conducting telemedicine with EU patients, or with EU-resident staff whose health data is processed must comply. Post-Brexit UK GDPR applies the same requirements for UK patients.<br><br>
+    <strong>Penalties:</strong> Up to €20 million or 4% of global annual turnover (Article 83(4)).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">GDPR compliance requirements</div>
+    <div class="fix-code"><span class="cm">-- DPIA checklist for population analytics queries:</span>
+<span class="cm">-- □ Document lawful basis (Article 9(2)(h): healthcare purposes)</span>
+<span class="cm">-- □ Complete DPIA before processing EU patient health data at scale</span>
+<span class="cm">-- □ Record in Records of Processing Activities (ROPA)</span>
+<span class="cm">-- □ Implement data minimisation — use only what is necessary</span>
+<span class="cm">-- □ Implement right to erasure: when patient requests deletion,</span>
+<span class="cm">--   remove from analytics tables within 30 days</span>
+
+<span class="cm">-- EU patient identification flag (if applicable):</span>
+<span class="kw">ALTER TABLE</span> patients
+  <span class="kw">ADD COLUMN</span> gdpr_subject BOOLEAN <span class="kw">DEFAULT FALSE</span>,
+  <span class="kw">ADD COLUMN</span> data_erasure_requested BOOLEAN <span class="kw">DEFAULT FALSE</span>,
+  <span class="kw">ADD COLUMN</span> erasure_requested_at TIMESTAMPTZ;
+
+<span class="cm">-- Exclude erasure-requested patients from all analytics:</span>
+<span class="kw">WHERE</span> data_erasure_requested <span class="kw">IS NOT TRUE</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">Blocks 04, 06, 16, 24, 41, 51, 52</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.502(b) — MINIMUM NECESSARY — NO POPULATION SCOPE LIMITS</div>
+    <div class="issue-title">Multiple queries return unbounded full-population PHI with no WHERE clause limiting scope</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA Minimum Necessary Standard (45 CFR §164.502(b)) requires covered entities to make reasonable efforts to limit PHI to the minimum necessary to accomplish the intended purpose. Queries without patient-scoping WHERE clauses retrieve the entire patient population — which is rarely the minimum necessary for any specific clinical or operational purpose.<br><br>
+    <strong>Affected queries:</strong> PA-1 Retention Cohort (B06 — all patients), EA-1 Fragmentation (B16 — all encounters), DA-4 MH Masking (B24 — all diagnoses with no time limit), PR-1 CPT Volume (B41 — all historical procedures), M-1 Polypharmacy (B51/B52 — all medications).
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Add minimum-necessary scope filters</div>
+    <div class="fix-code"><span class="cm">-- Pattern: always scope to relevant time period AND care team:</span>
+<span class="kw">WHERE</span>
+  <span class="cm">-- Time scope (reduce data volume AND PHI exposure):</span>
+  encounter_date &gt;= <span class="fn">CURRENT_DATE</span> <span class="op">-</span> <span class="kw">INTERVAL</span> <span class="st">'12 months'</span>
+  <span class="cm">-- Role scope (care team access only):</span>
+  <span class="kw">AND</span> patient_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> patient_id <span class="kw">FROM</span> care_team_assignments
+    <span class="kw">WHERE</span> provider_id <span class="op">=</span>
+      <span class="fn">current_setting</span>(<span class="st">'app.provider_id'</span>)::uuid
+  )
+  <span class="cm">-- Exception for population analytics: require analyst role + audit log</span></div>
+  </div>
+</div>
+
+<div class="issue medium">
+  <div class="issue-header">
+    <div class="issue-block">All Queries</div>
+    <span class="phi-tag hipaa">HIPAA</span>
+    <div class="issue-category">45 CFR §164.308(a)(5) — WORKFORCE TRAINING REQUIREMENT</div>
+    <div class="issue-title">No data classification labels or access control comments in any query — workforce cannot determine appropriate use</div>
+  </div>
+  <div class="issue-body">
+    <strong>Regulation:</strong> HIPAA requires covered entities to "implement a security awareness and training program for all members of its workforce" (45 CFR §164.308(a)(5)). SQL queries that access PHI are part of the "information system activity review" that staff must be trained on. Without data classification labels in the queries themselves, analysts and developers cannot determine: whether a query is PHI-restricted, which roles are authorised to run it, what audit requirements apply, and whether results can be exported.<br><br>
+    <strong>Risk:</strong> An analyst who copies Block 57 (Beers criteria — dob + drug + dose) from this reference and runs it without audit logging has violated HIPAA even if the query result itself is used for a legitimate purpose.
+  </div>
+  <div class="fix-box">
+    <div class="fix-label">Required query header template for all PHI queries</div>
+    <div class="fix-code"><span class="cm">/*
+  QUERY: P5_Elderly_Care_Gap
+  DATA CLASSIFICATION: PHI — RESTRICTED
+  REGULATION: HIPAA 45 CFR §164.502(b), §164.312(b)
+  AUTHORISED ROLES: care_manager, clinical_supervisor
+  AUDIT REQUIRED: YES — log to phi_access_log before execution
+  EXPORT PERMITTED: NO — results must not leave the clinical system
+  RETENTION: Query results must not be cached > 24 hours
+  LAST REVIEWED: 2024-01-15 by: Privacy Officer
+  PURPOSE: Identify elderly patients overdue for preventive care
+           (Healthcare Operations — 45 CFR §164.501)
+*/</span>
+<span class="cm">-- Execute audit log insert here before running the query</span>
+<span class="kw">SELECT</span> ...</div>
+  </div>
+</div>
+
+</div><!-- end medium compliance -->
+
+<!-- ── COMPLIANCE SUMMARY TABLE ── -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--teal)"></div>Complete PHI / Compliance Issue Index</div>
+<table style="width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)">
+<thead>
+<tr style="border-bottom:1px solid var(--border);color:var(--muted)">
+  <th style="text-align:left;padding:6px 10px">Block</th>
+  <th style="text-align:left;padding:6px 10px">Query</th>
+  <th style="text-align:left;padding:6px 10px">Sev.</th>
+  <th style="text-align:left;padding:6px 10px">Regulation</th>
+  <th style="text-align:left;padding:6px 10px">Issue Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">01</td><td style="padding:5px 10px;color:var(--muted)">Age/Sex Distribution</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.312(a)(2)(iv)</td><td style="padding:5px 10px;color:var(--muted)">No column-level encryption for PHI fields</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">02</td><td style="padding:5px 10px;color:var(--muted)">ZIP Density</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.514(b)</td><td style="padding:5px 10px;color:var(--muted)">Full ZIP code — Safe Harbor violation, &lt;20k pop must be masked</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">03</td><td style="padding:5px 10px;color:var(--muted)">Race/Ethnicity</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">CMS Small Cell + HITECH</td><td style="padding:5px 10px;color:var(--muted)">No &lt;11 cell suppression — re-identification risk</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">04-07</td><td style="padding:5px 10px;color:var(--muted)">Patient trend CTEs</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.502(b)</td><td style="padding:5px 10px;color:var(--muted)">Unbounded population queries — minimum necessary violation</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">05, 08</td><td style="padding:5px 10px;color:var(--muted)">P-5, PA-3</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.312(b)</td><td style="padding:5px 10px;color:var(--muted)">dob + sex + zip returned — no audit logging</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">08</td><td style="padding:5px 10px;color:var(--muted)">Duplicate Detection</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.514 + GDPR Art.9</td><td style="padding:5px 10px;color:var(--muted)">DOB+sex+ZIP tri-combination enables 87% re-identification</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">10</td><td style="padding:5px 10px;color:var(--muted)">Dropout Profile</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.312(a)(1)</td><td style="padding:5px 10px;color:var(--muted)">No Row-Level Security — full population PHI accessible to all users</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">06, 10, 30</td><td style="padding:5px 10px;color:var(--muted)">Cohort, Dropout, Prevalence</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">45 CFR Part 46 (Common Rule)</td><td style="padding:5px 10px;color:var(--muted)">Population analytics may require IRB review if generalizable knowledge</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">23-25</td><td style="padding:5px 10px;color:var(--muted)">D-1, D-2, D-5</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">State HIV/STI + 42 CFR Part 2</td><td style="padding:5px 10px;color:var(--muted)">HIV (B20), STI (A50-64), SUD (F10-19) codes unfiltered</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">29</td><td style="padding:5px 10px;color:var(--muted)">DA-4 MH Masking</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">State Mental Health Law</td><td style="padding:5px 10px;color:var(--muted)">F-chapter identifications require stricter-than-HIPAA consent</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">31, 34, 35</td><td style="padding:5px 10px;color:var(--muted)">L-1, L-4, L-5</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.312(b)</td><td style="padding:5px 10px;color:var(--muted)">Lab result PHI queries with no audit logging</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">34, 40</td><td style="padding:5px 10px;color:var(--muted)">L-4, LA-5</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">42 CFR Part 493 (CLIA)</td><td style="padding:5px 10px;color:var(--muted)">Critical value SQL ≠ CLIA-mandated LIS notification — must integrate</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">08</td><td style="padding:5px 10px;color:var(--muted)">Dup Detection</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">GDPR Art.9 + Art.35</td><td style="padding:5px 10px;color:var(--muted)">DOB+sex+ZIP profiling of EU patients requires DPIA</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">52, 54, 57</td><td style="padding:5px 10px;color:var(--muted)">M-2, M-4, MA-2</td><td style="padding:5px 10px;color:var(--yellow)">HIGH</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.400</td><td style="padding:5px 10px;color:var(--muted)">patient_id+drug+dose output — breach notification required if exposed</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">56</td><td style="padding:5px 10px;color:var(--red)">MA-1 Opioid</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">42 CFR Part 2</td><td style="padding:5px 10px;color:var(--muted)">Opioid records from SUD programs require patient consent for ALL disclosures</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">56</td><td style="padding:5px 10px;color:var(--muted)">MA-1 Opioid</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">DEA / PDMP / SUPPORT Act</td><td style="padding:5px 10px;color:var(--muted)">Internal surveillance must integrate with state PDMP — not replace it</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">57</td><td style="padding:5px 10px;color:var(--muted)">MA-2 Beers</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.514 + Part 2</td><td style="padding:5px 10px;color:var(--muted)">Maximum PHI density: dob+drug+dose+days — immediate breach if exported</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:5px 10px;color:var(--red)">60</td><td style="padding:5px 10px;color:var(--muted)">MA-5 DDI</td><td style="padding:5px 10px;color:var(--red)">CRITICAL</td><td style="padding:5px 10px;color:var(--muted)">HIPAA §164.312(a)(1) + OWASP</td><td style="padding:5px 10px;color:var(--muted)">SQL injection vector in PHI database — breach notification if exploited</td></tr>
+<tr><td style="padding:5px 10px;color:var(--muted)">All</td><td style="padding:5px 10px;color:var(--muted)">All 60 queries</td><td style="padding:5px 10px;color:var(--orange)">MEDIUM</td><td style="padding:5px 10px;color:var(--muted)">45 CFR §164.308(a)(5)</td><td style="padding:5px 10px;color:var(--muted)">No data classification labels — workforce cannot determine authorised use</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- FINAL TOTALS UPDATE -->
+<div class="section">
+<div class="section-title"><div class="dot" style="background:var(--green)"></div>Complete Audit Summary — All Issue Categories</div>
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead>
+<tr style="border-bottom:1px solid var(--border)">
+  <th style="text-align:left;padding:8px 12px;color:var(--muted);font-family:var(--mono);font-size:10px">Category</th>
+  <th style="text-align:center;padding:8px 12px;color:var(--red);font-family:var(--mono);font-size:10px">Critical</th>
+  <th style="text-align:center;padding:8px 12px;color:var(--yellow);font-family:var(--mono);font-size:10px">High</th>
+  <th style="text-align:center;padding:8px 12px;color:var(--orange);font-family:var(--mono);font-size:10px">Medium</th>
+  <th style="text-align:center;padding:8px 12px;color:var(--blue);font-family:var(--mono);font-size:10px">Low/Info</th>
+  <th style="text-align:center;padding:8px 12px;color:var(--teal);font-family:var(--mono);font-size:10px">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">SQL Correctness &amp; Logic Errors</td><td style="padding:7px 12px;text-align:center;color:var(--red)">5</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">4</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">6</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">3</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">18</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">NULL Handling &amp; Division by Zero</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">5</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">2</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">2</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">9</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">Performance &amp; Scalability</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">3</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">2</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">2</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">7</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">Schema &amp; FK/PK Mismatches</td><td style="padding:7px 12px;text-align:center;color:var(--red)">2</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">1</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">4</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">Clinical Accuracy &amp; Medical Logic</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">2</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">3</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">5</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">Portability &amp; Maintainability</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">5</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">6</td></tr>
+<tr style="border-bottom:1px solid #191e26;background:rgba(248,81,73,.05)"><td style="padding:7px 12px;color:var(--text);font-weight:600">PHI / PII Exposure</td><td style="padding:7px 12px;text-align:center;color:var(--red);font-weight:700">5</td><td style="padding:7px 12px;text-align:center;color:var(--yellow);font-weight:700">9</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">3</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">17</td></tr>
+<tr style="border-bottom:1px solid #191e26;background:rgba(192,132,252,.05)"><td style="padding:7px 12px;color:var(--text);font-weight:600">HIPAA Regulatory (Privacy &amp; Security Rules)</td><td style="padding:7px 12px;text-align:center;color:var(--red);font-weight:700">4</td><td style="padding:7px 12px;text-align:center;color:var(--yellow);font-weight:700">6</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">4</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">14</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">42 CFR Part 2 (Substance Use)</td><td style="padding:7px 12px;text-align:center;color:var(--red)">1</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">2</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">State Mental Health &amp; Disease-Specific Laws</td><td style="padding:7px 12px;text-align:center;color:var(--red)">1</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">1</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">0</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">2</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">CLIA Lab Regulatory (42 CFR Part 493)</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">2</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">2</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">GDPR / International Data Protection</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">1</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">DEA / PDMP / Controlled Substances</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">1</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">IRB / Research vs. QI Boundary</td><td style="padding:7px 12px;text-align:center;color:var(--red)">0</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">1</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">1</td></tr>
+<tr style="border-bottom:1px solid #191e26"><td style="padding:7px 12px;color:var(--text)">SQL Injection &amp; Security Vulnerabilities</td><td style="padding:7px 12px;text-align:center;color:var(--red)">1</td><td style="padding:7px 12px;text-align:center;color:var(--yellow)">0</td><td style="padding:7px 12px;text-align:center;color:var(--orange)">0</td><td style="padding:7px 12px;text-align:center;color:var(--blue)">0</td><td style="padding:7px 12px;text-align:center;color:var(--teal);font-weight:700">1</td></tr>
+<tr style="background:var(--surface2);font-weight:700"><td style="padding:9px 12px;color:var(--text)">GRAND TOTAL</td><td style="padding:9px 12px;text-align:center;color:var(--red)">19</td><td style="padding:9px 12px;text-align:center;color:var(--yellow)">30</td><td style="padding:9px 12px;text-align:center;color:var(--orange)">27</td><td style="padding:9px 12px;text-align:center;color:var(--blue)">13</td><td style="padding:9px 12px;text-align:center;color:var(--teal);font-size:16px">100</td></tr>
+</tbody>
+</table>
+<p style="font-size:11px;color:var(--muted);margin-top:12px;font-family:var(--mono)">Note: Some issues span multiple categories. Total reflects unique issue instances across all 60 queries.</p>
+</div>
+

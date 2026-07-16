@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalDB Manager Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ──────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef0f4;
+  --surface:#ffffff;
+  --surface2:#f8f9fb;
+  --surface3:#f1f3f7;
+  --border:#e2e6ee;
+  --border2:#c8cfe0;
+  --accent:#2563eb;
+  --accent-h:#1d4ed8;
+  --accent-l:#eff4ff;
+  --accent-ll:#dbeafe;
+  --green:#16a34a;
+  --green-l:#f0fdf4;
+  --amber:#b45309;
+  --amber-l:#fffbeb;
+  --red:#dc2626;
+  --red-l:#fef2f2;
+  --purple:#7c3aed;
+  --text:#0f172a;
+  --text2:#334155;
+  --text3:#64748b;
+  --text4:#94a3b8;
+  --text5:#cbd5e1;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --rad:10px;
+  --rad-sm:6px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 16px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.04);
+  --sh-lg:0 16px 48px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+  --sh-accent:0 4px 14px rgba(37,99,235,.25);
+}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:1.8rem 1rem 6rem;
+  line-height:1.5;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* ─── App Shell ─────────────────────────────────────────────── */
+.app{max-width:1040px;margin:0 auto}
+
+/* ─── Topbar ────────────────────────────────────────────────── */
+.topbar{
+  display:flex;align-items:center;gap:1rem;
+  margin-bottom:1.6rem;flex-wrap:wrap;
+}
+.logo{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:var(--mono);font-size:.9rem;font-weight:500;
+  color:var(--text);letter-spacing:-.01em;
+  text-decoration:none;
+}
+.logo-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  box-shadow:var(--sh-accent);
+}
+.logo-mark svg{display:block}
+.logo-name{color:var(--text)}
+.logo-version{
+  font-size:.65rem;color:var(--text4);
+  background:var(--surface3);border:1px solid var(--border);
+  padding:.15rem .5rem;border-radius:4px;
+  letter-spacing:.06em;margin-left:.15rem;
+}
+.topbar-right{margin-left:auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.stat-pill{
+  font-family:var(--mono);font-size:.67rem;
+  color:var(--text3);background:var(--surface);
+  border:1px solid var(--border);padding:.22rem .65rem;
+  border-radius:20px;white-space:nowrap;
+  transition:border-color .15s;
+}
+.stat-pill b{color:var(--accent);font-weight:500}
+.stat-pill:hover{border-color:var(--border2)}
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.layout{
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:1.2rem;
+  align-items:start;
+}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+
+/* ─── Card ──────────────────────────────────────────────────── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--rad);
+  box-shadow:var(--sh);
+  overflow:hidden;
+  margin-bottom:1.1rem;
+  transition:box-shadow .2s;
+}
+.card:last-child{margin-bottom:0}
+.card-hd{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.68rem 1.1rem;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:.62rem;font-weight:500;
+  color:var(--text3);letter-spacing:.1em;text-transform:uppercase;
+}
+.card-hd-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+.card-hd-right{margin-left:auto;font-size:.68rem;color:var(--text4)}
+.card-body{padding:1.15rem}
+
+/* ─── Edit Banner ───────────────────────────────────────────── */
+.edit-banner{
+  display:none;align-items:center;gap:.45rem;
+  background:var(--amber-l);border:1px solid #fde68a;
+  border-radius:var(--rad-sm);padding:.42rem .8rem;
+  font-size:.76rem;color:var(--amber);margin-bottom:.85rem;
+  animation:fadeSlideIn .18s ease;
+}
+.edit-banner.on{display:flex}
+.edit-banner b{font-weight:600}
+
+/* ─── Form ──────────────────────────────────────────────────── */
+.field{margin-bottom:.78rem}
+.field:last-child{margin-bottom:0}
+.label{
+  display:block;font-size:.71rem;font-weight:500;
+  color:var(--text2);margin-bottom:.28rem;
+}
+.label sup{color:var(--red);font-size:.7rem;margin-left:.1rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+
+input[type=text],input[type=email],input[type=tel],
+textarea,select{
+  display:block;width:100%;
+  padding:.52rem .82rem;
+  background:#fff;border:1.5px solid var(--border);
+  border-radius:var(--rad-sm);color:var(--text);
+  font-family:var(--sans);font-size:.84rem;outline:none;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+  -webkit-appearance:none;appearance:none;
+}
+input:hover,textarea:hover,select:hover{border-color:var(--border2)}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+  background:#fff;
+}
+input.err,textarea.err{
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(220,38,38,.08);
+}
+.ferr{
+  display:none;font-size:.69rem;
+  color:var(--red);margin-top:.22rem;
+  animation:fadeSlideIn .15s ease;
+}
+.ferr.on{display:block}
+textarea{
+  resize:vertical;min-height:60px;
+  font-size:.81rem;line-height:1.5;
+}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;
+  padding-right:2.2rem;cursor:pointer;
+}
+::placeholder{color:var(--text5)}
+
+.form-actions{
+  display:flex;gap:.45rem;flex-wrap:wrap;
+  margin-top:.9rem;padding-top:.9rem;
+  border-top:1px solid var(--border);
+}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn{
+  font-family:var(--sans);font-size:.78rem;font-weight:500;
+  padding:.48rem .95rem;border:none;border-radius:var(--rad-sm);
+  cursor:pointer;transition:all .15s;outline:none;
+  display:inline-flex;align-items:center;gap:.32rem;
+  white-space:nowrap;text-decoration:none;
+}
+.btn:active{transform:scale(.97)}
+.btn svg{flex-shrink:0}
+
+.btn-primary{
+  background:var(--accent);color:#fff;
+  box-shadow:var(--sh-accent);
+}
+.btn-primary:hover{background:var(--accent-h);box-shadow:0 4px 16px rgba(37,99,235,.32)}
+
+.btn-ghost{
+  background:transparent;color:var(--text3);
+  border:1.5px solid var(--border);
+}
+.btn-ghost:hover{background:var(--surface3);color:var(--text2);border-color:var(--border2)}
+
+.btn-red{
+  background:transparent;color:var(--red);
+  border:1.5px solid #fecaca;
+}
+.btn-red:hover{background:var(--red-l)}
+
+.btn-sm{font-size:.71rem;padding:.28rem .6rem;border-radius:5px}
+.btn-xs{font-size:.68rem;padding:.2rem .5rem;border-radius:4px}
+
+.iBtn{
+  background:transparent;border:none;cursor:pointer;
+  color:var(--text4);padding:.3rem;border-radius:5px;
+  transition:color .15s,background .15s;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.iBtn:hover{color:var(--text2);background:var(--surface3)}
+.iBtn:active{transform:scale(.93)}
+
+/* ─── Status Badges ─────────────────────────────────────────── */
+.bdg{
+  display:inline-flex;align-items:center;gap:.28rem;
+  font-size:.64rem;font-weight:500;
+  padding:.18rem .52rem;border-radius:20px;
+  white-space:nowrap;
+}
+.bdg::before{
+  content:'';width:5px;height:5px;
+  border-radius:50%;background:currentColor;flex-shrink:0;
+}
+.bdg-active  {background:var(--green-l);color:var(--green)}
+.bdg-pending {background:var(--amber-l);color:var(--amber)}
+.bdg-inactive{background:var(--surface3);color:var(--text3)}
+
+/* ─── Toolbar ───────────────────────────────────────────────── */
+.toolbar{
+  display:flex;gap:.5rem;
+  padding:.75rem 1rem;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;align-items:center;
+}
+.srch{position:relative;flex:1;min-width:140px}
+.srch-ico{
+  position:absolute;left:.72rem;top:50%;
+  transform:translateY(-50%);
+  color:var(--text4);pointer-events:none;
+}
+.srch input{padding-left:2.1rem}
+
+select.fsel{
+  width:auto!important;padding:.48rem .7rem;
+  font-size:.76rem;cursor:pointer;
+  padding-right:1.9rem;
+}
+.sort-btn{
+  font-family:var(--mono);font-size:.64rem;
+  padding:.42rem .65rem;
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:var(--rad-sm);color:var(--text3);
+  cursor:pointer;display:flex;align-items:center;gap:.28rem;
+  white-space:nowrap;transition:all .15s;
+}
+.sort-btn:hover,.sort-btn.on{
+  border-color:var(--accent);color:var(--accent);
+  background:var(--accent-l);
+}
+
+/* ─── Bulk Bar ──────────────────────────────────────────────── */
+.bulk-bar{
+  display:none;align-items:center;gap:.65rem;
+  padding:.58rem 1rem;
+  background:var(--accent-l);
+  border-bottom:1px solid var(--accent-ll);
+  font-size:.77rem;color:#1e40af;
+  flex-wrap:wrap;animation:fadeSlideIn .15s ease;
+}
+.bulk-bar.on{display:flex}
+.bulk-bar b{font-weight:600}
+
+/* ─── Table ─────────────────────────────────────────────────── */
+.rec-area{overflow-x:auto}
+.rec-tbl{
+  width:100%;border-collapse:collapse;
+  font-size:.8rem;
+}
+.rec-tbl thead tr{
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+}
+.rec-tbl th{
+  padding:.56rem .88rem;
+  font-size:.62rem;font-weight:500;
+  text-transform:uppercase;letter-spacing:.08em;
+  color:var(--text3);text-align:left;
+  white-space:nowrap;cursor:pointer;user-select:none;
+  transition:color .15s;
+}
+.rec-tbl th:hover{color:var(--text2)}
+.rec-tbl th.srt{color:var(--accent)}
+.rec-tbl td{
+  padding:.7rem .88rem;
+  border-bottom:1px solid var(--border);
+  color:var(--text2);vertical-align:middle;
+}
+.rec-tbl tr:last-child td{border-bottom:none}
+.rec-tbl tbody tr{transition:background .1s}
+.rec-tbl tbody tr:hover{background:var(--surface2)}
+.rec-tbl tbody tr.sel{background:var(--accent-l)}
+.rec-tbl tbody tr{animation:fadeSlideIn .18s ease}
+.td-av{width:36px;padding-right:.5rem}
+.td-cb{width:34px;padding-right:.4rem}
+.td-act{width:76px;text-align:right;padding-left:.5rem}
+
+/* ─── Avatar ────────────────────────────────────────────────── */
+.av{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;font-weight:600;color:#fff;flex-shrink:0;
+  letter-spacing:.02em;
+}
+
+/* ─── Record Row Content ────────────────────────────────────── */
+.r-name{font-weight:500;color:var(--text);line-height:1.3}
+.r-sub{font-size:.69rem;color:var(--text4);margin-top:1px;line-height:1.3}
+.r-tags{font-size:.62rem;color:var(--text4);margin-top:2px}
+.r-updated{
+  font-size:.6rem;color:var(--text5);
+  margin-left:.3rem;cursor:help;
+}
+
+.act-cell{
+  display:flex;justify-content:flex-end;gap:.2rem;
+  opacity:0;transition:opacity .15s;
+}
+tr:hover .act-cell{opacity:1}
+tr.sel .act-cell{opacity:1}
+
+/* ─── Empty State ───────────────────────────────────────────── */
+.empty{text-align:center;padding:3.5rem 1rem}
+.empty-ico{font-size:2rem;margin-bottom:.65rem;opacity:.5}
+.empty-t{font-weight:600;color:var(--text2);margin-bottom:.25rem;font-size:.9rem}
+.empty-s{font-size:.78rem;color:var(--text3)}
+
+/* ─── Pagination ────────────────────────────────────────────── */
+.pgn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.68rem 1rem;border-top:1px solid var(--border);
+  font-size:.75rem;color:var(--text3);flex-wrap:wrap;gap:.45rem;
+}
+.pg-btns{display:flex;gap:.28rem;align-items:center}
+.pg-btn{
+  min-width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--border);border-radius:5px;
+  background:var(--surface);font-size:.72rem;
+  cursor:pointer;color:var(--text2);
+  transition:all .15s;padding:0 .4rem;
+}
+.pg-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pg-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pg-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.pg-dots{padding:0 2px;color:var(--text4);font-size:.72rem;line-height:28px}
+
+/* ─── Import Drop Zone ──────────────────────────────────────── */
+.imp-drop{
+  border:2px dashed var(--border2);border-radius:var(--rad-sm);
+  padding:1.2rem;text-align:center;cursor:pointer;
+  transition:all .15s;font-size:.77rem;color:var(--text3);
+  line-height:1.5;
+}
+.imp-drop:hover,.imp-drop.dv{
+  border-color:var(--accent);
+  background:var(--accent-l);color:var(--accent);
+}
+.imp-drop input{display:none}
+.imp-drop small{display:block;font-size:.67rem;color:var(--text4);margin-top:.25rem}
+
+/* ─── Section Label ─────────────────────────────────────────── */
+.sec-lbl{
+  font-size:.63rem;font-weight:500;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text4);margin:.85rem 0 .45rem;
+}
+.sec-lbl:first-child{margin-top:0}
+hr.divider{border:none;border-top:1px solid var(--border);margin:.85rem 0}
+
+/* ─── Modal ─────────────────────────────────────────────────── */
+.modal-ov{
+  position:fixed;inset:0;
+  background:rgba(15,23,42,.4);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;opacity:0;pointer-events:none;
+  transition:opacity .2s;padding:1rem;
+  backdrop-filter:blur(2px);
+}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border-radius:12px;
+  box-shadow:var(--sh-lg);padding:1.6rem;
+  max-width:380px;width:100%;
+  transform:translateY(10px) scale(.98);
+  transition:transform .2s;
+  border:1px solid var(--border);
+}
+.modal-ov.open .modal{transform:translateY(0) scale(1)}
+.modal h3{font-size:.97rem;font-weight:600;margin-bottom:.4rem;color:var(--text)}
+.modal p{font-size:.81rem;color:var(--text3);margin-bottom:1.1rem;line-height:1.55}
+.modal-act{display:flex;gap:.55rem;justify-content:flex-end}
+
+/* ─── Toast ─────────────────────────────────────────────────── */
+.toast-wrap{
+  position:fixed;bottom:1.5rem;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;
+  gap:.45rem;z-index:300;pointer-events:none;
+}
+.toast{
+  display:flex;align-items:center;gap:.65rem;
+  background:var(--text);color:#fff;
+  font-size:.76rem;padding:.55rem 1rem;
+  border-radius:8px;box-shadow:var(--sh-lg);
+  animation:slideUp .2s ease;
+  pointer-events:all;max-width:420px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.toast.ok  {background:#15803d}
+.toast.err {background:var(--red)}
+.toast.inf {background:var(--accent)}
+.t-undo{
+  font-size:.7rem;font-weight:600;
+  padding:.18rem .5rem;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:4px;cursor:pointer;color:#fff;
+  transition:background .15s;white-space:nowrap;
+}
+.t-undo:hover{background:rgba(255,255,255,.28)}
+
+/* ─── Checkbox ──────────────────────────────────────────────── */
+input[type=checkbox]{
+  width:14px;height:14px;
+  accent-color:var(--accent);cursor:pointer;
+  flex-shrink:0;
+}
+
+/* ─── Animations ────────────────────────────────────────────── */
+@keyframes fadeSlideIn{
+  from{opacity:0;transform:translateY(-4px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(8px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+/* ─── Focus visible ─────────────────────────────────────────── */
+:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible){outline:none}
+
+/* ─── Responsive tweaks ─────────────────────────────────────── */
+@media(max-width:600px){
+  body{padding:1rem .75rem 5rem}
+  .topbar-right{display:none}
+  .toolbar{gap:.4rem}
+  .rec-tbl th:nth-child(4),
+  .rec-tbl td:nth-child(4){display:none}/* hide company on mobile */
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+        </svg>
+      </div>
+      <span class="logo-name">LocalDB Manager</span>
+      <span class="logo-version">v1.0</span>
+    </div>
+    <div class="topbar-right">
+      <span class="stat-pill">Total <b id="sTotal">0</b></span>
+      <span class="stat-pill">Active <b id="sActive">0</b></span>
+      <span class="stat-pill">Pending <b id="sPending">0</b></span>
+      <span class="stat-pill">Inactive <b id="sInactive">0</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ══ LEFT COLUMN ══ -->
+    <div>
+
+      <!-- Form Card -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-hd-dot"></div>
+          <span id="formTitle">New Record</span>
+        </div>
+        <div class="card-body">
+
+          <div class="edit-banner" id="editBanner">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editing: <b id="editName">—</b>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="label" for="f_name">Full Name <sup>*</sup></label>
+              <input type="text" id="f_name" placeholder="Jane Smith" autocomplete="off">
+              <div class="ferr" id="e_name">Name is required</div>
+            </div>
+            <div class="field">
+              <label class="label" for="f_email">Email <sup>*</sup></label>
+              <input type="email" id="f_email" placeholder="jane@example.com" autocomplete="off">
+              <div class="ferr" id="e_email">Valid email required</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="label" for="f_phone">Phone</label>
+              <input type="tel" id="f_phone" placeholder="+1 555 000 0000">
+            </div>
+            <div class="field">
+              <label class="label" for="f_company">Company</label>
+              <input type="text" id="f_company" placeholder="Acme Corp">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label class="label" for="f_status">Status</label>
+              <select id="f_status">
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="f_tags">Tags</label>
+              <input type="text" id="f_tags" placeholder="vip, lead, customer">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="f_notes">Notes</label>
+            <textarea id="f_notes" placeholder="Any additional notes…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveBtn" onclick="saveRecord()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="saveLabel">Save Record</span>
+            </button>
+            <button class="btn btn-ghost" id="cancelBtn" onclick="cancelEdit()" style="display:none">
+              Cancel
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="clearForm()" style="margin-left:auto">
+              Clear
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Import / Export Card -->
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-hd-dot"></div>
+          Import / Export
+        </div>
+        <div class="card-body">
+
+          <p class="sec-lbl">Import</p>
+          <div class="imp-drop" id="impDrop"
+            onclick="document.getElementById('impFile').click()"
+            ondragover="onDragOver(event)"
+            ondragleave="document.getElementById('impDrop').classList.remove('dv')"
+            ondrop="onDrop(event)">
+            <input type="file" id="impFile" accept=".json,.csv" onchange="importFile(event)">
+            <svg style="margin:0 auto .4rem;display:block;opacity:.5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Drop a JSON or CSV file here
+            <small>or click to browse · duplicates are skipped automatically</small>
+          </div>
+
+          <hr class="divider">
+          <p class="sec-lbl">Export</p>
+          <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="exportJSON()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export JSON
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /left col -->
+
+    <!-- ══ RIGHT COLUMN ══ -->
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd">
+        <div class="card-hd-dot"></div>
+        Records
+        <span class="card-hd-right" id="filteredCnt" style="font-family:var(--mono)"></span>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="srch">
+          <svg class="srch-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="srchInput" placeholder="Search name, email, company, tags…" oninput="applyFilters()">
+        </div>
+        <select class="fsel" id="stFilter" onchange="applyFilters()">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="pending">Pending</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <button class="sort-btn" id="sbName" onclick="setSort('name')">Name ↕</button>
+        <button class="sort-btn" id="sbDate" onclick="setSort('date')">Date ↕</button>
+      </div>
+
+      <!-- Bulk action bar -->
+      <div class="bulk-bar" id="bulkBar">
+        <input type="checkbox" id="bulkAll" onchange="selAll(this.checked)" title="Select all on page">
+        <b id="bulkCnt">0</b> selected
+        <button class="btn btn-xs btn-ghost" onclick="bulkJSON()">↓ JSON</button>
+        <button class="btn btn-xs btn-ghost" onclick="bulkCSV()">↓ CSV</button>
+        <button class="btn btn-xs btn-red" onclick="confirmBulkDel()">Delete selected</button>
+        <button class="iBtn" onclick="clearSel()" style="margin-left:auto" title="Clear selection">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Records table -->
+      <div class="rec-area">
+        <table class="rec-tbl" role="grid">
+          <thead>
+            <tr>
+              <th class="td-cb"><input type="checkbox" id="hdChk" onchange="selAll(this.checked)" title="Select all on page"></th>
+              <th class="td-av"></th>
+              <th id="th_name"    onclick="setSort('name')">Name</th>
+              <th id="th_company" onclick="setSort('company')">Company</th>
+              <th>Status</th>
+              <th id="th_date"    onclick="setSort('date')">Added</th>
+              <th class="td-act"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+
+        <div id="emptyState" class="empty" style="display:none" aria-live="polite">
+          <div class="empty-ico">🗂</div>
+          <div class="empty-t" id="emptyT">No records yet</div>
+          <div class="empty-s" id="emptyS">Fill in the form on the left to add your first record.</div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pgn" id="pgnBar">
+        <span id="pgInfo" style="font-family:var(--mono);font-size:.72rem"></span>
+        <div class="pg-btns" id="pgBtns"></div>
+      </div>
+
+    </div><!-- /right col -->
+
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- Delete confirmation modal -->
+<div class="modal-ov" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+  <div class="modal">
+    <h3 id="delTitle">Delete record?</h3>
+    <p id="delBody">This record will be permanently removed.</p>
+    <div class="modal-act">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" onclick="doDelete()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ─── Constants ───────────────────────────────────────────── */
+const STORAGE_KEY = 'ldbm_v3';
+const PAGE_SIZE   = 10;
+const AV_COLORS   = ['#2563eb','#7c3aed','#db2777','#dc2626','#d97706','#16a34a','#0891b2','#4f46e5','#0d9488','#9333ea'];
+
+/* ─── State ───────────────────────────────────────────────── */
+let records    = [];   // source of truth
+let filtered   = [];   // filtered + sorted view
+let selected   = new Set();
+let editId     = null;
+let page       = 1;
+let sortField  = 'date';
+let sortAsc    = false;
+let delTarget  = null;
+let undoStack  = [];
+
+/* ─── Persistence ─────────────────────────────────────────── */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+  catch(e) { toast('Storage full — please export and clear some records', 'err'); }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) records = JSON.parse(raw);
+    if (!Array.isArray(records)) records = [];
+  } catch(e) { records = []; }
+}
+
+/* ─── Avatar ──────────────────────────────────────────────── */
+function avColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff;
+  return AV_COLORS[h % AV_COLORS.length];
+}
+function initials(name) {
+  return (name || '').trim().split(/\s+/).slice(0, 2)
+    .map(w => (w[0] || '').toUpperCase()).join('');
+}
+
+/* ─── Form Helpers ────────────────────────────────────────── */
+function fv(id) { return document.getElementById(id).value.trim(); }
+
+function getForm() {
+  return {
+    name:    fv('f_name'),
+    email:   fv('f_email'),
+    phone:   fv('f_phone'),
+    company: fv('f_company'),
+    status:  document.getElementById('f_status').value,
+    tags:    fv('f_tags'),
+    notes:   document.getElementById('f_notes').value.trim(),
+  };
+}
+
+function setForm(r) {
+  document.getElementById('f_name').value    = r.name    || '';
+  document.getElementById('f_email').value   = r.email   || '';
+  document.getElementById('f_phone').value   = r.phone   || '';
+  document.getElementById('f_company').value = r.company || '';
+  document.getElementById('f_status').value  = r.status  || 'active';
+  document.getElementById('f_tags').value    = r.tags    || '';
+  document.getElementById('f_notes').value   = r.notes   || '';
+}
+
+function clearForm() {
+  ['f_name','f_email','f_phone','f_company','f_tags'].forEach(id =>
+    document.getElementById(id).value = '');
+  document.getElementById('f_notes').value  = '';
+  document.getElementById('f_status').value = 'active';
+  clearErrs();
+}
+
+function clearErrs() {
+  ['name','email'].forEach(f => {
+    document.getElementById('f_'+f).classList.remove('err');
+    document.getElementById('e_'+f).classList.remove('on');
+  });
+}
+
+function showErr(f, m) {
+  document.getElementById('f_'+f).classList.add('err');
+  const el = document.getElementById('e_'+f);
+  if (m) el.textContent = m;
+  el.classList.add('on');
+}
+
+function validate(d) {
+  clearErrs();
+  let ok = true;
+  if (!d.name)  { showErr('name','Name is required'); ok = false; }
+  if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) {
+    showErr('email','Valid email required'); ok = false;
+  }
+  return ok;
+}
+
+/* ─── Save / Edit / Cancel ────────────────────────────────── */
+function saveRecord() {
+  const d = getForm();
+  if (!validate(d)) { document.getElementById('f_name').focus(); return; }
+
+  if (editId !== null) {
+    const idx = records.findIndex(r => r.id === editId);
+    if (idx > -1) {
+      const dup = records.find(r =>
+        r.email.toLowerCase() === d.email.toLowerCase() && r.id !== editId);
+      if (dup) { showErr('email', 'Email already exists on another record'); return; }
+      records[idx] = { ...records[idx], ...d, updated: new Date().toISOString() };
+      toast('Record updated', 'ok');
+    }
+    cancelEdit();
+  } else {
+    const dup = records.find(r => r.email.toLowerCase() === d.email.toLowerCase());
+    if (dup) { showErr('email', 'Email already exists'); return; }
+    records.unshift({
+      id: Date.now(), ...d,
+      created: new Date().toISOString(),
+      updated: null,
+    });
+    toast('Record saved', 'ok');
+    clearForm();
+    document.getElementById('f_name').focus();
+  }
+
+  save(); applyFilters(); updateStats();
+}
+
+function editRecord(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  editId = id;
+  setForm(r);
+  clearErrs();
+  document.getElementById('editBanner').classList.add('on');
+  document.getElementById('editName').textContent = r.name;
+  document.getElementById('cancelBtn').style.display = '';
+  document.getElementById('saveLabel').textContent = 'Update Record';
+  document.getElementById('formTitle').textContent = 'Edit Record';
+  document.getElementById('f_name').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  editId = null;
+  clearForm();
+  document.getElementById('editBanner').classList.remove('on');
+  document.getElementById('cancelBtn').style.display = 'none';
+  document.getElementById('saveLabel').textContent = 'Save Record';
+  document.getElementById('formTitle').textContent = 'New Record';
+}
+
+/* ─── Delete ──────────────────────────────────────────────── */
+function promptDel(id) {
+  const r = records.find(x => x.id === id);
+  delTarget = id;
+  document.getElementById('delTitle').textContent = 'Delete record?';
+  document.getElementById('delBody').textContent =
+    `"${r?.name}" will be permanently removed. Use Undo to recover it.`;
+  document.getElementById('delModal').classList.add('open');
+}
+
+function confirmBulkDel() {
+  if (!selected.size) return;
+  delTarget = 'bulk';
+  const n = selected.size;
+  document.getElementById('delTitle').textContent = `Delete ${n} record${n > 1 ? 's' : ''}?`;
+  document.getElementById('delBody').textContent =
+    `${n} selected record${n > 1 ? 's' : ''} will be removed. Use Undo to recover.`;
+  document.getElementById('delModal').classList.add('open');
+}
+
+function doDelete() {
+  closeModal();
+  if (delTarget === 'bulk') {
+    const removed = records.filter(r => selected.has(r.id));
+    undoStack.push({ a: 'bulk', data: removed, idx: removed.map(r => records.indexOf(r)) });
+    records = records.filter(r => !selected.has(r.id));
+    const n = removed.length;
+    clearSel();
+    save(); applyFilters(); updateStats();
+    toastUndo(`${n} record${n > 1 ? 's' : ''} deleted`);
+  } else {
+    const idx = records.findIndex(r => r.id === delTarget);
+    if (idx > -1) {
+      undoStack.push({ a: 'single', data: records[idx], idx });
+      if (editId === delTarget) cancelEdit();
+      records.splice(idx, 1);
+      save(); applyFilters(); updateStats();
+      toastUndo('Record deleted');
+    }
+  }
+  delTarget = null;
+}
+
+function undoLast() {
+  const op = undoStack.pop();
+  if (!op) return;
+  if (op.a === 'single') {
+    records.splice(op.idx, 0, op.data);
+  } else {
+    op.data.forEach((r, i) => records.splice(op.idx[i], 0, r));
+  }
+  save(); applyFilters(); updateStats();
+  toast('Undo successful', 'inf');
+}
+
+function closeModal() {
+  document.getElementById('delModal').classList.remove('open');
+}
+
+/* ─── Selection ───────────────────────────────────────────── */
+function toggleSel(id, checked) {
+  checked ? selected.add(id) : selected.delete(id);
+  const tr = document.querySelector(`#tbody tr[data-id="${id}"]`);
+  if (tr) tr.classList.toggle('sel', checked);
+  updateBulk();
+}
+
+function selAll(checked) {
+  document.getElementById('hdChk').checked  = checked;
+  document.getElementById('bulkAll').checked = checked;
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const id = Number(tr.dataset.id);
+    checked ? selected.add(id) : selected.delete(id);
+    tr.classList.toggle('sel', checked);
+    const cb = tr.querySelector('input[type=checkbox]');
+    if (cb) cb.checked = checked;
+  });
+  updateBulk();
+}
+
+function clearSel() {
+  selected.clear(); updateBulk();
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    tr.classList.remove('sel');
+    const cb = tr.querySelector('input[type=checkbox]');
+    if (cb) cb.checked = false;
+  });
+  document.getElementById('hdChk').checked  = false;
+  document.getElementById('bulkAll').checked = false;
+}
+
+function updateBulk() {
+  const bar = document.getElementById('bulkBar');
+  bar.classList.toggle('on', selected.size > 0);
+  document.getElementById('bulkCnt').textContent = selected.size;
+}
+
+/* ─── Sorting ─────────────────────────────────────────────── */
+function setSort(f) {
+  sortField === f ? (sortAsc = !sortAsc) : (sortField = f, sortAsc = true);
+  document.querySelectorAll('#sbName,#sbDate,[id^=th_]').forEach(el => {
+    el.classList.remove('on','srt');
+  });
+  const btnMap = { name:'sbName', date:'sbDate' };
+  if (btnMap[f]) document.getElementById(btnMap[f])?.classList.add('on');
+  const thMap = { name:'th_name', company:'th_company', date:'th_date' };
+  if (thMap[f]) document.getElementById(thMap[f])?.classList.add('srt');
+  applyFilters();
+}
+
+function doSort(arr) {
+  return [...arr].sort((a, b) => {
+    const va = sortField === 'date' ? (a.created || '') : (a[sortField] || '');
+    const vb = sortField === 'date' ? (b.created || '') : (b[sortField] || '');
+    const c = String(va).toLowerCase().localeCompare(String(vb).toLowerCase());
+    return sortAsc ? c : -c;
+  });
+}
+
+/* ─── Filter & Render ─────────────────────────────────────── */
+function applyFilters() {
+  const q = (document.getElementById('srchInput').value || '').toLowerCase();
+  const s = document.getElementById('stFilter').value;
+  filtered = records.filter(r => {
+    const mq = !q || [r.name, r.email, r.company, r.tags, r.phone]
+      .some(v => (v || '').toLowerCase().includes(q));
+    const ms = !s || r.status === s;
+    return mq && ms;
+  });
+  filtered = doSort(filtered);
+  page = 1;
+  render();
+}
+
+function render() {
+  const tbody  = document.getElementById('tbody');
+  const empty  = document.getElementById('emptyState');
+  const pgnBar = document.getElementById('pgnBar');
+  const fcnt   = document.getElementById('filteredCnt');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = '';
+    pgnBar.style.display = 'none';
+    fcnt.textContent = '';
+    document.getElementById('emptyT').textContent =
+      records.length === 0 ? 'No records yet' : 'No matches found';
+    document.getElementById('emptyS').textContent =
+      records.length === 0
+        ? 'Fill in the form on the left to add your first record.'
+        : 'Try adjusting the search query or status filter.';
+    return;
+  }
+
+  empty.style.display = 'none';
+  pgnBar.style.display = '';
+  fcnt.textContent = filtered.length !== records.length
+    ? `${filtered.length} of ${records.length}` : String(records.length);
+
+  const total = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (page > total) page = total;
+  const start = (page - 1) * PAGE_SIZE;
+  const recs  = filtered.slice(start, start + PAGE_SIZE);
+
+  tbody.innerHTML = recs.map(r => {
+    const av   = initials(r.name);
+    const col  = avColor(r.name);
+    const date = r.created ? fmtDate(r.created) : '—';
+    const isSel = selected.has(r.id);
+    const upd  = r.updated
+      ? `<span class="r-updated" title="Updated ${fmtDateTime(r.updated)}">✎</span>` : '';
+    const tags = r.tags
+      ? `<div class="r-tags">${esc(r.tags)}</div>` : '';
+
+    return `<tr data-id="${r.id}" class="${isSel ? 'sel' : ''}">
+      <td class="td-cb">
+        <input type="checkbox" ${isSel ? 'checked' : ''}
+          onchange="toggleSel(${r.id}, this.checked)"
+          title="Select ${esc(r.name)}">
+      </td>
+      <td class="td-av">
+        <div class="av" style="background:${col}" title="${esc(r.name)}">${av}</div>
+      </td>
+      <td>
+        <div class="r-name">${esc(r.name)}${upd}</div>
+        <div class="r-sub">${esc(r.email)}${r.phone ? ' · ' + esc(r.phone) : ''}</div>
+        ${tags}
+      </td>
+      <td style="font-size:.78rem;color:var(--text3)">
+        ${r.company ? esc(r.company) : '<span style="color:var(--text5)">—</span>'}
+      </td>
+      <td><span class="bdg bdg-${r.status || 'active'}">${cap(r.status || 'active')}</span></td>
+      <td style="font-family:var(--mono);font-size:.68rem;color:var(--text4)">${date}</td>
+      <td class="td-act">
+        <div class="act-cell">
+          <button class="iBtn" onclick="editRecord(${r.id})" title="Edit ${esc(r.name)}" aria-label="Edit ${esc(r.name)}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button class="iBtn" onclick="promptDel(${r.id})" title="Delete ${esc(r.name)}" aria-label="Delete ${esc(r.name)}"
+            style="--hover-color:var(--red)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  renderPgn(total);
+}
+
+function renderPgn(total) {
+  const pi = document.getElementById('pgInfo');
+  const pb = document.getElementById('pgBtns');
+  const s  = (page - 1) * PAGE_SIZE + 1;
+  const e  = Math.min(page * PAGE_SIZE, filtered.length);
+  pi.textContent = `${s}–${e} of ${filtered.length}`;
+
+  // Build smart range with ellipsis
+  const range = [];
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || Math.abs(i - page) <= 1) range.push(i);
+    else if (range[range.length - 1] !== '…') range.push('…');
+  }
+
+  let html = `<button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''} aria-label="Previous">‹</button>`;
+  range.forEach(p => {
+    if (p === '…') html += `<span class="pg-dots">…</span>`;
+    else html += `<button class="pg-btn${p===page?' on':''}" onclick="goPage(${p})">${p}</button>`;
+  });
+  html += `<button class="pg-btn" onclick="goPage(${page+1})" ${page===total?'disabled':''} aria-label="Next">›</button>`;
+  pb.innerHTML = html;
+}
+
+function goPage(p) { page = p; render(); }
+
+/* ─── Stats ───────────────────────────────────────────────── */
+function updateStats() {
+  document.getElementById('sTotal').textContent    = records.length;
+  document.getElementById('sActive').textContent   = records.filter(r => r.status === 'active').length;
+  document.getElementById('sPending').textContent  = records.filter(r => r.status === 'pending').length;
+  document.getElementById('sInactive').textContent = records.filter(r => r.status === 'inactive').length;
+}
+
+/* ─── Import ──────────────────────────────────────────────── */
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('impDrop').classList.add('dv');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('impDrop').classList.remove('dv');
+  const f = e.dataTransfer.files[0];
+  if (f) procFile(f);
+}
+function importFile(e) {
+  const f = e.target.files[0];
+  if (f) procFile(f);
+  e.target.value = '';
+}
+
+function procFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      let imp = [];
+      const name = file.name.toLowerCase();
+      if (name.endsWith('.json')) {
+        const parsed = JSON.parse(e.target.result);
+        imp = Array.isArray(parsed) ? parsed : [parsed];
+      } else if (name.endsWith('.csv')) {
+        const lines = e.target.result.trim().split(/\r?\n/);
+        if (lines.length < 2) { toast('CSV must have a header row and at least one data row', 'err'); return; }
+        const hdrs = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/^"|"$/g,''));
+        imp = lines.slice(1).filter(l => l.trim()).map(line => {
+          const vals = parseCsvLine(line);
+          const obj  = {};
+          hdrs.forEach((h, i) => { obj[h] = (vals[i] || '').trim(); });
+          return obj;
+        });
+      } else {
+        toast('Unsupported file type — use .json or .csv', 'err');
+        return;
+      }
+
+      let added = 0, skipped = 0;
+      imp.forEach(r => {
+        if (!r.name || !r.email) { skipped++; return; }
+        if (records.find(x => x.email.toLowerCase() === r.email.toLowerCase())) { skipped++; return; }
+        records.push({
+          id:      Date.now() + Math.random(),
+          name:    String(r.name || '').trim(),
+          email:   String(r.email || '').trim(),
+          phone:   String(r.phone || '').trim(),
+          company: String(r.company || '').trim(),
+          status:  ['active','pending','inactive'].includes(r.status) ? r.status : 'active',
+          tags:    String(r.tags || '').trim(),
+          notes:   String(r.notes || '').trim(),
+          created: r.created || new Date().toISOString(),
+          updated: null,
+        });
+        added++;
+      });
+
+      save(); applyFilters(); updateStats();
+      const msg = skipped > 0
+        ? `Imported ${added} record${added !== 1 ? 's' : ''} · ${skipped} skipped (duplicates or missing fields)`
+        : `Imported ${added} record${added !== 1 ? 's' : ''}`;
+      toast(msg, added > 0 ? 'ok' : 'inf');
+    } catch (err) {
+      toast('Import failed — check file format', 'err');
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function parseCsvLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === ',' && !inQ) { result.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  result.push(cur);
+  return result;
+}
+
+/* ─── Export ──────────────────────────────────────────────── */
+function exportJSON() {
+  if (!records.length) { toast('No records to export', 'inf'); return; }
+  dl(JSON.stringify(records, null, 2), 'records.json', 'application/json');
+  toast(`Exported ${records.length} record${records.length !== 1 ? 's' : ''} as JSON`, 'ok');
+}
+
+function exportCSV() {
+  if (!records.length) { toast('No records to export', 'inf'); return; }
+  dl(buildCSV(records), 'records.csv', 'text/csv;charset=utf-8');
+  toast(`Exported ${records.length} record${records.length !== 1 ? 's' : ''} as CSV`, 'ok');
+}
+
+function bulkJSON() {
+  const data = records.filter(r => selected.has(r.id));
+  if (!data.length) return;
+  dl(JSON.stringify(data, null, 2), 'selected.json', 'application/json');
+  toast(`Exported ${data.length} record${data.length !== 1 ? 's' : ''} as JSON`, 'ok');
+}
+
+function bulkCSV() {
+  const data = records.filter(r => selected.has(r.id));
+  if (!data.length) return;
+  dl(buildCSV(data), 'selected.csv', 'text/csv;charset=utf-8');
+  toast(`Exported ${data.length} record${data.length !== 1 ? 's' : ''} as CSV`, 'ok');
+}
+
+function buildCSV(rows) {
+  const hdr = 'Name,Email,Phone,Company,Status,Tags,Notes,Created,Updated';
+  const body = rows.map(r =>
+    [r.name,r.email,r.phone,r.company,r.status,r.tags,r.notes,r.created,r.updated||'']
+    .map(csvCell).join(',')
+  );
+  return [hdr, ...body].join('\r\n');
+}
+
+function dl(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+
+/* ─── Toast ───────────────────────────────────────────────── */
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.cssText = 'opacity:0;transform:translateY(6px);transition:all .22s';
+    setTimeout(() => el.remove(), 220);
+  }, 3400);
+}
+
+function toastUndo(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `${esc(msg)}&nbsp;<button class="t-undo"
+    onclick="undoLast();this.closest('.toast').remove()">Undo</button>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.cssText = 'opacity:0;transition:all .22s';
+    setTimeout(() => el.remove(), 220);
+  }, 5800);
+}
+
+/* ─── Utilities ───────────────────────────────────────────── */
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    .replace(/'/g,'&#x27;');
+}
+function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+function csvCell(v) {
+  const s = String(v || '');
+  return /[,"\r\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+}
+function fmtDate(iso) {
+  try { return new Date(iso).toLocaleDateString(undefined, {month:'short',day:'numeric',year:'numeric'}); }
+  catch { return iso; }
+}
+function fmtDateTime(iso) {
+  try { return new Date(iso).toLocaleString(); }
+  catch { return iso; }
+}
+
+/* ─── Keyboard & Modal ────────────────────────────────────── */
+document.getElementById('delModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); cancelEdit(); }
+  // Ctrl/Cmd+Enter to save
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') saveRecord();
+});
+
+// Enter in name/email fields triggers save
+['f_name','f_email'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveRecord(); }
+  });
+});
+
+/* ─── Init ────────────────────────────────────────────────── */
+load();
+applyFilters();
+updateStats();
+// Set initial sort indicator
+document.getElementById('sbDate')?.classList.add('on');
+</script>
+</body>
+</html>
